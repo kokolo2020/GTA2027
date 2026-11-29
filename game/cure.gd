@@ -398,6 +398,32 @@ func build_lair() -> void:
 		var ln := rng.randf_range(lr*0.35,lr*0.9)
 		var crack: MeshInstance3D = g._fc_part(props,g._bbox(),c+Vector3(cos(ang)*ln*0.55,0.11,sin(ang)*ln*0.55),g._fc_glow(Color("ff5a1a") if k % 2 == 0 else Color("ffb03a")),Vector3(ln,0.03,rng.randf_range(0.12,0.3)))
 		crack.rotation.y = -ang
+	# v0.81: a runic floor, different for every city, that pulses with the fight.
+	rune_m = StandardMaterial3D.new()
+	rune_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rune_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	rune_m.albedo_color = Color(Color(String(boss()["glow"])).lightened(0.2),0.7)
+	var city := String(w.W["save"])
+	if city == "paris":
+		for k in 8:
+			var ra := float(k)*TAU/8.0
+			var rb: MeshInstance3D = g._fc_part(props,g._bbox(),c+Vector3(cos(ra)*lr*0.38,0.13,sin(ra)*lr*0.38),rune_m,Vector3(lr*0.76,0.02,0.16))
+			rb.rotation.y = -ra
+	elif city == "tokyo":
+		for k in range(-3,4):
+			var off := float(k)*lr*0.2
+			g._fc_part(props,g._bbox(),c+Vector3(off,0.13,0),rune_m,Vector3(0.12,0.02,lr*1.5*(1.0-absf(float(k))*0.1)))
+			g._fc_part(props,g._bbox(),c+Vector3(0,0.13,off),rune_m,Vector3(lr*1.5*(1.0-absf(float(k))*0.1),0.02,0.12))
+	elif city == "newyork":
+		for k in 12:
+			var rn := float(k)*TAU/12.0
+			var rb2: MeshInstance3D = g._fc_part(props,g._bbox(),c+Vector3(cos(rn)*lr*0.7,0.13,sin(rn)*lr*0.7),rune_m,Vector3(lr*0.18,0.02,0.5))
+			rb2.rotation.y = -rn
+		g._fc_part(props,g._fc_torus(lr*0.8-0.2,lr*0.8),c+Vector3(0,0.13,0),rune_m)
+	else:
+		for k in 4:
+			var rr3 := lr*(0.3+0.17*float(k))
+			g._fc_part(props,g._fc_torus(rr3-0.14,rr3),c+Vector3(0,0.13,0),rune_m)
 	# v0.78: a themed landscape: tall trees (Blender models) and rocks round the ring, a tinted outer ground.
 	var outer := StandardMaterial3D.new()
 	outer.albedo_color = Color(Color(String(boss()["body"])).darkened(0.3),0.5)
@@ -681,6 +707,7 @@ func spell(n: int) -> void:
 		return
 	sp_cd[n-1] = float((SPELL_CD[rl] as Array)[n-1])
 	cast(2)
+	sfx_cast(key)
 	match key:
 		1:
 			# FROST: the boss freezes solid for three seconds (no moving, no attacks) for the whole party.
@@ -746,6 +773,8 @@ func heal_me(amount: float) -> void:
 		return
 	hp = minf(mhp(),hp+amount)
 	heal_acc += amount
+	if amount >= 5.0 and not w.dry and b_on and b_t-last_thump > 0.2:
+		sfx_heal()
 	if flash != null and not w.dry:
 		flash.color = Color(0.35,1.0,0.55,0.3)
 
@@ -1041,6 +1070,39 @@ func tone(length: float, fn: Callable, db := -9.0) -> void:
 		var v: float = fn.call(float(i)/gen.mix_rate)
 		pb.push_frame(Vector2(v,v))
 	g.get_tree().create_timer(length+0.3).timeout.connect(sp.queue_free)
+
+var last_thump := -9.0
+var rune_m: StandardMaterial3D = null
+var haz: Array = []          # [node, warn_t, live_t, local pos]
+var haz_t := 5.0
+var haz_force := false       # tests only: run hazards in dry mode
+
+func sfx_cast(key: int) -> void:
+	# v0.81: every spell has its own sound.
+	match key:
+		1, 11, 41:
+			tone(0.5,func(t: float) -> float: return sin(TAU*(2200.0-1800.0*t)*t)*0.22*exp(-t*4.0)+sin(TAU*3300.0*t)*0.08*exp(-t*9.0))
+		2, 42:
+			tone(0.45,func(t: float) -> float: return (sin(TAU*(220.0-300.0*t)*t)*0.4+sin(TAU*95.0*t)*0.3)*exp(-t*6.0),-5.0)
+		12, 21, 22:
+			tone(0.5,func(t: float) -> float: return sin(TAU*(300.0+500.0*t)*t)*0.25*exp(-t*3.5)+sin(TAU*(450.0+750.0*t)*t)*0.12*exp(-t*3.5))
+		_:
+			tone(0.4,func(t: float) -> float: return signf(sin(TAU*(140.0+90.0*sin(t*30.0))*t))*0.2*exp(-t*5.0))
+
+func sfx_hit() -> void:
+	tone(0.14,func(t: float) -> float: return sin(TAU*(130.0-300.0*t)*t)*0.45*exp(-t*22.0),-6.0)
+
+func sfx_heal() -> void:
+	tone(0.35,func(t: float) -> float: return (sin(TAU*660.0*t)+sin(TAU*990.0*t)*0.6)*0.14*exp(-t*6.0)*minf(t*40.0,1.0))
+
+func sfx_siren() -> void:
+	tone(KILL_WARN,func(t: float) -> float:
+		var f := 300.0+(150.0+t*110.0)*sin(t*(7.0+t*5.0))
+		return signf(sin(TAU*f*t))*0.16*minf(t*6.0,1.0),-8.0)
+
+func sfx_sting() -> void:
+	tone(1.1,func(t: float) -> float:
+		return (sin(TAU*(180.0-80.0*t)*t)*0.5+signf(sin(TAU*70.0*t))*0.3+sin(TAU*(900.0-700.0*t)*t)*0.15)*exp(-t*3.0),-3.0)
 
 func zap() -> void:
 	tone(0.16,func(t: float) -> float: return sin(TAU*(1500.0-5200.0*t)*t)*0.28*exp(-t*14.0))
@@ -1698,6 +1760,8 @@ func boss_start(start_hp: float, elapsed: float) -> void:
 	var k1: MeshInstance3D = g._fc_part(b_kring,g._fc_torus(KILL_R-0.4,KILL_R),Vector3.ZERO,krm)
 	var k2: MeshInstance3D = g._fc_part(b_kring,g._fc_torus(KILL_R*0.5-0.3,KILL_R*0.5),Vector3.ZERO,krm)
 	var k3: MeshInstance3D = g._fc_part(b_kring,g._bcone(KILL_R,KILL_R,0.05),Vector3.ZERO,kdm)
+	b_kring.set_meta("k2",k2)
+	b_kring.set_meta("k3",k3)
 	for kk in [k1,k2,k3]:
 		(kk as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var fxm := StandardMaterial3D.new()
@@ -1843,13 +1907,55 @@ func hit_boss(dmg: float, mine: bool) -> void:
 		float_num(props,"-%d" % int(dmg),b_node.position+Vector3(randf_range(-2.0,2.0),bsc*(1.7 if big else 1.4)+randf_range(0.0,1.2),randf_range(-1.5,1.5)),(Color("ffd23a") if mine else Color("ffffff")) if not big else Color("ff9a1f"),72 if big else 46)
 	if is_instance_valid(b_light):
 		b_light.light_energy = 6.0
+	if mine and not w.dry and b_t-last_thump > 0.3:
+		last_thump = b_t
+		sfx_hit()
 	if b_hp <= 0.0:
 		if mine:
 			send({"a":"win"})
 		boss_end(true)
 
+func haz_tick(delta: float, p: Vector3) -> void:
+	# v0.81: each boss leaves a hazard on the floor: fire patches, neon tiles, rubble, tide pools.
+	if rune_m != null:
+		rune_m.albedo_color.a = 0.45+0.35*sin(b_t*(5.0 if b_enraged else 2.5))
+	if b_rise < 2.4 or (w.dry and not haz_force):
+		return
+	haz_t -= delta
+	if haz_t <= 0.0 and haz.size() < 4:
+		haz_t = 3.5 if b_enraged else 5.5
+		var hp3 := aim_p(p)
+		var city := String(w.W["save"])
+		var col := {"paris":Color("ff5a1a"),"tokyo":Color("ff3ad0"),"newyork":Color("b09a80"),"bangkok":Color("3ab0ff")}.get(city,Color("ff5a1a")) as Color
+		var hm := StandardMaterial3D.new()
+		hm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		hm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		hm.albedo_color = Color(col.r,col.g,col.b,0.25)
+		var hn: MeshInstance3D = g._fc_part(props,g._bcone(2.6,2.6,0.05),Vector3(hp3.x-w.C.x,0.14,hp3.z-w.C.z),hm)
+		hn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		haz.append([hn,1.5,5.0,Vector2(hp3.x-w.C.x,hp3.z-w.C.z),hm,col])
+	for i in range(haz.size()-1,-1,-1):
+		var h: Array = haz[i]
+		var node: MeshInstance3D = h[0]
+		if not is_instance_valid(node):
+			haz.remove_at(i)
+			continue
+		if float(h[1]) > 0.0:
+			h[1] = float(h[1])-delta
+			(h[4] as StandardMaterial3D).albedo_color.a = 0.2+0.15*sin(b_t*16.0)
+		else:
+			h[2] = float(h[2])-delta
+			var c3: Color = h[5]
+			(h[4] as StandardMaterial3D).albedo_color = Color(c3.r,c3.g,c3.b,0.8)
+			if local(p).distance_to(h[3]) < 2.6:
+				damage(mhp()*0.1*delta,true)
+			if float(h[2]) <= 0.0:
+				node.queue_free()
+				haz.remove_at(i)
+
 func boss_tick(delta: float, p: Vector3) -> void:
 	b_t += delta
+	haz_tick(delta,p)
 	var frozen := b_frost > 0.0
 	b_ph += delta*(0.0 if frozen else 1.0)
 	b_frost = maxf(0.0,b_frost-delta)
@@ -1870,6 +1976,7 @@ func boss_tick(delta: float, p: Vector3) -> void:
 	var enraged := b_hp < bhp()*0.5
 	if enraged and not b_enraged:
 		b_enraged = true
+		sfx_sting()
 		var ph2: Array = PHASE2.get(String(w.W["save"]),["ENRAGED!",boss_name()+" is faster and angrier"])
 		show_title(String(ph2[0]),String(ph2[1]),Color("ff5a3a"),3.0)
 		shake = 2.0
@@ -2076,11 +2183,17 @@ func boss_tick(delta: float, p: Vector3) -> void:
 			if not w.dry:
 				show_title(String(KILL_NAMES.get(String(w.W["save"]),"DEATH BLOW")),"RUN OUT OF THE RED RING!",Color("ff2a2a"),KILL_WARN)
 				roar()
+				sfx_siren()
 		elif b_kill_live:
 			if not frozen:
 				b_kill_t -= delta
 			var ks := 1.0+0.05*sin(b_t*26.0)
 			b_kring.scale = Vector3(ks,1.0,ks)
+			var kf := clampf(1.0-b_kill_t/KILL_WARN,0.0,1.0)
+			var kd3: MeshInstance3D = b_kring.get_meta("k3")
+			var kd2: MeshInstance3D = b_kring.get_meta("k2")
+			kd3.scale = Vector3(maxf(kf,0.02),1.0,maxf(kf,0.02))
+			kd2.scale = Vector3(1.0+(1.0-kf)*0.9,1.0,1.0+(1.0-kf)*0.9)
 			if b_kill_t <= 0.0:
 				b_kill_live = false
 				b_kring.visible = false
@@ -2147,6 +2260,11 @@ func boss_end(won: bool, quiet := false) -> void:
 		if is_instance_valid(fl):
 			(fl as MeshInstance3D).queue_free()
 	b_fire.clear()
+	for hz in haz:
+		if is_instance_valid(hz[0]):
+			(hz[0] as MeshInstance3D).queue_free()
+	haz.clear()
+	haz_t = 5.0
 	if not quiet and not w.dry:
 		g.get_tree().create_timer(5.0).timeout.connect(make_sleeper)
 	for m in b_mets:

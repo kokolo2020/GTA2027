@@ -390,7 +390,7 @@ func _ready() -> void:
 	_radio_refresh()
 	if radio_station > 0 and "--smoke-test" not in OS.get_cmdline_user_args() and "--shots" not in OS.get_cmdline_user_args():
 		_radio_set(radio_station)
-	_show_toast("BONKERS CITY: BOSS NIGHT! 0.80.0: every boss now has a Phase 2 at half health with new attacks, and Stream Mode shows a boss countdown and fights a boss itself.")
+	_show_toast("BONKERS CITY: BOSS NIGHT! 0.81.0: a more premium boss fight: spell and boss sounds, a runic floor in every city, a filling red warning ring, and a floor hazard per boss.")
 	booted = true
 	if OS.get_cmdline_user_args().is_empty():
 		get_tree().create_timer(5.0).timeout.connect(daily.check_in)

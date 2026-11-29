@@ -628,6 +628,40 @@ func checks() -> void:
 		cu.b_enraged = false
 		cu.b_node.scale = Vector3(r80_sc,r80_sc,r80_sc)
 		print(tag," PHASE2 ok=",r80_phase," patterns on this boss=",r80_seen)
+		# v0.81: runic floor, hazard patches, rising killer ring fill.
+		cu.haz.clear()
+		cu.haz_t = 0.0
+		cu.haz_force = true
+		cu.b_rise = 5.0
+		cu.boss_tick(0.05,g.player.position)
+		var r81_haz: int = cu.haz.size()
+		var r81_rune: bool = cu.rune_m != null
+		var r81_hurt0: float = cu.hp
+		if r81_haz > 0:
+			cu.haz[0][1] = 0.0
+			cu.haz[0][3] = cu.local(g.player.position)
+			cu.boss_tick(0.5,g.player.position)
+		cu.haz_force = false
+		var r81_dmg: bool = cu.hp < r81_hurt0 or cu.hp <= 0.0 or r81_haz == 0
+		cu.b_kill_live = true
+		cu.b_kill_t = cu.KILL_WARN*0.5
+		cu.b_kring.visible = true
+		cu.boss_tick(0.05,g.player.position)
+		var r81_fill: float = (cu.b_kring.get_meta("k3") as MeshInstance3D).scale.x
+		cu.b_kill_live = false
+		cu.b_kring.visible = false
+		cu.sfx_cast(1)
+		cu.sfx_hit()
+		cu.sfx_heal()
+		cu.sfx_siren()
+		cu.sfx_sting()
+		for r81_h in cu.haz:
+			if is_instance_valid(r81_h[0]):
+				(r81_h[0] as MeshInstance3D).queue_free()
+		cu.haz.clear()
+		print(tag," R81 hazards=",r81_haz," rune=",r81_rune," hazdmg=",r81_dmg," fill=",snappedf(r81_fill,0.01))
+		if not r81_rune or not r81_dmg or r81_fill < 0.3 or r81_fill > 0.7:
+			fails += 1
 		if not r80_phase or r80_seen.size() < 2:
 			fails += 1
 		print(tag," minions out=",minions," bite=",cu.MINION[3]," vs walker ",cu.o.inf.SPEC["walker"][3])

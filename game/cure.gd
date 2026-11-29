@@ -13,7 +13,7 @@ const SHOT := 4.0
 const BOSS_HP := 12000.0
 const BOSS_TIME := 300.0
 const BOSS_NEED := 3
-const BOSS_RANGE := 46.0
+const BOSS_RANGE := 70.0
 const POWER := 10.0
 const CALL_CD := 25.0
 const CHARGE_HIT := 5.0      # v0.73: every hit charges the CURE BLAST; a cure charges it more
@@ -83,6 +83,7 @@ var force_players := 0       # tests only
 var arena_ok := false
 var arena_l := Vector2.ZERO
 var arena_r := 9.0           # how far the boss paces from the middle of its lair
+var arena_near := true       # v0.79.1: Paris first looks for a big clearing beside the Eiffel Tower, then anywhere
 var arena_clear := 9.0       # radius of open ground (no buildings, no trees) around the middle of the lair
 var sleeper: Node3D          # the boss before it wakes: buried to the chest
 var b_rise := 0.0            # seconds since it started climbing out of the ground
@@ -228,7 +229,9 @@ func arena() -> Vector2:
 	var x1 := minf(area.end.x-26.0,rp.x+170.0)
 	var z0 := maxf(area.position.y+26.0,rp.y-170.0)
 	var z1 := minf(area.end.y-26.0,rp.y+170.0)
-	for rr: float in [22.0,18.0,14.0,11.0,8.0]:
+	for rr: float in [38.0,34.0,30.0,26.0,22.0,18.0,14.0,11.0,8.0]:
+		if eiffel and arena_near and rr < 22.0:
+			break   # v0.79.1: the biggest open ground first
 		var best := Vector2.ZERO
 		var best_score := -1e9
 		var z := z0
@@ -238,15 +241,20 @@ func arena() -> Vector2:
 				var c := Vector2(x,z)
 				x += 7.0
 				var dp := c.distance_to(rp)
+				if not area.grow(-rr*0.6).has_point(c):
+					continue
+				if eiffel and arena_near and c.distance_to(lm) > w.lm_radius()+rr+20.0:
+					continue
 				if dp < rr+14.0 or c.distance_to(lm) < w.lm_radius()+rr or c.distance_to(o.inf.post_local()) < rr+float(o.inf.SAFE_R)+4.0:
 					continue
 				if w.in_building(c,1.0):
 					continue
 				var ok := true
-				for j in 24:
-					var rad := rr if j < 16 else rr*0.5
-					var q := c+Vector2(cos(float(j)*TAU/(16.0 if j < 16 else 8.0)),sin(float(j)*TAU/(16.0 if j < 16 else 8.0)))*rad
-					if w.in_building(q,1.0):
+				for j in 40:
+					var rad := rr if j < 16 else (rr*0.5 if j < 24 else (rr*0.78 if j < 32 else rr*1.18))
+					var nr := 16.0 if j < 16 else 8.0
+					var q := c+Vector2(cos(float(j)*TAU/nr),sin(float(j)*TAU/nr))*rad
+					if w.in_building(q,1.0 if j < 32 else 0.5):
 						ok = false
 						break
 				if not ok:
@@ -255,6 +263,8 @@ func arena() -> Vector2:
 				for t: Vector2 in w.tree_pts:
 					if t.distance_to(c) < rr+1.5:
 						trees += 1
+				if trees > 0 and rr >= 22.0:
+					continue   # a big lair has no trees inside it
 				var score := -float(trees)*40.0-dp*0.2
 				if eiffel:
 					# v0.79: Paris: the lair sits right beside the Eiffel Tower, so a screenshot shows the fight with the tower behind it
@@ -266,8 +276,12 @@ func arena() -> Vector2:
 		if best_score > -1e8 and (best_score > (-400.0 if eiffel else -80.0) or rr <= 8.0):
 			arena_l = best
 			arena_clear = rr
-			arena_r = clampf(rr-8.0,2.5,12.0)
+			arena_r = clampf(rr-10.0,2.5,16.0)
 			return arena_l
+	if eiffel and arena_near:
+		arena_near = false
+		arena_ok = false
+		return arena()
 	arena_l = free_spot(rp+Vector2(30,0))
 	arena_clear = 6.0
 	arena_r = 2.5
@@ -1642,8 +1656,9 @@ func boss_start(start_hp: float, elapsed: float) -> void:
 	# A wall of flames closes the ring.
 	b_fire.clear()
 	var lr := maxf(arena_clear-2.0,5.0)
-	for k in 20:
-		var fa := float(k)*TAU/20.0
+	var nfl := maxi(20,int(lr*1.3))
+	for k in nfl:
+		var fa := float(k)*TAU/float(nfl)
 		var fl: MeshInstance3D = g._fc_part(props,g._bcone(0.02,0.55,2.6),Vector3(a.x+cos(fa)*lr,1.3,a.y+sin(fa)*lr),g._fc_glow(Color(String(bd["fire"])) if k % 2 == 0 else bglow.lightened(0.35)))
 		b_fire.append(fl)
 	show_title(boss_name(),"HAS AWAKENED")

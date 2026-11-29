@@ -390,7 +390,7 @@ func _ready() -> void:
 	_radio_refresh()
 	if radio_station > 0 and "--smoke-test" not in OS.get_cmdline_user_args() and "--shots" not in OS.get_cmdline_user_args():
 		_radio_set(radio_station)
-	_show_toast("BONKERS CITY: BOSS NIGHT! 0.79.2: fresh bosses for the livestream, and the first-win reward of the day is ready again in every city.")
+	_show_toast("BONKERS CITY: BOSS NIGHT! 0.80.0: every boss now has a Phase 2 at half health with new attacks, and Stream Mode shows a boss countdown and fights a boss itself.")
 	booted = true
 	if OS.get_cmdline_user_args().is_empty():
 		get_tree().create_timer(5.0).timeout.connect(daily.check_in)
@@ -403,6 +403,11 @@ func _ready() -> void:
 		var ap = preload("res://autoplay.gd").new(self)
 		ap.name = "Autoplay"
 		add_child(ap)
+		if OS.get_environment("STREAM_BOSS_OFF") == "":
+			# v0.80: Stream Mode also shows the next-boss countdown and fights a city boss every so often (stream_boss.gd).
+			var sbot = load("res://stream_boss.gd").new(self,ap)
+			sbot.name = "StreamBoss"
+			add_child(sbot)
 	_sg_boot_note()
 	_stream_join_check()
 	_online_autostart()

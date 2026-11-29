@@ -30,15 +30,17 @@ const BOSS_NAMES := {"paris":"THE EMBER DRAGON","tokyo":"THE NEON SERPENT","newy
 #   from it through you; coil = a ring round you (stand in the middle); zigzag = a weaving trail of blasts; stomp = a ring
 #   round it; rockfall = rocks over the whole lair; quake = two rings round it; cross = a plus round you;
 #   tentacles = a ring of tentacles round you; wave = a wall of water sweeping across.
-const ATK_NAMES := {"meteor":"METEOR RAIN","breath":"FIRE BREATH","line":"VENOM STRIKE","coil":"CONSTRICT","zigzag":"VENOM SPIT","stomp":"ROCK STOMP","rockfall":"ROCKFALL","quake":"EARTHQUAKE","cross":"RIVER CROSS","tentacles":"TENTACLE GRAB","wave":"TIDAL WAVE"}
+const ATK_NAMES := {"meteor":"METEOR RAIN","breath":"FIRE BREATH","line":"VENOM STRIKE","coil":"CONSTRICT","zigzag":"VENOM SPIT","stomp":"ROCK STOMP","rockfall":"ROCKFALL","quake":"EARTHQUAKE","cross":"RIVER CROSS","tentacles":"TENTACLE GRAB","wave":"TIDAL WAVE","firewave":"FIRE WAVE","inferno":"INFERNO SPIRAL","xline":"NEON CROSSFIRE","surge":"NEON SURGE","avalanche":"AVALANCHE","pillars":"TITAN PILLARS","whirl":"WHIRLPOOL","geyser":"RIVER GEYSERS"}
+# v0.80: Phase 2 (at half health): each boss swaps to a second attack list with two new patterns.
+const PHASE2 := {"paris":["PHASE 2: FIRE STORM","Fire waves and a spiral of flames"],"tokyo":["PHASE 2: NEON OVERLOAD","Crossfire and surge lanes: find the safe lane"],"newyork":["PHASE 2: TITAN FURY","Avalanches and pillars: stand between them"],"bangkok":["PHASE 2: THE DEEP","Whirlpools and geysers: keep moving"]}
 # v0.76: every city's boss is its own monster: look, size, health, speed, signature attack, minions and music pitch.
 #   sig: the second attack. meteor = five fireballs around you; line = a row of blasts from the boss straight through you;
 #   stomp = everything near the boss explodes (run away from it); cross = a plus-shaped pattern centred on you.
 const BOSSES := {
-	"paris":{"body":"3a1010","skin":"6a8a50","glow":"ff3a1a","fire":"ff7a1f","scale":3.6,"hp":12000.0,"pace":1.0,"sig":"meteor","sig_name":"METEOR RAIN","minion":"a01818","wave":4,"pitch":1.0,"deco":"horns","model":"dragon","hover":0.55,"atk":["breath","meteor","slam","breath"],"anim":1.0},
-	"tokyo":{"body":"2a0f4a","skin":"ff5ad0","glow":"3af0ff","fire":"ff4ae0","scale":3.9,"hp":10000.0,"pace":1.6,"sig":"line","sig_name":"VENOM STRIKE","minion":"d020c0","wave":4,"pitch":1.1,"deco":"oni","model":"serpent","hover":0.0,"atk":["line","coil","zigzag","line"],"anim":1.5},
-	"newyork":{"body":"1c1c26","skin":"c9a23a","glow":"ffd23a","fire":"ffe27a","scale":4.6,"hp":15000.0,"pace":0.65,"sig":"stomp","sig_name":"ROCK STOMP","minion":"b08a1a","wave":3,"pitch":0.9,"deco":"crown","model":"golem","hover":0.0,"atk":["slam","stomp","rockfall","quake"],"anim":0.7},
-	"bangkok":{"body":"0f3a3a","skin":"3ad0a0","glow":"3affc0","fire":"3ad0ff","scale":4.0,"hp":12000.0,"pace":0.75,"sig":"cross","sig_name":"RIVER CROSS","minion":"1a9a80","wave":6,"pitch":1.0,"deco":"fins","model":"kraken","hover":0.0,"atk":["cross","tentacles","wave"],"anim":1.0},
+	"paris":{"body":"3a1010","skin":"6a8a50","glow":"ff3a1a","fire":"ff7a1f","scale":3.6,"hp":12000.0,"pace":1.0,"sig":"meteor","sig_name":"METEOR RAIN","minion":"a01818","wave":4,"pitch":1.0,"deco":"horns","model":"dragon","hover":0.55,"atk":["breath","meteor","slam","breath"],"atk2":["firewave","inferno","breath","meteor","firewave"],"anim":1.0},
+	"tokyo":{"body":"2a0f4a","skin":"ff5ad0","glow":"3af0ff","fire":"ff4ae0","scale":3.9,"hp":10000.0,"pace":1.6,"sig":"line","sig_name":"VENOM STRIKE","minion":"d020c0","wave":4,"pitch":1.1,"deco":"oni","model":"serpent","hover":0.0,"atk":["line","coil","zigzag","line"],"atk2":["xline","surge","zigzag","xline","coil"],"anim":1.5},
+	"newyork":{"body":"1c1c26","skin":"c9a23a","glow":"ffd23a","fire":"ffe27a","scale":4.6,"hp":15000.0,"pace":0.65,"sig":"stomp","sig_name":"ROCK STOMP","minion":"b08a1a","wave":3,"pitch":0.9,"deco":"crown","model":"golem","hover":0.0,"atk":["slam","stomp","rockfall","quake"],"atk2":["avalanche","pillars","stomp","quake","avalanche"],"anim":0.7},
+	"bangkok":{"body":"0f3a3a","skin":"3ad0a0","glow":"3affc0","fire":"3ad0ff","scale":4.0,"hp":12000.0,"pace":0.75,"sig":"cross","sig_name":"RIVER CROSS","minion":"1a9a80","wave":6,"pitch":1.0,"deco":"fins","model":"kraken","hover":0.0,"atk":["cross","tentacles","wave"],"atk2":["whirl","geyser","tentacles","wave","whirl"],"anim":1.0},
 }
 const WIN_PAY := 100000      # every player in the fight, the first win in each city each day
 const WIN_AGAIN := 10000     # later wins in the same city on the same day
@@ -1868,7 +1870,15 @@ func boss_tick(delta: float, p: Vector3) -> void:
 	var enraged := b_hp < bhp()*0.5
 	if enraged and not b_enraged:
 		b_enraged = true
-		show_title("ENRAGED!",boss_name()+" is faster and angrier")
+		var ph2: Array = PHASE2.get(String(w.W["save"]),["ENRAGED!",boss_name()+" is faster and angrier"])
+		show_title(String(ph2[0]),String(ph2[1]),Color("ff5a3a"),3.0)
+		shake = 2.0
+		roar()
+		b_atk = 0
+		b_slam = minf(b_slam,2.0)
+		b_minion = 0.5
+		if is_instance_valid(b_node):
+			b_node.scale *= 1.12
 		if music != null:
 			music.pitch_scale = float(boss()["pitch"])*1.12
 	# Flames flicker, lightning strikes.
@@ -1913,7 +1923,7 @@ func boss_tick(delta: float, p: Vector3) -> void:
 		b_slam_live = true
 		var ap := aim_p(p)
 		b_slam_at = Vector3(ap.x-w.C.x,0.12,ap.z-w.C.z)
-		var atk_list: Array = boss()["atk"]
+		var atk_list: Array = boss()["atk2"] if b_enraged else boss()["atk"]
 		b_pat = String(atk_list[b_atk % atk_list.size()])
 		if b_pat == "slam":
 			b_slam = 1.6
@@ -1964,6 +1974,31 @@ func boss_tick(delta: float, p: Vector3) -> void:
 					"wave":
 						# a wall of water in front of the boss, across its path. Run round the end.
 						at = bpos+dir*11.0+side*(float(k)-4.0)*4.4
+					"firewave":
+						# Phase 2 (Ember Dragon): a ring of fire round the boss. Stand close to it or well outside.
+						at = bpos+Vector3(cos(float(k)*TAU/9.0),0,sin(float(k)*TAU/9.0))*12.5
+					"inferno":
+						# Phase 2 (Ember Dragon): a spiral of flames winding out from the boss.
+						at = bpos+dir.rotated(Vector3.UP,float(k)*0.75)*(5.0+float(k)*2.3)
+					"xline":
+						# Phase 2 (Neon Serpent): two rows of blasts crossing on you. Run into a corner of the cross.
+						at = b_slam_at+dir*(float(k)-2.0)*4.8 if k < 5 else b_slam_at+side*(float(k-5)-1.5)*4.8
+					"surge":
+						# Phase 2 (Neon Serpent): two lanes of blasts either side of you. The middle lane is safe: stand still.
+						at = b_slam_at+side*(6.5 if k < 5 else -6.5)+dir*(float(k % 5)-2.0)*4.6
+					"avalanche":
+						# Phase 2 (Stone Titan): rocks all over the lair and three on you.
+						var ac2 := Vector3(arena().x,0.12,arena().y)
+						at = b_slam_at+Vector3(randf_range(-3.5,3.5),0,randf_range(-3.5,3.5)) if k < 3 else ac2+Vector3(randf_range(-1.0,1.0),0,randf_range(-1.0,1.0))*maxf(arena_clear*0.9,6.0)
+					"pillars":
+						# Phase 2 (Stone Titan): a grid of pillars round you. Stand in the gap where you are.
+						at = b_slam_at+Vector3((float(k % 3)-1.0)*7.0+3.5,0,(float(k/3)-1.0)*7.0+3.5)
+					"whirl":
+						# Phase 2 (River Kraken): a whirlpool of blasts spinning round the boss.
+						at = bpos+Vector3(cos(float(k)*0.9+b_t),0,sin(float(k)*0.9+b_t))*(4.5+float(k)*1.7)
+					"geyser":
+						# Phase 2 (River Kraken): geysers burst up all round you, one close. Keep moving.
+						at = b_slam_at+Vector3(cos(float(k)*TAU/9.0),0,sin(float(k)*TAU/9.0))*(7.5 if k % 2 == 0 else 4.2)
 					_:
 						# meteor rain: one on you, four scattered round you.
 						used = k < 5

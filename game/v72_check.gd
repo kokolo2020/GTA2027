@@ -599,6 +599,37 @@ func checks() -> void:
 			fails += 1
 		if cu.b_on and (r79_regen[0] != 0.0 or r79_regen[1] != 0.0 or r79_regen[3] != 0.0 or r79_regen[2] <= 0.0):
 			fails += 1
+		# v0.80: Phase 2 at half health, and the eight new attack patterns.
+		var r80_ok := true
+		var r80_seen := []
+		cu.b_enraged = false
+		cu.b_hp = cu.bhp()*0.4
+		var r80_sc: float = cu.b_node.scale.x
+		cu.boss_tick(0.1,g.player.position)
+		var r80_phase: bool = cu.b_enraged and is_equal_approx(cu.b_node.scale.x,r80_sc*1.12)
+		for r80_b in ["paris","tokyo","newyork","bangkok"]:
+			for r80_pat in (cu.BOSSES[r80_b]["atk2"] as Array):
+				cu.b_enraged = true
+				cu.b_slam_live = false
+				cu.b_slam = 0.0
+				cu.b_rise = 5.0
+				cu.b_frost = 0.0
+				cu.b_atk = (cu.BOSSES[r80_b]["atk2"] as Array).find(r80_pat)
+				cu.boss_tick(0.05,g.player.position)
+				var r80_vis := 0
+				for r80_m in cu.b_mets:
+					if (r80_m[0] as MeshInstance3D).visible:
+						r80_vis += 1
+				if r80_b == String(w.W["save"]) and cu.b_pat != "slam":
+					r80_seen.append([cu.b_pat,r80_vis])
+				cu.b_slam = 0.0
+				cu.boss_tick(0.05,g.player.position)
+		cu.b_hp = cu.bhp()
+		cu.b_enraged = false
+		cu.b_node.scale = Vector3(r80_sc,r80_sc,r80_sc)
+		print(tag," PHASE2 ok=",r80_phase," patterns on this boss=",r80_seen)
+		if not r80_phase or r80_seen.size() < 2:
+			fails += 1
 		print(tag," minions out=",minions," bite=",cu.MINION[3]," vs walker ",cu.o.inf.SPEC["walker"][3])
 		if minions < 4 or minions > cu.MINION_MAX or float(cu.MINION[3]) >= float(cu.o.inf.SPEC["runner"][3]):
 			fails += 1

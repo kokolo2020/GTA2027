@@ -5,7 +5,7 @@ Regenerate with `python3 scripts/make-code-map.py` after every release. It is al
 
 ## How the code is organised
 
-- `game/main.gd` (35598 lines, 1266 functions): one big script holding the whole city. GDScript has no partial classes, so it is indexed rather than split: sections and name prefixes below.
+- `game/main.gd` (35603 lines, 1266 functions): one big script holding the whole city. GDScript has no partial classes, so it is indexed rather than split: sections and name prefixes below.
 - `game/world_biosphere.gd`: the World Biosphere (self-contained module, talks to main through `g`). The model for new modules.
 - `game/hub_jokes.gd`, `game/natural_player_trial.gd`: small helper scripts.
 - `scripts/`: publisher and tools. `docs/world-biosphere/0.55.2/*.py`: preview, verify (smoke), profile, export.
@@ -15,138 +15,138 @@ Regenerate with `python3 scripts/make-code-map.py` after every release. It is al
 
 | Lines | Section | Funcs |
 |---|---|---|
-| 1-645 | Core: constants, setup, input, driving, save/load, HUD (unlabelled) | 4 |
-| 646-718 | v0.34.6: futuristic towers for the old city | 1 |
-| 719-797 | v0.34.4: "100 years from now" skins for walls, roofs and pavements | 5 |
-| 798-858 | v0.34.4: futuristic road surface | 2 |
-| 859-2067 | v0.30: real-looking materials (CC0 photo textures from Poly Haven, see credits.txt) | 57 |
-| 2068-2559 | Online (v0.9.0): Supabase Realtime broadcast, other players shown as ghost cars. | 20 |
-| 2560-2732 | v0.13.0: Marina Heights (Level 5 district: showroom, style shop, paint shop) | 11 |
-| 2733-3251 | public bus (Airport Line): Marina Heights - Waterfront - North Highway - Harbor Airfield | 26 |
-| 3252-3306 | v0.12.0: player level (derived from progress, so old saves convert automatically) | 6 |
-| 3307-3409 | v0.11.0: online police vs thief | 4 |
-| 3410-4358 | v0.10.0: chase mode (offline) | 38 |
-| 4359-5043 | v0.14.0: Blender-made people (player, pedestrians, online players on foot) | 23 |
-| 5044-5162 | v0.29: clean screen (only the QR code and a small minimap; the rest is in the Menu) | 7 |
-| 5163-5200 | v0.30.1: nothing to collect stands in a road | 4 |
-| 5201-5340 | v0.30.1: quests are offered when you get near them; you choose to take them | 7 |
-| 5341-5708 | v0.31: a futuristic Bonkers City (neon strips, holograms, flying traffic, glowing streets) | 13 |
-| 5709-6208 | v0.32: social. Friends, invites, crews, gifts, high-fives, dance floor, photos | 31 |
-| 6209-6459 | v0.33.5: track a player (the arrow follows them around the city) | 9 |
-| 6460-6955 | v0.33: Harbor Dome arcade (Connect Four, Reaction Duel, Memory Match) and party quiz | 25 |
-| 6956-7249 | Party Quiz: everyone in the quiz zone gets the same question at the same time | 11 |
-| 7250-8893 | v0.34: achievements (75 of them in four tiers; Gold and Legend are announced to everyone online) | 41 |
-| 8894-11654 | v0.5.0: original synthesized radio and ambient pedestrians | 43 |
-| 11655-12303 | v0.16.0: Skyline District (big downtown), traffic with signals, busier streets | 22 |
-| 12304-12407 | old city and Bay details | 1 |
-| 12408-12817 | traffic | 10 |
-| 12818-13185 | v0.17.0: minimap, full map and camera views (Far / Close / In-car) | 14 |
-| 13186-13466 | camera views | 10 |
-| 13467-13714 | v0.17.0: level-up celebration | 8 |
-| 13715-13836 | v0.18.0: walk-in stadium | 5 |
-| 13837-13998 | v0.18.0: guidance arrows and checkpoints | 6 |
-| 13999-14184 | checkpoints | 9 |
-| 14185-14463 | v0.18.0: Harbor Dome social hub | 2 |
-| 14464-14514 | v0.56.2: Christmas in the Harbor Dome (snow, giant tree, lights, snowmen, presents) | 3 |
-| 14515-14838 | v0.56.5: one grand Christmas tree and luxury furniture | 16 |
-| 14839-14994 | v0.56.3: geodesic frame and warm glow so the Harbor Dome looks like a glass biosphere from outside | 1 |
-| 14995-15243 | v0.56.4: grand entrance, VIP Lounge and a richer plaza for the Harbor Dome | 8 |
-| 15244-15458 | people: sitting pose, bots, bubbles, emotes | 6 |
-| 15459-15577 | seats | 6 |
-| 15578-15734 | game panel | 7 |
-| 15735-15855 | tic-tac-toe | 7 |
-| 15856-15907 | rock paper scissors | 4 |
-| 15908-15990 | online table messages | 2 |
-| 15991-16066 | comedy show | 4 |
-| 16067-16966 | quick chat and emotes | 26 |
-| 16967-17132 | v0.18.1: main chat feed and "looking for players" invites | 10 |
-| 17133-17374 | v0.18.2: nickname and HUD relayout | 12 |
-| 17375-17662 | v0.19.0: Civic Center (bigger starting area: police, hospital, school, hotels, mall, park) | 11 |
-| 17663-17772 | v0.21.0: Harbor Raceway (real circuit, pit lane, inside parking, boosters, spikes) | 4 |
-| 17773-18100 | circuit geometry | 12 |
-| 18101-18198 | race car rental | 5 |
-| 18199-18213 | speed effects | 2 |
-| 18214-18264 | track helpers | 5 |
-| 18265-18501 | events | 11 |
-| 18502-18554 | boosters and spikes | 4 |
-| 18555-18612 | online races | 2 |
-| 18613-18968 | raceway panel, HUD, board | 10 |
-| 18969-19176 | v0.22.0: Call Car | 6 |
-| 19177-19644 | v0.23: RUN toggle and fast travel between districts | 26 |
-| 19645-19718 | v0.24: "Scan to play" QR code (opens the browser version and turns Online on) | 4 |
-| 19719-20155 | v0.24: starter crate (new players) / welcome-back crate (one time for existing saves) | 12 |
-| 20156-20647 | v0.25: quick quests (short pick-ups, paid on the spot, next one starts at once) | 15 |
-| 20648-20798 | v0.24.1: Quests list (nearby quick quests, pick any one) | 8 |
-| 20799-20833 | v0.24.1: your own name tag above your head (or above your car) | 2 |
-| 20834-21148 | v0.33.6: Harbor Food Court (three street stands with crowds, old city) | 14 |
-| 21149-21470 | v0.36: Harbor Commons, a modern park in the empty field by Bay Road | 4 |
-| 21471-21785 | v0.36: the daily puzzle | 17 |
-| 21786-21974 | v0.37 - v0.39: THE BIOSPHERE | 22 |
-| 21975-22347 | building blocks | 23 |
-| 22348-22849 | building | 16 |
-| 22850-23005 | garden planting | 11 |
-| 23006-23413 | the four layouts | 4 |
-| 23414-23684 | animals | 8 |
-| 23685-23822 | animation, spotting and rewards | 6 |
-| 23823-24340 | v0.40: STYLE - hair, faces, builds, clothes, accessories and relics | 8 |
-| 24341-24494 | your look: apply, save, share | 9 |
-| 24495-24922 | stores and the wardrobe | 23 |
-| 24923-25390 | HARBOR GALLERIA: the shopping mall | 14 |
-| 25391-25542 | featured outfits and the Sky Run | 7 |
-| 25543-25639 | v0.41: THE SKY GARDEN | 5 |
-| 25640-25777 | building | 5 |
-| 25778-25958 | plants | 6 |
-| 25959-26078 | interacting | 7 |
-| 26079-26322 | the garden screen | 9 |
-| 26323-26361 | v0.43: HARBOR ALBUM, the free SEASON PASS, HARBOR NIGHT and the CHECK-IN calendar | 2 |
-| 26362-26393 | album | 2 |
-| 26394-26445 | season | 6 |
-| 26446-26453 | Harbor Night | 1 |
-| 26454-26485 | check-in calendar | 1 |
-| 26486-26662 | the panel | 8 |
-| 26663-26901 | v0.34: your money on screen, and a global leaderboard (Supabase table "leaderboard") | 17 |
-| 26902-27465 | v0.34: Neon Market (gear for your avatar, pets from level 20) and the hoverboard | 18 |
-| 27466-27710 | v0.34.2: Harbor Live, a plaza of giant screens (leaderboards and city news) | 8 |
-| 27711-27889 | v0.34.3: streamer mode (a clean, viewer-friendly screen for livestreams) | 4 |
-| 27890-27926 | v0.34.5: a parked car drives itself home after 2 minutes | 3 |
-| 27927-28023 | v0.34.7: modern bus shelters with live displays, and city buses in traffic | 3 |
-| 28024-28315 | v0.24.1: treasure hunt (a new chest every 5 minutes, same for everyone online) | 15 |
-| 28316-28416 | v0.24.1: glowing ring under real players (NPC walkers have none) | 3 |
-| 28417-28740 | v0.24.1: FIND ME! (online hide-and-seek with prize money) | 12 |
-| 28741-28851 | v0.24.2: road map (for moving people off the road) | 8 |
-| 28852-29147 | v0.26: Sunset Beach (east island) and Westside (west of the Civic Center) | 7 |
-| 29148-29342 | v0.27: one connected city, Harbor Loop sky train, day and night | 6 |
-| 29343-30010 | Harbor Loop sky train | 27 |
-| 30011-30384 | Day and night | 11 |
-| 30385-31022 | v0.27 smoke test and screenshots | 2 |
-| 31023-31439 | v0.27: Harbor International Airport (north of the city) | 10 |
-| 31440-31953 | v0.44: people who walk around (Galleria, Biosphere, plazas) | 15 |
-| 31954-32114 | v0.44: directions (signposts at junctions, Directions menu) | 4 |
-| 32115-32211 | the Directions panel and chip | 7 |
-| 32212-32753 | v0.44: Grand Central | 16 |
-| 32754-33045 | v0.44: filling the empty land | 8 |
-| 33046-33080 | v0.45: hover car underglow | 1 |
-| 33081-33245 | v0.46: what is inside the Grand Central shops | 1 |
-| 33246-33277 | v0.47: street stalls downtown | 2 |
-| 33278-33376 | v0.48: places that open as you level up | 6 |
-| 33377-33421 | v0.50: city careers | 5 |
-| 33422-33472 | v0.52: careers as clear job loops | 3 |
-| 33473-33480 | taxi | 1 |
-| 33481-33484 | paramedic | 0 |
-| 33485-33489 | police | 1 |
-| 33490-33495 | firefighter | 1 |
-| 33496-33505 | the step bar | 2 |
-| 33506-33532 | cut scenes | 1 |
-| 33533-33537 | siren | 0 |
-| 33538-33549 | the Careers panel | 3 |
-| 33550-33973 | v0.50: homes | 17 |
-| 33974-34309 | decorating | 7 |
-| 34310-34444 | v0.51: home layout (living room, bedroom, bathroom) | 6 |
-| 34445-34878 | v0.51: Chapters (a guided story across the whole map) | 16 |
-| 34879-34917 | v0.51.1: join and leave messages | 3 |
-| 34918-35182 | v0.51.2: Photo mode (clean screenshots) | 9 |
-| 35183-35481 | v0.51.3: stream joiners | 9 |
-| 35482-35598 | v0.52.1: streamer mode shows only what the stream needs | 4 |
+| 1-650 | Core: constants, setup, input, driving, save/load, HUD (unlabelled) | 4 |
+| 651-723 | v0.34.6: futuristic towers for the old city | 1 |
+| 724-802 | v0.34.4: "100 years from now" skins for walls, roofs and pavements | 5 |
+| 803-863 | v0.34.4: futuristic road surface | 2 |
+| 864-2072 | v0.30: real-looking materials (CC0 photo textures from Poly Haven, see credits.txt) | 57 |
+| 2073-2564 | Online (v0.9.0): Supabase Realtime broadcast, other players shown as ghost cars. | 20 |
+| 2565-2737 | v0.13.0: Marina Heights (Level 5 district: showroom, style shop, paint shop) | 11 |
+| 2738-3256 | public bus (Airport Line): Marina Heights - Waterfront - North Highway - Harbor Airfield | 26 |
+| 3257-3311 | v0.12.0: player level (derived from progress, so old saves convert automatically) | 6 |
+| 3312-3414 | v0.11.0: online police vs thief | 4 |
+| 3415-4363 | v0.10.0: chase mode (offline) | 38 |
+| 4364-5048 | v0.14.0: Blender-made people (player, pedestrians, online players on foot) | 23 |
+| 5049-5167 | v0.29: clean screen (only the QR code and a small minimap; the rest is in the Menu) | 7 |
+| 5168-5205 | v0.30.1: nothing to collect stands in a road | 4 |
+| 5206-5345 | v0.30.1: quests are offered when you get near them; you choose to take them | 7 |
+| 5346-5713 | v0.31: a futuristic Bonkers City (neon strips, holograms, flying traffic, glowing streets) | 13 |
+| 5714-6213 | v0.32: social. Friends, invites, crews, gifts, high-fives, dance floor, photos | 31 |
+| 6214-6464 | v0.33.5: track a player (the arrow follows them around the city) | 9 |
+| 6465-6960 | v0.33: Harbor Dome arcade (Connect Four, Reaction Duel, Memory Match) and party quiz | 25 |
+| 6961-7254 | Party Quiz: everyone in the quiz zone gets the same question at the same time | 11 |
+| 7255-8898 | v0.34: achievements (75 of them in four tiers; Gold and Legend are announced to everyone online) | 41 |
+| 8899-11659 | v0.5.0: original synthesized radio and ambient pedestrians | 43 |
+| 11660-12308 | v0.16.0: Skyline District (big downtown), traffic with signals, busier streets | 22 |
+| 12309-12412 | old city and Bay details | 1 |
+| 12413-12822 | traffic | 10 |
+| 12823-13190 | v0.17.0: minimap, full map and camera views (Far / Close / In-car) | 14 |
+| 13191-13471 | camera views | 10 |
+| 13472-13719 | v0.17.0: level-up celebration | 8 |
+| 13720-13841 | v0.18.0: walk-in stadium | 5 |
+| 13842-14003 | v0.18.0: guidance arrows and checkpoints | 6 |
+| 14004-14189 | checkpoints | 9 |
+| 14190-14468 | v0.18.0: Harbor Dome social hub | 2 |
+| 14469-14519 | v0.56.2: Christmas in the Harbor Dome (snow, giant tree, lights, snowmen, presents) | 3 |
+| 14520-14843 | v0.56.5: one grand Christmas tree and luxury furniture | 16 |
+| 14844-14999 | v0.56.3: geodesic frame and warm glow so the Harbor Dome looks like a glass biosphere from outside | 1 |
+| 15000-15248 | v0.56.4: grand entrance, VIP Lounge and a richer plaza for the Harbor Dome | 8 |
+| 15249-15463 | people: sitting pose, bots, bubbles, emotes | 6 |
+| 15464-15582 | seats | 6 |
+| 15583-15739 | game panel | 7 |
+| 15740-15860 | tic-tac-toe | 7 |
+| 15861-15912 | rock paper scissors | 4 |
+| 15913-15995 | online table messages | 2 |
+| 15996-16071 | comedy show | 4 |
+| 16072-16971 | quick chat and emotes | 26 |
+| 16972-17137 | v0.18.1: main chat feed and "looking for players" invites | 10 |
+| 17138-17379 | v0.18.2: nickname and HUD relayout | 12 |
+| 17380-17667 | v0.19.0: Civic Center (bigger starting area: police, hospital, school, hotels, mall, park) | 11 |
+| 17668-17777 | v0.21.0: Harbor Raceway (real circuit, pit lane, inside parking, boosters, spikes) | 4 |
+| 17778-18105 | circuit geometry | 12 |
+| 18106-18203 | race car rental | 5 |
+| 18204-18218 | speed effects | 2 |
+| 18219-18269 | track helpers | 5 |
+| 18270-18506 | events | 11 |
+| 18507-18559 | boosters and spikes | 4 |
+| 18560-18617 | online races | 2 |
+| 18618-18973 | raceway panel, HUD, board | 10 |
+| 18974-19181 | v0.22.0: Call Car | 6 |
+| 19182-19649 | v0.23: RUN toggle and fast travel between districts | 26 |
+| 19650-19723 | v0.24: "Scan to play" QR code (opens the browser version and turns Online on) | 4 |
+| 19724-20160 | v0.24: starter crate (new players) / welcome-back crate (one time for existing saves) | 12 |
+| 20161-20652 | v0.25: quick quests (short pick-ups, paid on the spot, next one starts at once) | 15 |
+| 20653-20803 | v0.24.1: Quests list (nearby quick quests, pick any one) | 8 |
+| 20804-20838 | v0.24.1: your own name tag above your head (or above your car) | 2 |
+| 20839-21153 | v0.33.6: Harbor Food Court (three street stands with crowds, old city) | 14 |
+| 21154-21475 | v0.36: Harbor Commons, a modern park in the empty field by Bay Road | 4 |
+| 21476-21790 | v0.36: the daily puzzle | 17 |
+| 21791-21979 | v0.37 - v0.39: THE BIOSPHERE | 22 |
+| 21980-22352 | building blocks | 23 |
+| 22353-22854 | building | 16 |
+| 22855-23010 | garden planting | 11 |
+| 23011-23418 | the four layouts | 4 |
+| 23419-23689 | animals | 8 |
+| 23690-23827 | animation, spotting and rewards | 6 |
+| 23828-24345 | v0.40: STYLE - hair, faces, builds, clothes, accessories and relics | 8 |
+| 24346-24499 | your look: apply, save, share | 9 |
+| 24500-24927 | stores and the wardrobe | 23 |
+| 24928-25395 | HARBOR GALLERIA: the shopping mall | 14 |
+| 25396-25547 | featured outfits and the Sky Run | 7 |
+| 25548-25644 | v0.41: THE SKY GARDEN | 5 |
+| 25645-25782 | building | 5 |
+| 25783-25963 | plants | 6 |
+| 25964-26083 | interacting | 7 |
+| 26084-26327 | the garden screen | 9 |
+| 26328-26366 | v0.43: HARBOR ALBUM, the free SEASON PASS, HARBOR NIGHT and the CHECK-IN calendar | 2 |
+| 26367-26398 | album | 2 |
+| 26399-26450 | season | 6 |
+| 26451-26458 | Harbor Night | 1 |
+| 26459-26490 | check-in calendar | 1 |
+| 26491-26667 | the panel | 8 |
+| 26668-26906 | v0.34: your money on screen, and a global leaderboard (Supabase table "leaderboard") | 17 |
+| 26907-27470 | v0.34: Neon Market (gear for your avatar, pets from level 20) and the hoverboard | 18 |
+| 27471-27715 | v0.34.2: Harbor Live, a plaza of giant screens (leaderboards and city news) | 8 |
+| 27716-27894 | v0.34.3: streamer mode (a clean, viewer-friendly screen for livestreams) | 4 |
+| 27895-27931 | v0.34.5: a parked car drives itself home after 2 minutes | 3 |
+| 27932-28028 | v0.34.7: modern bus shelters with live displays, and city buses in traffic | 3 |
+| 28029-28320 | v0.24.1: treasure hunt (a new chest every 5 minutes, same for everyone online) | 15 |
+| 28321-28421 | v0.24.1: glowing ring under real players (NPC walkers have none) | 3 |
+| 28422-28745 | v0.24.1: FIND ME! (online hide-and-seek with prize money) | 12 |
+| 28746-28856 | v0.24.2: road map (for moving people off the road) | 8 |
+| 28857-29152 | v0.26: Sunset Beach (east island) and Westside (west of the Civic Center) | 7 |
+| 29153-29347 | v0.27: one connected city, Harbor Loop sky train, day and night | 6 |
+| 29348-30015 | Harbor Loop sky train | 27 |
+| 30016-30389 | Day and night | 11 |
+| 30390-31027 | v0.27 smoke test and screenshots | 2 |
+| 31028-31444 | v0.27: Harbor International Airport (north of the city) | 10 |
+| 31445-31958 | v0.44: people who walk around (Galleria, Biosphere, plazas) | 15 |
+| 31959-32119 | v0.44: directions (signposts at junctions, Directions menu) | 4 |
+| 32120-32216 | the Directions panel and chip | 7 |
+| 32217-32758 | v0.44: Grand Central | 16 |
+| 32759-33050 | v0.44: filling the empty land | 8 |
+| 33051-33085 | v0.45: hover car underglow | 1 |
+| 33086-33250 | v0.46: what is inside the Grand Central shops | 1 |
+| 33251-33282 | v0.47: street stalls downtown | 2 |
+| 33283-33381 | v0.48: places that open as you level up | 6 |
+| 33382-33426 | v0.50: city careers | 5 |
+| 33427-33477 | v0.52: careers as clear job loops | 3 |
+| 33478-33485 | taxi | 1 |
+| 33486-33489 | paramedic | 0 |
+| 33490-33494 | police | 1 |
+| 33495-33500 | firefighter | 1 |
+| 33501-33510 | the step bar | 2 |
+| 33511-33537 | cut scenes | 1 |
+| 33538-33542 | siren | 0 |
+| 33543-33554 | the Careers panel | 3 |
+| 33555-33978 | v0.50: homes | 17 |
+| 33979-34314 | decorating | 7 |
+| 34315-34449 | v0.51: home layout (living room, bedroom, bathroom) | 6 |
+| 34450-34883 | v0.51: Chapters (a guided story across the whole map) | 16 |
+| 34884-34922 | v0.51.1: join and leave messages | 3 |
+| 34923-35187 | v0.51.2: Photo mode (clean screenshots) | 9 |
+| 35188-35486 | v0.51.3: stream joiners | 9 |
+| 35487-35603 | v0.52.1: streamer mode shows only what the stream needs | 4 |
 
 ## Function families (name prefixes with 6+ functions)
 
@@ -154,108 +154,108 @@ The prefix usually names the system. Span = first to last function line (familie
 
 | Prefix | What | Funcs | Lines (first-last) |
 |---|---|---|---|
-| `_future_*` | neon / futuristic look | 7 | 650-5697 |
-| `_nearest_*` |  | 9 | 1301-17408 |
-| `_car_*` |  | 7 | 1466-33049 |
-| `_online_*` | Supabase realtime multiplayer | 23 | 2069-17028 |
-| `_shop_*` | Marina Heights shops | 9 | 2690-16654 |
-| `_bus_*` | Airport Line and city buses | 14 | 2734-28001 |
-| `_level_*` | player levels | 7 | 3263-13580 |
-| `_chase_*` | police chase mode | 11 | 3411-3658 |
-| `_quest_*` | quests | 8 | 5247-20770 |
-| `_sky_*` | Harbor Loop sky train, sky look | 32 | 5587-29989 |
-| `_crew_*` | crews | 6 | 5776-6114 |
-| `_style_*` | hair, clothes, wardrobe | 18 | 5832-24911 |
-| `_social_*` | friends, invites | 8 | 5880-6338 |
-| `_soc_*` | social extras | 8 | 5919-6212 |
-| `_c4_*` | Connect Four | 9 | 6553-6669 |
-| `_rx_*` | Reaction Duel | 6 | 6696-6771 |
-| `_quiz_*` | party quiz | 9 | 7019-7216 |
-| `_ach_*` | achievements | 8 | 7437-24906 |
-| `_radio_*` | radio and ambience | 8 | 8898-9062 |
-| `_smoke_*` | smoke tests | 47 | 9310-35545 |
-| `_shot_*` | screenshot modes | 8 | 11637-35017 |
-| `_hub_*` | Harbor Dome hub | 12 | 14243-17639 |
-| `_lux_*` |  | 12 | 14658-14787 |
-| `_ttt_*` | tic-tac-toe | 7 | 15738-15829 |
-| `_chat_*` |  | 10 | 16206-16581 |
-| `_sg_*` | Sky Garden | 28 | 16917-26192 |
-| `_rw_*` | Raceway | 30 | 17788-18716 |
-| `_crate_*` | starter crate | 8 | 19739-20060 |
-| `_quick_*` | quick quests | 11 | 20197-20506 |
-| `_fc_*` | food court and shared 3D part helpers | 13 | 20851-24447 |
-| `_pz_*` | daily puzzle | 10 | 21494-21662 |
-| `_bio_*` | OLD Biosphere (hex hub; the live one is world_biosphere.gd) | 79 | 21848-25358 |
-| `_ga_*` | Galleria mall | 13 | 24959-25470 |
-| `_season_*` | season pass | 6 | 26395-26427 |
-| `_lb_*` | leaderboard | 12 | 26771-26855 |
-| `_ds_*` | digital signs | 6 | 27498-27660 |
-| `_treasure_*` | treasure hunt | 10 | 28042-28301 |
-| `_fm_*` | Find Me | 11 | 28438-28611 |
-| `_ap_*` | Harbor Airport | 7 | 31233-31353 |
-| `_nav_*` | walker nav grids | 9 | 31454-31700 |
-| `_dir_*` | Directions panel | 7 | 31989-32185 |
-| `_gc_*` | Grand Central | 9 | 32241-33082 |
-| `_career_*` | careers and jobs (taxi, medic, police, fire) | 12 | 33402-35399 |
-| `_home_*` | homes | 21 | 33590-34389 |
-| `_ch_*` | chapters | 6 | 34508-34555 |
+| `_future_*` | neon / futuristic look | 7 | 655-5702 |
+| `_nearest_*` |  | 9 | 1306-17413 |
+| `_car_*` |  | 7 | 1471-33054 |
+| `_online_*` | Supabase realtime multiplayer | 23 | 2074-17033 |
+| `_shop_*` | Marina Heights shops | 9 | 2695-16659 |
+| `_bus_*` | Airport Line and city buses | 14 | 2739-28006 |
+| `_level_*` | player levels | 7 | 3268-13585 |
+| `_chase_*` | police chase mode | 11 | 3416-3663 |
+| `_quest_*` | quests | 8 | 5252-20775 |
+| `_sky_*` | Harbor Loop sky train, sky look | 32 | 5592-29994 |
+| `_crew_*` | crews | 6 | 5781-6119 |
+| `_style_*` | hair, clothes, wardrobe | 18 | 5837-24916 |
+| `_social_*` | friends, invites | 8 | 5885-6343 |
+| `_soc_*` | social extras | 8 | 5924-6217 |
+| `_c4_*` | Connect Four | 9 | 6558-6674 |
+| `_rx_*` | Reaction Duel | 6 | 6701-6776 |
+| `_quiz_*` | party quiz | 9 | 7024-7221 |
+| `_ach_*` | achievements | 8 | 7442-24911 |
+| `_radio_*` | radio and ambience | 8 | 8903-9067 |
+| `_smoke_*` | smoke tests | 47 | 9315-35550 |
+| `_shot_*` | screenshot modes | 8 | 11642-35022 |
+| `_hub_*` | Harbor Dome hub | 12 | 14248-17644 |
+| `_lux_*` |  | 12 | 14663-14792 |
+| `_ttt_*` | tic-tac-toe | 7 | 15743-15834 |
+| `_chat_*` |  | 10 | 16211-16586 |
+| `_sg_*` | Sky Garden | 28 | 16922-26197 |
+| `_rw_*` | Raceway | 30 | 17793-18721 |
+| `_crate_*` | starter crate | 8 | 19744-20065 |
+| `_quick_*` | quick quests | 11 | 20202-20511 |
+| `_fc_*` | food court and shared 3D part helpers | 13 | 20856-24452 |
+| `_pz_*` | daily puzzle | 10 | 21499-21667 |
+| `_bio_*` | OLD Biosphere (hex hub; the live one is world_biosphere.gd) | 79 | 21853-25363 |
+| `_ga_*` | Galleria mall | 13 | 24964-25475 |
+| `_season_*` | season pass | 6 | 26400-26432 |
+| `_lb_*` | leaderboard | 12 | 26776-26860 |
+| `_ds_*` | digital signs | 6 | 27503-27665 |
+| `_treasure_*` | treasure hunt | 10 | 28047-28306 |
+| `_fm_*` | Find Me | 11 | 28443-28616 |
+| `_ap_*` | Harbor Airport | 7 | 31238-31358 |
+| `_nav_*` | walker nav grids | 9 | 31459-31705 |
+| `_dir_*` | Directions panel | 7 | 31994-32190 |
+| `_gc_*` | Grand Central | 9 | 32246-33087 |
+| `_career_*` | careers and jobs (taxi, medic, police, fire) | 12 | 33407-35404 |
+| `_home_*` | homes | 21 | 33595-34394 |
+| `_ch_*` | chapters | 6 | 34513-34560 |
 
 ## Landmarks: entry points and builders (the core lives here, spread across sections)
 
-Entry points: `_ready`:308, `_apply_car`:1427, `_collider`:1685, `_level`:3281, `_input`:7751, `_physics_process`:7893, `_refresh_hud`:8276, `_toggle_menu`:8462, `_show_toast`:8577, `_save_progress`:8581, `_load_progress`:8679, `_process`:9075, `_blocked_at`:10281, `_blocker`:10296, `_apply_view`:13254, `_place_lock_of`:33291
+Entry points: `_ready`:308, `_apply_car`:1432, `_collider`:1690, `_level`:3286, `_input`:7756, `_physics_process`:7898, `_refresh_hud`:8281, `_toggle_menu`:8467, `_show_toast`:8582, `_save_progress`:8586, `_load_progress`:8684, `_process`:9080, `_blocked_at`:10286, `_blocker`:10301, `_apply_view`:13259, `_place_lock_of`:33296
 
-World builders (`_build_*`): `_build_world`:1103, `_build_collectibles`:1240, `_build_bay`:1542, `_build_north`:1812, `_build_nm_blocks`:1929, `_build_north_landscape`:2014, `_build_landscape`:2051, `_build_bus`:2740, `_build_marina`:2887, `_build_hat`:2999, `_build_ridge`:3846, `_build_panels`:4120, `_build_player`:4280, `_build_car`:4318, `_build_hud`:4806, `_build_quest_offer`:5217, `_build_future`:5382, `_build_neon`:5396, `_build_holograms`:5502, `_build_sky_traffic`:5569, `_build_social`:6133, `_build_dance_floor`:6312, `_build_arcade`:6502, `_build_arcade_panel`:6851, `_build_quiz`:7073, `_build_ach`:7572, `_build_peds`:9126, `_build_downtown`:12037, `_build_park`:12260, `_build_plaza`:12289, `_build_city_detail`:12305, `_build_traffic`:12409, `_build_minimap`:12972, `_build_view_controls`:13187, `_build_level_fx`:13478, `_build_stadium_walls`:13731, `_build_guidance`:13896, `_build_checkpoints`:14000, `_build_hub`:14247, `_build_hub_bots`:15270, `_build_game_panel`:15579, `_build_chat`:16089, `_build_feed`:16976, `_build_nick_panel`:17172, `_build_civic`:17474, `_build_raceway`:17874, `_build_rw_parking`:17908, `_build_rw_pits`:17953, `_build_rw_track`:17990, `_build_rw_trackside`:18031, `_build_raceway_ui`:18614, `_build_travel`:19233, `_build_qr`:19652, `_build_crate_ui`:19772, `_build_quick_props`:20308, `_build_quest_list`:20657, `_build_food_court`:20974, `_build_commons`:21207, `_build_puzzle_panel`:21631, `_build_biosphere`:22349, `_build_biosphere_legacy`:22353, `_build_style_panel`:24574, `_build_galleria`:24998, `_build_ga_fun`:25425, `_build_sky_garden`:25661, `_build_sg_panel`:26080, `_build_hp_panel`:26487, `_build_lb`:26713, `_build_market`:26927, `_build_gear`:27016, `_build_pet`:27090, `_build_market_panel`:27291, `_build_display`:27531, `_build_streamer`:27728, `_build_treasure_props`:28125, `_build_treasure`:28169, `_build_expansion`:28962, `_build_connect`:29189, `_build_skytrain`:29528, `_build_airport`:31057, `_build_signposts`:32012, `_build_dir_panel`:32116, `_build_grand_central`:32474, `_build_gc_towers`:32642, `_build_fill`:32823, `_build_gardens`:32891, `_build_fan_plaza`:33001, `_build_street_stalls`:33250, `_build_place_signs`:33308, `_build_career_panel`:33539, `_build_homes`:33605, `_build_home_panels`:33975, `_build_chapters_ui`:34647
+World builders (`_build_*`): `_build_world`:1108, `_build_collectibles`:1245, `_build_bay`:1547, `_build_north`:1817, `_build_nm_blocks`:1934, `_build_north_landscape`:2019, `_build_landscape`:2056, `_build_bus`:2745, `_build_marina`:2892, `_build_hat`:3004, `_build_ridge`:3851, `_build_panels`:4125, `_build_player`:4285, `_build_car`:4323, `_build_hud`:4811, `_build_quest_offer`:5222, `_build_future`:5387, `_build_neon`:5401, `_build_holograms`:5507, `_build_sky_traffic`:5574, `_build_social`:6138, `_build_dance_floor`:6317, `_build_arcade`:6507, `_build_arcade_panel`:6856, `_build_quiz`:7078, `_build_ach`:7577, `_build_peds`:9131, `_build_downtown`:12042, `_build_park`:12265, `_build_plaza`:12294, `_build_city_detail`:12310, `_build_traffic`:12414, `_build_minimap`:12977, `_build_view_controls`:13192, `_build_level_fx`:13483, `_build_stadium_walls`:13736, `_build_guidance`:13901, `_build_checkpoints`:14005, `_build_hub`:14252, `_build_hub_bots`:15275, `_build_game_panel`:15584, `_build_chat`:16094, `_build_feed`:16981, `_build_nick_panel`:17177, `_build_civic`:17479, `_build_raceway`:17879, `_build_rw_parking`:17913, `_build_rw_pits`:17958, `_build_rw_track`:17995, `_build_rw_trackside`:18036, `_build_raceway_ui`:18619, `_build_travel`:19238, `_build_qr`:19657, `_build_crate_ui`:19777, `_build_quick_props`:20313, `_build_quest_list`:20662, `_build_food_court`:20979, `_build_commons`:21212, `_build_puzzle_panel`:21636, `_build_biosphere`:22354, `_build_biosphere_legacy`:22358, `_build_style_panel`:24579, `_build_galleria`:25003, `_build_ga_fun`:25430, `_build_sky_garden`:25666, `_build_sg_panel`:26085, `_build_hp_panel`:26492, `_build_lb`:26718, `_build_market`:26932, `_build_gear`:27021, `_build_pet`:27095, `_build_market_panel`:27296, `_build_display`:27536, `_build_streamer`:27733, `_build_treasure_props`:28130, `_build_treasure`:28174, `_build_expansion`:28967, `_build_connect`:29194, `_build_skytrain`:29533, `_build_airport`:31062, `_build_signposts`:32017, `_build_dir_panel`:32121, `_build_grand_central`:32479, `_build_gc_towers`:32647, `_build_fill`:32828, `_build_gardens`:32896, `_build_fan_plaza`:33006, `_build_street_stalls`:33255, `_build_place_signs`:33313, `_build_career_panel`:33544, `_build_homes`:33610, `_build_home_panels`:33980, `_build_chapters_ui`:34652
 
 
 ## Smoke tests in main.gd
 
-- `_smoke_test` line 9310
-- `_smoke_chase` line 9963
-- `_smoke_orole` line 9996
-- `_smoke_levels` line 10025
-- `_smoke_bus` line 10066
-- `_smoke_chase_extras` line 10151
-- `_smoke_marina` line 10179
-- `_smoke_radio_peds` line 10321
-- `_smoke_typed_chat` line 10391
-- `_smoke_chat_touch` line 10410
-- `_smoke_cafe` line 10431
-- `_smoke_boutique` line 10457
-- `_smoke_models` line 10485
-- `_smoke_garage_ridge` line 10509
-- `_smoke_downtown` line 12660
-- `_smoke_views` line 13404
-- `_smoke_level_fx` line 13681
-- `_smoke_stadium_eye` line 13768
-- `_smoke_guidance_checkpoints` line 14109
-- `_smoke_hub` line 16407
-- `_smoke_nick` line 17294
-- `_smoke_sites_reachable` line 17344
-- `_smoke_raceway` line 18750
-- `_smoke_follow_call` line 19071
-- `_smoke_travel` line 19519
-- `_smoke_qr` line 19712
-- `_smoke_crate` line 20012
-- `_smoke_quick` line 20539
-- `_smoke_quests` line 20773
-- `_smoke_chat` line 21703
-- `_smoke_feet` line 21741
-- `_smoke_commons` line 21762
-- `_smoke_biosphere` line 23819
-- `_smoke_style` line 24081
-- `_smoke_car_barriers` line 26198
-- `_smoke_sky_garden` line 26239
-- `_smoke_pass` line 26600
-- `_smoke_treasure` line 28374
-- `_smoke_findme` line 28667
-- `_smoke_v27` line 30386
-- `_smoke_airport` line 31396
-- `_smoke_strollers` line 31838
-- `_smoke_careers_homes` line 34100
-- `_smoke_chapters` line 34733
-- `_smoke_photo` line 35089
-- `_smoke_stream_join` line 35316
-- `_smoke_streamer_clean` line 35545
+- `_smoke_test` line 9315
+- `_smoke_chase` line 9968
+- `_smoke_orole` line 10001
+- `_smoke_levels` line 10030
+- `_smoke_bus` line 10071
+- `_smoke_chase_extras` line 10156
+- `_smoke_marina` line 10184
+- `_smoke_radio_peds` line 10326
+- `_smoke_typed_chat` line 10396
+- `_smoke_chat_touch` line 10415
+- `_smoke_cafe` line 10436
+- `_smoke_boutique` line 10462
+- `_smoke_models` line 10490
+- `_smoke_garage_ridge` line 10514
+- `_smoke_downtown` line 12665
+- `_smoke_views` line 13409
+- `_smoke_level_fx` line 13686
+- `_smoke_stadium_eye` line 13773
+- `_smoke_guidance_checkpoints` line 14114
+- `_smoke_hub` line 16412
+- `_smoke_nick` line 17299
+- `_smoke_sites_reachable` line 17349
+- `_smoke_raceway` line 18755
+- `_smoke_follow_call` line 19076
+- `_smoke_travel` line 19524
+- `_smoke_qr` line 19717
+- `_smoke_crate` line 20017
+- `_smoke_quick` line 20544
+- `_smoke_quests` line 20778
+- `_smoke_chat` line 21708
+- `_smoke_feet` line 21746
+- `_smoke_commons` line 21767
+- `_smoke_biosphere` line 23824
+- `_smoke_style` line 24086
+- `_smoke_car_barriers` line 26203
+- `_smoke_sky_garden` line 26244
+- `_smoke_pass` line 26605
+- `_smoke_treasure` line 28379
+- `_smoke_findme` line 28672
+- `_smoke_v27` line 30391
+- `_smoke_airport` line 31401
+- `_smoke_strollers` line 31843
+- `_smoke_careers_homes` line 34105
+- `_smoke_chapters` line 34738
+- `_smoke_photo` line 35094
+- `_smoke_stream_join` line 35321
+- `_smoke_streamer_clean` line 35550
 
 ## Other scripts
 
@@ -279,11 +279,11 @@ Functions: `_init`:40, `rng_f`:44, `lp`:48, `prop`:51, `solid`:62, `glass`:71, `
 
 Functions: `_init`:7, `_career_rank`:10, `_career_rank_name`:17, `_career_mult`:20, `_career_spots`:23, `_career_pick`:51, `_career_block_reason`:62, `_career_start`:75, `_career_lights`:94, `_career_lights_off`:109, `_career_end`:118, `_career_clear_job`:134, `_cid`:147, `_career_place_name`:150, `_career_tag`:162, `_career_person`:179, `_cj_pp`:206, `_cj_anim`:209, `_cj_pose`:215, `_cj_pose_tick`:240, `_cj_hands_up`:245, `_cj_face`:248, `_career_fire`:254, `_career_next`:318, `_career_target`:356, `_career_pay`:366, `_career_rank_line`:374, `_career_job_done`:380, `_career_job_failed`:399, `_career_tick`:407, `_taxi_meter`:469, `_taxi_tip`:489, `_cs_taxi_pickup`:495, `_taxi_seat`:528, `_cs_taxi_dropoff`:540, `_stretcher`:584, `_cs_medic_load`:596, `_cs_medic_unload`:635, `_cs_police_radio`:666, `_career_chase_over`:679, `_fire_aimed`:722, `_fire_hose_tick`:732, `_cs_fire_out`:789, `_career_bar_build`:818, `_career_steps_bbcode`:848, `_career_bar_text`:862, `_career_bar_tick`:891, `_career_hud`:908, `_cs_play`:915, `_cs_tick`:929, `_cs_skip`:946, `_cs_finish`:952, `_cs_side_cam`:968, `_cs_cam`:987, `_cs_ui`:1001, `_cs_caption`:1052, `_cs_mirror`:1071, `_siren_sound`:1118, `_siren`:1140, `_build_career_panel`:1153, `_open_careers`:1192, `_career_ach_line`:1210, `_career_close`:1225, `_career_end_close`:1229
 
-### game/cure.gd (2440 lines, 97 funcs)
+### game/cure.gd (2475 lines, 97 funcs)
 
-Sections: 307 the infected that roam the city; 559 the cure gun; 1062 v0.76: victory; 1207 boss music: an original loop, made in code a little each frame so nothing stutters; 1332 every frame; 1487 the boss; 2161 quest tracker rows; 2421 save
+Sections: 309 the infected that roam the city; 561 the cure gun; 1064 v0.76: victory; 1209 boss music: an original loop, made in code a little each frame so nothing stutters; 1334 every frame; 1489 the boss; 2196 quest tracker rows; 2456 save
 
-Functions: `_init`:186, `today`:191, `roll_day`:194, `boss`:203, `bhp`:206, `boss_name`:209, `local`:212, `world`:215, `arena`:218, `arena_pos`:290, `players_here`:293, `power`:304, `bases`:308, `open_at`:317, `free_spot`:320, `add_zombie`:332, `populate`:350, `build_lair`:379, `make_sleeper`:454, `creature`:465, `boss_dress`:474, `simple`:513, `despawn`:530, `targets`:556, `fire`:560, `role`:605, `dmg_mult`:613, `mhp`:616, `add_charge`:620, `blast`:623, `spell_target`:626, `cure_around`:646, `spell`:657, `freeze_boss`:736, `heal_me`:741, `float_num`:750, `flush_nums`:761, `aim_p`:773, `kill_hit`:779, `cast`:783, `cast_pose`:788, `_cast_body`:876, `heal_fx`:892, `blast_fx`:914, `hit_zombie`:936, `cure`:948, `check_quests`:987, `beam`:997, `tone`:1022, `zap`:1043, `roar`:1046, `thunder`:1051, `show_title`:1055, `level_up_now`:1063, `victory`:1074, `firework`:1150, `fanfare`:1181, `party_tick`:1194, `music_begin`:1208, `music_score`:1213, `music_step`:1246, `music_play`:1310, `music_stop`:1323, `thud`:1329, `tick`:1333, `move_zombies`:1400, `damage`:1431, `die`:1439, `tick_trapped`:1448, `rescue`:1465, `prompt`:1488, `owns`:1495, `interact`:1498, `wake`:1501, `call_help`:1521, `send`:1534, `net`:1538, `party_net`:1579, `party_clear`:1613, `boss_start`:1620, `pet_fight`:1731, `role_hit`:1785, `role_pet`:1789, `_pet_bolt`:1807, `_pet_lunge`:1824, `hit_boss`:1832, `boss_tick`:1849, `boss_end`:2091, `goto_arena`:2155, `quest_items`:2162, `bar`:2195, `out_label`:2210, `build_hud`:2220, `hud`:2302, `set_sky`:2413, `save_state`:2422, `load_state`:2432
+Functions: `_init`:188, `today`:193, `roll_day`:196, `boss`:205, `bhp`:208, `boss_name`:211, `local`:214, `world`:217, `arena`:220, `arena_pos`:292, `players_here`:295, `power`:306, `bases`:310, `open_at`:319, `free_spot`:322, `add_zombie`:334, `populate`:352, `build_lair`:381, `make_sleeper`:456, `creature`:467, `boss_dress`:476, `simple`:515, `despawn`:532, `targets`:558, `fire`:562, `role`:607, `dmg_mult`:615, `mhp`:618, `add_charge`:622, `blast`:625, `spell_target`:628, `cure_around`:648, `spell`:659, `freeze_boss`:738, `heal_me`:743, `float_num`:752, `flush_nums`:763, `aim_p`:775, `kill_hit`:781, `cast`:785, `cast_pose`:790, `_cast_body`:878, `heal_fx`:894, `blast_fx`:916, `hit_zombie`:938, `cure`:950, `check_quests`:989, `beam`:999, `tone`:1024, `zap`:1045, `roar`:1048, `thunder`:1053, `show_title`:1057, `level_up_now`:1065, `victory`:1076, `firework`:1152, `fanfare`:1183, `party_tick`:1196, `music_begin`:1210, `music_score`:1215, `music_step`:1248, `music_play`:1312, `music_stop`:1325, `thud`:1331, `tick`:1335, `move_zombies`:1402, `damage`:1433, `die`:1441, `tick_trapped`:1450, `rescue`:1467, `prompt`:1490, `owns`:1497, `interact`:1500, `wake`:1503, `call_help`:1523, `send`:1536, `net`:1540, `party_net`:1581, `party_clear`:1615, `boss_start`:1622, `pet_fight`:1733, `role_hit`:1787, `role_pet`:1791, `_pet_bolt`:1809, `_pet_lunge`:1826, `hit_boss`:1834, `boss_tick`:1851, `boss_end`:2126, `goto_arena`:2190, `quest_items`:2197, `bar`:2230, `out_label`:2245, `build_hud`:2255, `hud`:2337, `set_sky`:2448, `save_state`:2457, `load_state`:2467
 
 ### game/daily.gd (227 lines, 18 funcs)
 
@@ -367,6 +367,10 @@ Sections: 167 finding the road; 260 safety net; 288 checks
 
 Functions: `_init`:25, `in_zone`:28, `_inside`:36, `on_road`:40, `_in_gap`:46, `_solid_cell`:52, `build`:63, `_emit`:117, `_visuals`:127, `nearest_road`:168, `road_dist`:186, `cp_car`:190, `_free_road_spot`:196, `call_car_spot`:208, `kerb_spot`:215, `rescue`:261, `tick`:270, `smoke`:289
 
+### game/stream_boss.gd (256 lines, 15 funcs)
+
+Functions: `_init`:30, `_ready`:34, `build_banner`:39, `mk_label`:53, `place_banner`:62, `fmt`:70, `safe_now`:74, `world`:78, `resume_walk`:81, `abort`:87, `_physics_process`:98, `begin`:161, `show_hud`:171, `danger_dir`:183, `fight_tick`:206
+
 ### game/sun_dome.gd (183 lines, 8 funcs)
 
 Functions: `_init`:19, `pt`:25, `rib`:28, `multimesh`:39, `spin`:52, `part`:57, `build`:60, `build_core`:148
@@ -381,7 +385,7 @@ Sections: 126 appearing; 201 every frame; 406 fighting back; 494 online; 523 sav
 
 Functions: `_init`:78, `today`:81, `centre`:84, `helper`:87, `near_dome`:95, `players_here`:99, `power`:110, `four_done`:113, `send`:121, `summon`:127, `build_node`:148, `free_node`:189, `tick`:202, `engage`:245, `fight_tick`:267, `start_attack`:329, `resolve`:367, `retreat`:392, `rl`:407, `fire`:410, `blast`:425, `hit`:438, `win`:451, `party_tick`:483, `net`:495, `save_state`:524, `load_state`:527, `bar`:531, `build_hud`:534, `simple`:584, `hud_hide`:601, `hud`:606
 
-### game/v72_check.gd (754 lines, 7 funcs)
+### game/v72_check.gd (785 lines, 7 funcs)
 
 Functions: `_init`:5, `ground_y`:8, `probe`:14, `run`:34, `frames`:68, `shots`:73, `checks`:276
 

@@ -97,13 +97,14 @@ var armed := true            # a gate only fires after you have stepped away fro
 var gate_note := 0.0
 # v0.75: roles. Chosen at the three role stones on the Portal Summit; the role changes your special attack and health.
 const ROLES := [
-	{"n":"MAGE","sub":"Frost slows the boss  ·  a pet fights for you  ·  CURE BLAST","col":Color("7fe8ff"),"at":Vector3(0,0,-6.0),"btn":"BLAST"},
-	{"n":"TANK","sub":"Guardian  ·  double health  ·  SHIELD SLAM","col":Color("ffb03a"),"at":Vector3(-9.0,0,5.0),"btn":"SHIELD"},
-	{"n":"HEALER","sub":"Medic  ·  the only one who can heal  ·  HEAL WAVE","col":Color("8dffb0"),"at":Vector3(9.0,0,5.0),"btn":"HEAL"},
-	{"n":"DPS","sub":"Double damage  ·  CURE BLAST","col":Color("ff6a5a"),"at":Vector3(0,0,0),"btn":"BLAST"},
-	{"n":"WARLOCK","sub":"Poison burns the boss over time  ·  a pet fights for you  ·  CURSE","col":Color("b98bff"),"at":Vector3(0,0,0),"btn":"CURSE"},
-	{"n":"HUNTER","sub":"Your pet hits much harder  ·  CURE BLAST","col":Color("a8e04a"),"at":Vector3(0,0,0),"btn":"BLAST"},
+	{"n":"MAGE","sub":"FROST freezes the boss for 3 s  ·  FIREBALL","col":Color("7fe8ff"),"at":Vector3(0,0,-6.0),"btn":"FROST"},
+	{"n":"TANK","sub":"Double health in boss fights  ·  TAUNT  ·  SHIELD UP","col":Color("ffb03a"),"at":Vector3(-9.0,0,5.0),"btn":"TAUNT"},
+	{"n":"HEALER","sub":"FULL HEAL for you and the party","col":Color("8dffb0"),"at":Vector3(9.0,0,5.0),"btn":"FULL HEAL"},
+	{"n":"DPS","sub":"(retired)","col":Color("ff6a5a"),"at":Vector3(0,0,0),"btn":"FROST"},
+	{"n":"WARLOCK","sub":"CURSE burns the boss over time  ·  SHADOW BOLT","col":Color("b98bff"),"at":Vector3(0,0,0),"btn":"CURSE"},
+	{"n":"HUNTER","sub":"(retired)","col":Color("a8e04a"),"at":Vector3(0,0,0),"btn":"CURSE"},
 ]
+const PICK := [2,1,0,4]   # v0.79: the four roles you can choose, in the order of the role screen
 const ALTAR := 99
 var role_set := false   # true once the player has picked a role; saved
 const STONE_ROLES := 0   # v0.78.1: no role stones any more; the role is chosen on the way through a gate
@@ -552,8 +553,9 @@ func ask_role(then: Callable, force := false) -> void:
 	if pick_layer == null:
 		pick_build()
 	pick_then = then
-	for ri in pick_btns.size():
-		var b: Button = pick_btns[ri]
+	for bi in pick_btns.size():
+		var b: Button = pick_btns[bi]
+		var ri: int = PICK[bi]
 		b.text = "%s%s\n%s" % ["✓ " if ri == role else "",ROLES[ri]["n"],ROLES[ri]["sub"]]
 	pick_layer.visible = true
 
@@ -579,13 +581,13 @@ func pick_build() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(title)
 	var grid := GridContainer.new()
-	grid.columns = 3
+	grid.columns = 2
 	grid.add_theme_constant_override("h_separation",12)
 	grid.add_theme_constant_override("v_separation",12)
 	col.add_child(grid)
 	pick_btns.clear()
-	for ri in ROLES.size():
-		var idx := ri
+	for ri in PICK:
+		var idx: int = ri
 		var b: Button = g._button("",func(): pick_choose(idx))
 		b.custom_minimum_size = Vector2(250,118)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -833,6 +835,15 @@ func interact() -> bool:
 		return true
 	return false
 
+func boss_on() -> bool:
+	# a boss fight is on in the city the player is standing in
+	if g.player == null:
+		return false
+	for w in list:
+		if w.cu.b_on and w.in_paris(g.player.position):
+			return true
+	return false
+
 func busy() -> bool:
 	for w in list:
 		if w.entering:
@@ -916,7 +927,7 @@ func load_state(file: ConfigFile) -> void:
 	shrine_done = bool(file.get_value("sky","shrine",false))
 	shrine_day = String(file.get_value("sky","day",""))
 	seal_bonus = bool(file.get_value("sky","seal_bonus",false))
-	role = clampi(int(file.get_value("sky","role",0)),0,ROLES.size()-1)
+	role = {3:0,5:4}.get(clampi(int(file.get_value("sky","role",0)),0,ROLES.size()-1),clampi(int(file.get_value("sky","role",0)),0,ROLES.size()-1))
 	role_set = bool(file.get_value("sky","role_set",false))
 	if g.ultimate != null:
 		g.ultimate.load_state(file)

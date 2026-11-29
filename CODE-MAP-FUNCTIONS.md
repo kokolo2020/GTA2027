@@ -82,451 +82,451 @@ Every function in game/main.gd under its section, with line numbers. See CODE-MA
 
 `_quiz_now`:7019, `_quiz_slot`:7022, `_quiz_question`:7032, `_quiz_bot_score`:7061, `_in_quiz`:7070, `_build_quiz`:7073, `_quiz_answer`:7143, `_quiz_msg`:7156, `_quiz_board`:7164, `_quiz_tick`:7174, `_quiz_refresh`:7216
 
-## 7250-8891  v0.34: achievements (75 of them in four tiers; Gold and Legend are announced to everyone online)
+## 7250-8893  v0.34: achievements (75 of them in four tiers; Gold and Legend are announced to everyone online)
 
-`_stat_add`:7421, `_sites_found`:7424, `_sites_total`:7427, `_bits`:7430, `_ach_value`:7437, `_ach_tick`:7492, `_ach_check`:7517, `_ach_by_id`:7553, `_ach_msg`:7559, `_build_ach`:7572, `_ach_show`:7603, `_open_ach`:7623, `_close_ach`:7629, `_refresh_ach`:7633, `_ach_num`:7664, `_minimap_tap`:7667, `_menu_go`:7674, `_menu_stay`:7679, `_menu_call_car`:7683, `_toggle_clean_hud`:7689, `_refresh_menu_buttons`:7695, `_clean_hud_tick`:7705, `_draw_joystick`:7746, `_input`:7751, `_touch_text_focus`:7850, `_stick_zone`:7870, `_notification`:7874, `_physics_process`:7891, `_follow_camera`:8047, `_follow_walk_camera`:8089, `_interact`:8112, `_refresh_hud`:8274, `_open_panel`:8403, `_layout_panels`:8433, `_toggle_menu`:8460, `_rescue`:8506, `_cash_note`:8540, `_show_cash_log`:8558, `_show_toast`:8575, `_save_progress`:8579, `_load_progress`:8677
+`_stat_add`:7421, `_sites_found`:7424, `_sites_total`:7427, `_bits`:7430, `_ach_value`:7437, `_ach_tick`:7492, `_ach_check`:7517, `_ach_by_id`:7553, `_ach_msg`:7559, `_build_ach`:7572, `_ach_show`:7603, `_open_ach`:7623, `_close_ach`:7629, `_refresh_ach`:7633, `_ach_num`:7664, `_minimap_tap`:7667, `_menu_go`:7674, `_menu_stay`:7679, `_menu_call_car`:7683, `_toggle_clean_hud`:7689, `_refresh_menu_buttons`:7695, `_clean_hud_tick`:7705, `_draw_joystick`:7746, `_input`:7751, `_touch_text_focus`:7852, `_stick_zone`:7872, `_notification`:7876, `_physics_process`:7893, `_follow_camera`:8049, `_follow_walk_camera`:8091, `_interact`:8114, `_refresh_hud`:8276, `_open_panel`:8405, `_layout_panels`:8435, `_toggle_menu`:8462, `_rescue`:8508, `_cash_note`:8542, `_show_cash_log`:8560, `_show_toast`:8577, `_save_progress`:8581, `_load_progress`:8679
 
-## 8892-11652  v0.5.0: original synthesized radio and ambient pedestrians
+## 8894-11654  v0.5.0: original synthesized radio and ambient pedestrians
 
-`_midi`:8893, `_radio_voice`:8896, `_radio_make`:8929, `_radio_set`:9000, `_radio_play`:9022, `_radio_next`:9027, `_radio_talk_line`:9031, `_radio_caption`:9052, `_radio_refresh`:9060, `_process`:9073, `_build_peds`:9124, `_update_peds`:9235, `_update_ped`:9254, `_smoke_test`:9308, `_smoke_chase`:9961, `_smoke_orole`:9994, `_smoke_levels`:10023, `_smoke_bus`:10064, `_smoke_chase_extras`:10149, `_smoke_marina`:10177, `_blocked_at`:10279, `_blocker`:10294, `_on_screen`:10307, `_wait_radio`:10312, `_smoke_radio_peds`:10319, `_smoke_typed_chat`:10389, `_smoke_chat_touch`:10408, `_smoke_cafe`:10429, `_smoke_boutique`:10455, `_smoke_models`:10483, `_smoke_garage_ridge`:10507, `_save_shot`:10883, `_sky_shots`:10893, `_pet_shots`:10922, `_tracker_shots`:10957, `_infected_shots`:10991, `_legend_shots`:11042, `_boss_shots`:11073, `_paris_shots`:11170, `_people_shots`:11400, `_shots`:11441, `_shot_car`:11635, `_capture_preview`:11645
+`_midi`:8895, `_radio_voice`:8898, `_radio_make`:8931, `_radio_set`:9002, `_radio_play`:9024, `_radio_next`:9029, `_radio_talk_line`:9033, `_radio_caption`:9054, `_radio_refresh`:9062, `_process`:9075, `_build_peds`:9126, `_update_peds`:9237, `_update_ped`:9256, `_smoke_test`:9310, `_smoke_chase`:9963, `_smoke_orole`:9996, `_smoke_levels`:10025, `_smoke_bus`:10066, `_smoke_chase_extras`:10151, `_smoke_marina`:10179, `_blocked_at`:10281, `_blocker`:10296, `_on_screen`:10309, `_wait_radio`:10314, `_smoke_radio_peds`:10321, `_smoke_typed_chat`:10391, `_smoke_chat_touch`:10410, `_smoke_cafe`:10431, `_smoke_boutique`:10457, `_smoke_models`:10485, `_smoke_garage_ridge`:10509, `_save_shot`:10885, `_sky_shots`:10895, `_pet_shots`:10924, `_tracker_shots`:10959, `_infected_shots`:10993, `_legend_shots`:11044, `_boss_shots`:11075, `_paris_shots`:11172, `_people_shots`:11402, `_shots`:11443, `_shot_car`:11637, `_capture_preview`:11647
 
-## 11653-12301  v0.16.0: Skyline District (big downtown), traffic with signals, busier streets
+## 11655-12303  v0.16.0: Skyline District (big downtown), traffic with signals, busier streets
 
-`_downtown_open`:11720, `_downtown_count`:11723, `_nearest_downtown`:11730, `_check_downtown`:11744, `_discover_downtown`:11757, `_box_batch`:11771, `_model_batch`:11791, `_cut_ranges`:11845, `_dt_ranges`:11857, `_dt_has`:11864, `_dt_near_cross`:11870, `_place`:11876, `_signal_pole`:11887, `_cyl_batch`:11906, `_city_signals`:11930, `_ensure_light_mats`:11981, `_city_lamps`:11991, `_build_downtown`:12035, `_dt_block`:12235, `_downtown_token`:12241, `_build_park`:12258, `_build_plaza`:12287
+`_downtown_open`:11722, `_downtown_count`:11725, `_nearest_downtown`:11732, `_check_downtown`:11746, `_discover_downtown`:11759, `_box_batch`:11773, `_model_batch`:11793, `_cut_ranges`:11847, `_dt_ranges`:11859, `_dt_has`:11866, `_dt_near_cross`:11872, `_place`:11878, `_signal_pole`:11889, `_cyl_batch`:11908, `_city_signals`:11932, `_ensure_light_mats`:11983, `_city_lamps`:11993, `_build_downtown`:12037, `_dt_block`:12237, `_downtown_token`:12243, `_build_park`:12260, `_build_plaza`:12289
 
-## 12302-12405  old city and Bay details
+## 12304-12407  old city and Bay details
 
-`_build_city_detail`:12303
+`_build_city_detail`:12305
 
-## 12406-12815  traffic
+## 12408-12817  traffic
 
-`_build_traffic`:12407, `_path_sample`:12502, `_light_look`:12516, `_light_green`:12524, `_traffic_place`:12528, `_traffic_blocked_by`:12540, `_traffic_tick`:12552, `_smoke_downtown`:12658, `_skyline_shot`:12770, `_skyline_shots`:12778
+`_build_traffic`:12409, `_path_sample`:12504, `_light_look`:12518, `_light_green`:12526, `_traffic_place`:12530, `_traffic_blocked_by`:12542, `_traffic_tick`:12554, `_smoke_downtown`:12660, `_skyline_shot`:12772, `_skyline_shots`:12780
 
-## 12816-13183  v0.17.0: minimap, full map and camera views (Far / Close / In-car)
+## 12818-13185  v0.17.0: minimap, full map and camera views (Far / Close / In-car)
 
-`_web_perf_setup`:12862, `_web_scale`:12925, `_web_fps_tick`:12935, `_world_to_uv`:12959, `_map_angle`:12962, `_build_minimap`:12970, `_open_map`:13043, `_close_map`:13054, `_mini_point`:13061, `_site_markers`:13065, `_draw_arrow`:13097, `_draw_minimap`:13104, `_draw_full_map`:13151, `_minimap_tick`:13176
+`_web_perf_setup`:12864, `_web_scale`:12927, `_web_fps_tick`:12937, `_world_to_uv`:12961, `_map_angle`:12964, `_build_minimap`:12972, `_open_map`:13045, `_close_map`:13056, `_mini_point`:13063, `_site_markers`:13067, `_draw_arrow`:13099, `_draw_minimap`:13106, `_draw_full_map`:13153, `_minimap_tick`:13178
 
-## 13184-13464  camera views
+## 13186-13466  camera views
 
-`_build_view_controls`:13185, `_sky_grade`:13227, `_cycle_view`:13242, `_apply_view`:13252, `_hide_labels`:13296, `_unfade`:13302, `_bake_map`:13308, `_shot_stats`:13358, `_view_shots`:13361, `_smoke_views`:13402
+`_build_view_controls`:13187, `_sky_grade`:13229, `_cycle_view`:13244, `_apply_view`:13254, `_hide_labels`:13298, `_unfade`:13304, `_bake_map`:13310, `_shot_stats`:13360, `_view_shots`:13363, `_smoke_views`:13404
 
-## 13465-13712  v0.17.0: level-up celebration
+## 13467-13714  v0.17.0: level-up celebration
 
-`_build_level_fx`:13476, `_draw_level_rays`:13513, `_level_fx_tick`:13523, `_level_sound`:13528, `_fx_material`:13570, `_level_up_fx`:13578, `_smoke_level_fx`:13679, `_levelup_shots`:13688
+`_build_level_fx`:13478, `_draw_level_rays`:13515, `_level_fx_tick`:13525, `_level_sound`:13530, `_fx_material`:13572, `_level_up_fx`:13580, `_smoke_level_fx`:13681, `_levelup_shots`:13690
 
-## 13713-13834  v0.18.0: walk-in stadium
+## 13715-13836  v0.18.0: walk-in stadium
 
-`_collider_yaw`:13718, `_build_stadium_walls`:13729, `_look`:13757, `_smoke_stadium_eye`:13766, `_stadium_shots`:13804
+`_collider_yaw`:13720, `_build_stadium_walls`:13731, `_look`:13759, `_smoke_stadium_eye`:13768, `_stadium_shots`:13806
 
-## 13835-13996  v0.18.0: guidance arrows and checkpoints
+## 13837-13998  v0.18.0: guidance arrows and checkpoints
 
-`_hidden_place`:13859, `_arrow_mesh`:13871, `_build_guidance`:13894, `_guide_target`:13919, `_guidance_tick`:13948, `_draw_hud_arrow`:13974
+`_hidden_place`:13861, `_arrow_mesh`:13873, `_build_guidance`:13896, `_guide_target`:13921, `_guidance_tick`:13950, `_draw_hud_arrow`:13976
 
-## 13997-14182  checkpoints
+## 13999-14184  checkpoints
 
-`_build_checkpoints`:13998, `_refresh_checkpoints`:14043, `_check_checkpoints`:14049, `_activate_checkpoint`:14059, `_checkpoint_spawn`:14080, `_spawn_at_checkpoint`:14085, `_draw_checkpoint_icon`:14101, `_smoke_guidance_checkpoints`:14107, `_guide_shots`:14157
+`_build_checkpoints`:14000, `_refresh_checkpoints`:14045, `_check_checkpoints`:14051, `_activate_checkpoint`:14061, `_checkpoint_spawn`:14082, `_spawn_at_checkpoint`:14087, `_draw_checkpoint_icon`:14103, `_smoke_guidance_checkpoints`:14109, `_guide_shots`:14159
 
-## 14183-14461  v0.18.0: Harbor Dome social hub
+## 14185-14463  v0.18.0: Harbor Dome social hub
 
-`_hub_seat`:14241, `_build_hub`:14245
+`_hub_seat`:14243, `_build_hub`:14247
 
-## 14462-14512  v0.56.2: Christmas in the Harbor Dome (snow, giant tree, lights, snowmen, presents)
+## 14464-14514  v0.56.2: Christmas in the Harbor Dome (snow, giant tree, lights, snowmen, presents)
 
-`_xm_mat`:14463, `_xm_mesh`:14472, `_xm_tree`:14480
+`_xm_mat`:14465, `_xm_mesh`:14474, `_xm_tree`:14482
 
-## 14513-14836  v0.56.5: one grand Christmas tree and luxury furniture
+## 14515-14838  v0.56.5: one grand Christmas tree and luxury furniture
 
-`_xm_multi`:14516, `_gt_surface`:14531, `_xm_grand_tree`:14541, `_lux_mat`:14656, `_lux_part`:14672, `_lux_box`:14675, `_lux_cyl`:14680, `_lux_ball`:14688, `_lux_new`:14696, `_lux_commit`:14701, `_lux_sofa_mesh`:14705, `_lux_chair_mesh`:14735, `_lux_table_mesh`:14755, `_lux_pouf_mesh`:14770, `_lux_batch`:14785, `_hub_christmas`:14801
+`_xm_multi`:14518, `_gt_surface`:14533, `_xm_grand_tree`:14543, `_lux_mat`:14658, `_lux_part`:14674, `_lux_box`:14677, `_lux_cyl`:14682, `_lux_ball`:14690, `_lux_new`:14698, `_lux_commit`:14703, `_lux_sofa_mesh`:14707, `_lux_chair_mesh`:14737, `_lux_table_mesh`:14757, `_lux_pouf_mesh`:14772, `_lux_batch`:14787, `_hub_christmas`:14803
 
-## 14837-14992  v0.56.3: geodesic frame and warm glow so the Harbor Dome looks like a glass biosphere from outside
+## 14839-14994  v0.56.3: geodesic frame and warm glow so the Harbor Dome looks like a glass biosphere from outside
 
-`_hub_geodesic`:14838
+`_hub_geodesic`:14840
 
-## 14993-15241  v0.56.4: grand entrance, VIP Lounge and a richer plaza for the Harbor Dome
+## 14995-15243  v0.56.4: grand entrance, VIP Lounge and a richer plaza for the Harbor Dome
 
-`_vx_box`:14996, `_vx_cyl`:15003, `_vx_ball`:15011, `_vx_ring`:15019, `_hub_polish`:15027, `_hub_gate`:15050, `_hub_vip`:15112, `_hub_glass`:15225
+`_vx_box`:14998, `_vx_cyl`:15005, `_vx_ball`:15013, `_vx_ring`:15021, `_hub_polish`:15029, `_hub_gate`:15052, `_hub_vip`:15114, `_hub_glass`:15227
 
-## 15242-15456  people: sitting pose, bots, bubbles, emotes
+## 15244-15458  people: sitting pose, bots, bubbles, emotes
 
-`_sit_pose`:15243, `_build_hub_bots`:15268, `_seat_of`:15299, `_bubble`:15309, `_emote`:15365, `_hub_people_tick`:15379
+`_sit_pose`:15245, `_build_hub_bots`:15270, `_seat_of`:15301, `_bubble`:15311, `_emote`:15367, `_hub_people_tick`:15381
 
-## 15457-15575  seats
+## 15459-15577  seats
 
-`_seat_taken`:15458, `_nearest_seat`:15466, `_seat_label`:15478, `_sit`:15494, `_stand_up`:15538, `_seated_tick`:15557
+`_seat_taken`:15460, `_nearest_seat`:15468, `_seat_label`:15480, `_sit`:15496, `_stand_up`:15540, `_seated_tick`:15559
 
-## 15576-15732  game panel
+## 15578-15734  game panel
 
-`_build_game_panel`:15577, `_open_game_panel`:15632, `_refresh_game_panel`:15651, `_play_robot`:15696, `_peer_at`:15710, `_opponent_name`:15717, `_pay`:15725
+`_build_game_panel`:15579, `_open_game_panel`:15634, `_refresh_game_panel`:15653, `_play_robot`:15698, `_peer_at`:15712, `_opponent_name`:15719, `_pay`:15727
 
-## 15733-15853  tic-tac-toe
+## 15735-15855  tic-tac-toe
 
-`_ttt_ready`:15736, `_ttt_winner`:15742, `_ttt_bot_move`:15752, `_ttt_tap`:15778, `_ttt_code`:15798, `_ttt_check`:15804, `_ttt_tick`:15827
+`_ttt_ready`:15738, `_ttt_winner`:15744, `_ttt_bot_move`:15754, `_ttt_tap`:15780, `_ttt_code`:15800, `_ttt_check`:15806, `_ttt_tick`:15829
 
-## 15854-15905  rock paper scissors
+## 15856-15907  rock paper scissors
 
-`_rps_ready`:15855, `_rps_pick`:15861, `_rps_resolve`:15879, `_rps_tick`:15903
+`_rps_ready`:15857, `_rps_pick`:15863, `_rps_resolve`:15881, `_rps_tick`:15905
 
-## 15906-15988  online table messages
+## 15908-15990  online table messages
 
-`_online_game_send`:15907, `_hub_game_msg`:15913
+`_online_game_send`:15909, `_hub_game_msg`:15915
 
-## 15989-16064  comedy show
+## 15991-16066  comedy show
 
-`_joke_start`:15990, `_joke_tick`:16002, `_speak`:16028, `_play_rimshot`:16037
+`_joke_start`:15992, `_joke_tick`:16004, `_speak`:16030, `_play_rimshot`:16039
 
-## 16065-16964  quick chat and emotes
+## 16067-16966  quick chat and emotes
 
-`_build_chat`:16087, `_chat_toggle_to`:16204, `_chat_log_add`:16212, `_chat_area`:16218, `_chat_near_count`:16236, `_chat_tick`:16245, `_toggle_chat`:16294, `_chat_fit`:16309, `_chat_clean`:16315, `_chat_wrap`:16332, `_chat_send_text`:16354, `_typing`:16377, `_say`:16380, `_do_emote`:16396, `_smoke_hub`:16405, `_chat_shots`:16579, `_cafe_shots`:16604, `_shop_shots`:16652, `_car_shots`:16701, `_outfit_shots`:16732, `_hub_shots`:16780, `_sg_on_terrace`:16915, `_people_only`:16918, `_people_only_keep_cars_out`:16922, `_car_barrier`:16934, `_hub_keep_cars_out`:16948
+`_build_chat`:16089, `_chat_toggle_to`:16206, `_chat_log_add`:16214, `_chat_area`:16220, `_chat_near_count`:16238, `_chat_tick`:16247, `_toggle_chat`:16296, `_chat_fit`:16311, `_chat_clean`:16317, `_chat_wrap`:16334, `_chat_send_text`:16356, `_typing`:16379, `_say`:16382, `_do_emote`:16398, `_smoke_hub`:16407, `_chat_shots`:16581, `_cafe_shots`:16606, `_shop_shots`:16654, `_car_shots`:16703, `_outfit_shots`:16734, `_hub_shots`:16782, `_sg_on_terrace`:16917, `_people_only`:16920, `_people_only_keep_cars_out`:16924, `_car_barrier`:16936, `_hub_keep_cars_out`:16950
 
-## 16965-17130  v0.18.1: main chat feed and "looking for players" invites
+## 16967-17132  v0.18.1: main chat feed and "looking for players" invites
 
-`_build_feed`:16974, `_feed_add`:16983, `_feed_render`:16989, `_feed_tick`:17017, `_online_event_send`:17026, `_at_pvp_table`:17033, `_game_name`:17040, `_send_lfp`:17043, `_lfp_msg`:17060, `_accept_invite`:17081
+`_build_feed`:16976, `_feed_add`:16985, `_feed_render`:16991, `_feed_tick`:17019, `_online_event_send`:17028, `_at_pvp_table`:17035, `_game_name`:17042, `_send_lfp`:17045, `_lfp_msg`:17062, `_accept_invite`:17083
 
-## 17131-17372  v0.18.2: nickname and HUD relayout
+## 17133-17374  v0.18.2: nickname and HUD relayout
 
-`_nick_rude`:17143, `_clean_nick`:17158, `_build_nick_panel`:17170, `_open_nick`:17208, `_random_nick`:17217, `_save_nick`:17223, `_close_nick`:17242, `_refresh_nick_button`:17251, `_relayout_hud`:17255, `_smoke_nick`:17292, `_nick_shots`:17324, `_smoke_sites_reachable`:17342
+`_nick_rude`:17145, `_clean_nick`:17160, `_build_nick_panel`:17172, `_open_nick`:17210, `_random_nick`:17219, `_save_nick`:17225, `_close_nick`:17244, `_refresh_nick_button`:17253, `_relayout_hud`:17257, `_smoke_nick`:17294, `_nick_shots`:17326, `_smoke_sites_reachable`:17344
 
-## 17373-17660  v0.19.0: Civic Center (bigger starting area: police, hospital, school, hotels, mall, park)
+## 17375-17662  v0.19.0: Civic Center (bigger starting area: police, hospital, school, hotels, mall, park)
 
-`_civic_count`:17399, `_nearest_civic`:17406, `_check_civic`:17420, `_discover_civic`:17433, `_civ_ranges`:17446, `_civ_has`:17460, `_civ_near_cross`:17466, `_build_civic`:17472, `_civic_token`:17598, `_civic_shots`:17615, `_hub_focus`:17637
+`_civic_count`:17401, `_nearest_civic`:17408, `_check_civic`:17422, `_discover_civic`:17435, `_civ_ranges`:17448, `_civ_has`:17462, `_civ_near_cross`:17468, `_build_civic`:17474, `_civic_token`:17600, `_civic_shots`:17617, `_hub_focus`:17639
 
-## 17661-17770  v0.21.0: Harbor Raceway (real circuit, pit lane, inside parking, boosters, spikes)
+## 17663-17772  v0.21.0: Harbor Raceway (real circuit, pit lane, inside parking, boosters, spikes)
 
-`_in_raceway`:17732, `_in_rw_lot`:17735, `_box_batch_rot`:17738, `_multi_collider`:17756
+`_in_raceway`:17734, `_in_rw_lot`:17737, `_box_batch_rot`:17740, `_multi_collider`:17758
 
-## 17771-18098  circuit geometry
+## 17773-18100  circuit geometry
 
-`_cr_point`:17772, `_rw_build_path`:17786, `_rw_dir`:17814, `_rw_bend`:17819, `_ribbon`:17825, `_rw_band`:17845, `_rw_keepout`:17863, `_build_raceway`:17872, `_build_rw_parking`:17906, `_build_rw_pits`:17951, `_build_rw_track`:17988, `_build_rw_trackside`:18029
+`_cr_point`:17774, `_rw_build_path`:17788, `_rw_dir`:17816, `_rw_bend`:17821, `_ribbon`:17827, `_rw_band`:17847, `_rw_keepout`:17865, `_build_raceway`:17874, `_build_rw_parking`:17908, `_build_rw_pits`:17953, `_build_rw_track`:17990, `_build_rw_trackside`:18031
 
-## 18099-18196  race car rental
+## 18101-18198  race car rental
 
-`_model_key`:18100, `_race_car_start`:18103, `_tint_ghost`:18141, `_race_car_end`:18154, `_race_keep_cars_out`:18179
+`_model_key`:18102, `_race_car_start`:18105, `_tint_ghost`:18143, `_race_car_end`:18156, `_race_keep_cars_out`:18181
 
-## 18197-18211  speed effects
+## 18199-18213  speed effects
 
-`_eff_max`:18198, `_eff_accel`:18209
+`_eff_max`:18200, `_eff_accel`:18211
 
-## 18212-18262  track helpers
+## 18214-18264  track helpers
 
-`_rw_seg_progress`:18213, `_rw_track_dist`:18233, `_rw_point_dist`:18244, `_rw_player_progress`:18251, `_rw_target`:18257
+`_rw_seg_progress`:18215, `_rw_track_dist`:18235, `_rw_point_dist`:18246, `_rw_player_progress`:18253, `_rw_target`:18259
 
-## 18263-18499  events
+## 18265-18501  events
 
-`_rec_stop`:18264, `_rw_place`:18280, `_rw_grid_pos`:18287, `_rw_start`:18292, `_rw_spawn_ai`:18324, `_rw_ai_place`:18348, `_rw_tick`:18359, `_rw_ai_tick`:18412, `_rw_lap_done`:18454, `_rw_finish`:18466, `_rw_fmt`:18497
+`_rec_stop`:18266, `_rw_place`:18282, `_rw_grid_pos`:18289, `_rw_start`:18294, `_rw_spawn_ai`:18326, `_rw_ai_place`:18350, `_rw_tick`:18361, `_rw_ai_tick`:18414, `_rw_lap_done`:18456, `_rw_finish`:18468, `_rw_fmt`:18499
 
-## 18500-18552  boosters and spikes
+## 18502-18554  boosters and spikes
 
-`_rw_buy`:18501, `_rw_use_boost`:18519, `_rw_use_spike`:18527, `_rw_drop_spike_at`:18538
+`_rw_buy`:18503, `_rw_use_boost`:18521, `_rw_use_spike`:18529, `_rw_drop_spike_at`:18540
 
-## 18553-18610  online races
+## 18555-18612  online races
 
-`_race_msg`:18554, `_join_race`:18576
+`_race_msg`:18556, `_join_race`:18578
 
-## 18611-18966  raceway panel, HUD, board
+## 18613-18968  raceway panel, HUD, board
 
-`_build_raceway_ui`:18612, `_rw_layout`:18672, `_rw_open`:18679, `_rw_close`:18685, `_rw_refresh_panel`:18689, `_rw_refresh_board`:18702, `_rw_hud`:18714, `_peer_car_model`:18738, `_smoke_raceway`:18748, `_race_shots`:18929
+`_build_raceway_ui`:18614, `_rw_layout`:18674, `_rw_open`:18681, `_rw_close`:18687, `_rw_refresh_panel`:18691, `_rw_refresh_board`:18704, `_rw_hud`:18716, `_peer_car_model`:18740, `_smoke_raceway`:18750, `_race_shots`:18931
 
-## 18967-19174  v0.22.0: Call Car
+## 18969-19176  v0.22.0: Call Car
 
-`_call_block_reason`:18973, `_call_spot`:18990, `_call_car`:19021, `_play_horn`:19045, `_smoke_follow_call`:19069, `_follow_shots`:19142
+`_call_block_reason`:18975, `_call_spot`:18992, `_call_car`:19023, `_play_horn`:19047, `_smoke_follow_call`:19071, `_follow_shots`:19144
 
-## 19175-19642  v0.23: RUN toggle and fast travel between districts
+## 19177-19644  v0.23: RUN toggle and fast travel between districts
 
-`_board_blocked`:19200, `_walk_speed`:19210, `_place_portal_button`:19216, `_portal_pressed`:19223, `_build_travel`:19231, `_toggle_run`:19336, `_refresh_run`:19340, `_hud_v23_tick`:19348, `_travel_block_reason`:19380, `_travel_open`:19400, `_open_travel`:19406, `_open_worlds`:19412, `_open_case`:19418, `_case_step`:19430, `_case_refresh`:19434, `_case_submit`:19438, `_close_case`:19447, `_sky_go`:19451, `_close_worlds`:19461, `_refresh_worlds`:19465, `_world_go`:19471, `_close_travel`:19478, `_refresh_travel`:19482, `_travel_to`:19490, `_smoke_travel`:19517, `_v23_shots`:19555
+`_board_blocked`:19202, `_walk_speed`:19212, `_place_portal_button`:19218, `_portal_pressed`:19225, `_build_travel`:19233, `_toggle_run`:19338, `_refresh_run`:19342, `_hud_v23_tick`:19350, `_travel_block_reason`:19382, `_travel_open`:19402, `_open_travel`:19408, `_open_worlds`:19414, `_open_case`:19420, `_case_step`:19432, `_case_refresh`:19436, `_case_submit`:19440, `_close_case`:19449, `_sky_go`:19453, `_close_worlds`:19463, `_refresh_worlds`:19467, `_world_go`:19473, `_close_travel`:19480, `_refresh_travel`:19484, `_travel_to`:19492, `_smoke_travel`:19519, `_v23_shots`:19557
 
-## 19643-19716  v0.24: "Scan to play" QR code (opens the browser version and turns Online on)
+## 19645-19718  v0.24: "Scan to play" QR code (opens the browser version and turns Online on)
 
-`_build_qr`:19650, `_qr_button`:19665, `_qr_layout`:19704, `_smoke_qr`:19710
+`_build_qr`:19652, `_qr_button`:19667, `_qr_layout`:19706, `_smoke_qr`:19712
 
-## 19717-20153  v0.24: starter crate (new players) / welcome-back crate (one time for existing saves)
+## 19719-20155  v0.24: starter crate (new players) / welcome-back crate (one time for existing saves)
 
-`_crate_roll`:19737, `_open_crate`:19753, `_build_crate_ui`:19770, `_crate_pick`:19857, `_crate_reveal`:19880, `_crate_draw_car`:19907, `_crate_confetti`:19926, `_crate_sound`:19951, `_crate_drive`:19977, `_feed_add_system`:20007, `_smoke_crate`:20010, `_crate_shots`:20058
+`_crate_roll`:19739, `_open_crate`:19755, `_build_crate_ui`:19772, `_crate_pick`:19859, `_crate_reveal`:19882, `_crate_draw_car`:19909, `_crate_confetti`:19928, `_crate_sound`:19953, `_crate_drive`:19979, `_feed_add_system`:20009, `_smoke_crate`:20012, `_crate_shots`:20060
 
-## 20154-20645  v0.25: quick quests (short pick-ups, paid on the spot, next one starts at once)
+## 20156-20647  v0.25: quick quests (short pick-ups, paid on the spot, next one starts at once)
 
-`_quick_pay`:20195, `_quick_today`:20200, `_quick_is_done`:20203, `_quick_left`:20206, `_quick_next`:20213, `_quick_fix_target`:20226, `_quick_daily_check`:20240, `_quick_complete`:20254, `_quick_side`:20288, `_build_quick_props`:20306, `_daily_shots`:20458, `_quick_props_refresh`:20500, `_quick_fx`:20504, `_play_coin`:20520, `_smoke_quick`:20537
+`_quick_pay`:20197, `_quick_today`:20202, `_quick_is_done`:20205, `_quick_left`:20208, `_quick_next`:20215, `_quick_fix_target`:20228, `_quick_daily_check`:20242, `_quick_complete`:20256, `_quick_side`:20290, `_build_quick_props`:20308, `_daily_shots`:20460, `_quick_props_refresh`:20502, `_quick_fx`:20506, `_play_coin`:20522, `_smoke_quick`:20539
 
-## 20646-20796  v0.24.1: Quests list (nearby quick quests, pick any one)
+## 20648-20798  v0.24.1: Quests list (nearby quick quests, pick any one)
 
-`_build_quest_list`:20655, `_quest_nearby`:20710, `_open_quests`:20717, `_close_quests`:20724, `_refresh_quests`:20728, `_quest_pick`:20754, `_quest_mode`:20768, `_smoke_quests`:20771
+`_build_quest_list`:20657, `_quest_nearby`:20712, `_open_quests`:20719, `_close_quests`:20726, `_refresh_quests`:20730, `_quest_pick`:20756, `_quest_mode`:20770, `_smoke_quests`:20773
 
-## 20797-20831  v0.24.1: your own name tag above your head (or above your car)
+## 20799-20833  v0.24.1: your own name tag above your head (or above your car)
 
-`_my_name`:20801, `_my_tag_tick`:20804
+`_my_name`:20803, `_my_tag_tick`:20806
 
-## 20832-21146  v0.33.6: Harbor Food Court (three street stands with crowds, old city)
+## 20834-21148  v0.33.6: Harbor Food Court (three street stands with crowds, old city)
 
-`_fc_part`:20849, `_fc_torus`:20859, `_fc_pearl`:20867, `_fc_chrome`:20877, `_fc_glass`:20886, `_fc_glow`:20896, `_fc_ghost`:20905, `_fc_holo`:20917, `_fc_mesh`:20927, `_fc_sphere`:20947, `_fc_capsule`:20955, `_fc_cone`:20963, `_build_food_court`:20972, `_food_court_tick`:21126
+`_fc_part`:20851, `_fc_torus`:20861, `_fc_pearl`:20869, `_fc_chrome`:20879, `_fc_glass`:20888, `_fc_glow`:20898, `_fc_ghost`:20907, `_fc_holo`:20919, `_fc_mesh`:20929, `_fc_sphere`:20949, `_fc_capsule`:20957, `_fc_cone`:20965, `_build_food_court`:20974, `_food_court_tick`:21128
 
-## 21147-21468  v0.36: Harbor Commons, a modern park in the empty field by Bay Road
+## 21149-21470  v0.36: Harbor Commons, a modern park in the empty field by Bay Road
 
-`_cm_person`:21176, `_cm_bench`:21192, `_build_commons`:21205, `_commons_tick`:21427
+`_cm_person`:21178, `_cm_bench`:21194, `_build_commons`:21207, `_commons_tick`:21429
 
-## 21469-21783  v0.36: the daily puzzle
+## 21471-21785  v0.36: the daily puzzle
 
-`_pz_today`:21492, `_pz_new`:21495, `_pz_neighbours`:21540, `_pz_flip`:21550, `_pz_done`:21555, `_pz_tap`:21563, `_pz_win`:21579, `_pz_reset`:21600, `_puzzle_near`:21604, `_open_puzzle`:21609, `_close_puzzle`:21617, `_pz_refresh_sign`:21621, `_build_puzzle_panel`:21629, `_pz_draw`:21660, `_smoke_chat`:21701, `_smoke_feet`:21739, `_smoke_commons`:21760
+`_pz_today`:21494, `_pz_new`:21497, `_pz_neighbours`:21542, `_pz_flip`:21552, `_pz_done`:21557, `_pz_tap`:21565, `_pz_win`:21581, `_pz_reset`:21602, `_puzzle_near`:21606, `_open_puzzle`:21611, `_close_puzzle`:21619, `_pz_refresh_sign`:21623, `_build_puzzle_panel`:21631, `_pz_draw`:21662, `_smoke_chat`:21703, `_smoke_feet`:21741, `_smoke_commons`:21762
 
-## 21784-21972  v0.37 - v0.39: THE BIOSPHERE
+## 21786-21974  v0.37 - v0.39: THE BIOSPHERE
 
-`_bio_dome_c`:21846, `_bio_theta`:21850, `_bio_sec_n`:21855, `_bio_sec_of`:21858, `_bio_pt`:21861, `_bio_lp`:21866, `_bio_la`:21870, `_bio_dir`:21874, `_bio_hex_r`:21877, `_bio_apo`:21882, `_bio_open_angles`:21888, `_bio_si`:21898, `_bm`:21904, `_bsph`:21909, `_blow`:21912, `_bcone`:21923, `_bbox`:21926, `_bp`:21929, `_bq`:21934, `_bio_glass_mat`:21938, `_bio_water_mat`:21951, `_bio_mat`:21963
+`_bio_dome_c`:21848, `_bio_theta`:21852, `_bio_sec_n`:21857, `_bio_sec_of`:21860, `_bio_pt`:21863, `_bio_lp`:21868, `_bio_la`:21872, `_bio_dir`:21876, `_bio_hex_r`:21879, `_bio_apo`:21884, `_bio_open_angles`:21890, `_bio_si`:21900, `_bm`:21906, `_bsph`:21911, `_blow`:21914, `_bcone`:21925, `_bbox`:21928, `_bp`:21931, `_bq`:21936, `_bio_glass_mat`:21940, `_bio_water_mat`:21953, `_bio_mat`:21965
 
-## 21973-22345  building blocks
+## 21975-22347  building blocks
 
-`_bio_inst`:21974, `_bio_add`:21980, `_bio_model`:21983, `_bio_nature_mesh`:21989, `_bio_flush`:22023, `_bio_bar`:22058, `_bio_slab`:22071, `_bio_body`:22086, `_bio_cyl_col`:22099, `_bio_hexmesh`:22112, `_bio_hexslab`:22124, `_bio_hexpt`:22130, `_bio_gridshell`:22137, `_bio_rail`:22244, `_bio_rail_arc`:22249, `_bio_disc_deck`:22261, `_bio_ring_deck`:22267, `_bio_helix`:22278, `_bio_pillar`:22298, `_bio_cafe`:22304, `_bio_fence_line`:22318, `_bio_fence_seg`:22323, `_bio_pen`:22333
+`_bio_inst`:21976, `_bio_add`:21982, `_bio_model`:21985, `_bio_nature_mesh`:21991, `_bio_flush`:22025, `_bio_bar`:22060, `_bio_slab`:22073, `_bio_body`:22088, `_bio_cyl_col`:22101, `_bio_hexmesh`:22114, `_bio_hexslab`:22126, `_bio_hexpt`:22132, `_bio_gridshell`:22139, `_bio_rail`:22246, `_bio_rail_arc`:22251, `_bio_disc_deck`:22263, `_bio_ring_deck`:22269, `_bio_helix`:22280, `_bio_pillar`:22300, `_bio_cafe`:22306, `_bio_fence_line`:22320, `_bio_fence_seg`:22325, `_bio_pen`:22335
 
-## 22346-22847  building
+## 22348-22849  building
 
-`_build_biosphere`:22347, `_build_biosphere_legacy`:22351, `_bio_text`:22513, `_bio_plaque`:22531, `_bio_ticket_hall`:22545, `_on_foot_collision_guard`:22601, `_bio_inside`:22611, `_bio_pass_ok`:22614, `_ticket_near`:22618, `_bio_buy_pass`:22623, `_bio_gates_update`:22639, `_bio_gate_tick`:22665, `_bio_tunnel`:22677, `_bio_grounds`:22730, `_bio_dome`:22776, `_bio_deck_mats`:22844
+`_build_biosphere`:22349, `_build_biosphere_legacy`:22353, `_bio_text`:22515, `_bio_plaque`:22533, `_bio_ticket_hall`:22547, `_on_foot_collision_guard`:22603, `_bio_inside`:22613, `_bio_pass_ok`:22616, `_ticket_near`:22620, `_bio_buy_pass`:22625, `_bio_gates_update`:22641, `_bio_gate_tick`:22667, `_bio_tunnel`:22679, `_bio_grounds`:22732, `_bio_dome`:22778, `_bio_deck_mats`:22846
 
-## 22848-23003  garden planting
+## 22850-23005  garden planting
 
-`_bio_free`:22849, `_bio_spot`:22866, `_bio_garden`:22874, `_bio_pine`:22915, `_bio_tree`:22918, `_bio_big_tree`:22928, `_bio_rock`:22933, `_bio_pond`:22936, `_bio_particles`:22940, `_bio_mist`:22968, `_bio_mini_dome`:22997
+`_bio_free`:22851, `_bio_spot`:22868, `_bio_garden`:22876, `_bio_pine`:22917, `_bio_tree`:22920, `_bio_big_tree`:22930, `_bio_rock`:22935, `_bio_pond`:22938, `_bio_particles`:22942, `_bio_mist`:22970, `_bio_mini_dome`:22999
 
-## 23004-23411  the four layouts
+## 23006-23413  the four layouts
 
-`_bio_winter`:23005, `_bio_spring`:23097, `_bio_summer`:23222, `_bio_autumn`:23306
+`_bio_winter`:23007, `_bio_spring`:23099, `_bio_summer`:23224, `_bio_autumn`:23308
 
-## 23412-23682  animals
+## 23414-23684  animals
 
-`_bio_spawn`:23413, `_bio_load_animal`:23485, `_bio_make_quad`:23506, `_bio_load_bird`:23583, `_bio_make_penguin`:23603, `_bio_make_bird`:23625, `_bio_make_flamingo`:23649, `_bio_make_butterfly`:23670
+`_bio_spawn`:23415, `_bio_load_animal`:23487, `_bio_make_quad`:23508, `_bio_load_bird`:23585, `_bio_make_penguin`:23605, `_bio_make_bird`:23627, `_bio_make_flamingo`:23651, `_bio_make_butterfly`:23672
 
-## 23683-23820  animation, spotting and rewards
+## 23685-23822  animation, spotting and rewards
 
-`_bio_stuck_check`:23688, `_biosphere_tick`:23706, `_bio_animate`:23721, `_bio_spot_check`:23801, `_bio_spotted`:23813, `_smoke_biosphere`:23817
+`_bio_stuck_check`:23690, `_biosphere_tick`:23708, `_bio_animate`:23723, `_bio_spot_check`:23803, `_bio_spotted`:23815, `_smoke_biosphere`:23819
 
-## 23821-24338  v0.40: STYLE - hair, faces, builds, clothes, accessories and relics
+## 23823-24340  v0.40: STYLE - hair, faces, builds, clothes, accessories and relics
 
-`_lk`:23908, `_wear_piece`:23911, `_wear_mat`:23934, `_person_index`:23950, `_dress`:23973, `_smoke_style`:24079, `_style_shots`:24230, `_npc_look`:24302
+`_lk`:23910, `_wear_piece`:23913, `_wear_mat`:23936, `_person_index`:23952, `_dress`:23975, `_smoke_style`:24081, `_style_shots`:24232, `_npc_look`:24304
 
-## 24339-24492  your look: apply, save, share
+## 24341-24494  your look: apply, save, share
 
-`_look_clean`:24343, `_look_pack`:24358, `_owns`:24364, `_apply_look`:24369, `_relic_model`:24380, `_fc_mesh_mat`:24445, `_relic_refresh`:24448, `_relic_tick`:24462, `_peer_style`:24473
+`_look_clean`:24345, `_look_pack`:24360, `_owns`:24366, `_apply_look`:24371, `_relic_model`:24382, `_fc_mesh_mat`:24447, `_relic_refresh`:24450, `_relic_tick`:24464, `_peer_style`:24475
 
-## 24493-24920  stores and the wardrobe
+## 24495-24922  stores and the wardrobe
 
-`_style_today`:24512, `_style_items`:24515, `_style_cat`:24523, `_style_price`:24526, `_style_deal`:24540, `_style_price_base`:24553, `_relic_stock`:24560, `_build_style_panel`:24572, `_open_store`:24612, `_open_wardrobe`:24631, `_style_close`:24634, `_style_finish`:24638, `_sync_old_avatar`:24653, `_style_tabs_for`:24660, `_refresh_style`:24665, `_style_body_rows`:24816, `_style_set_tab`:24833, `_style_step`:24837, `_style_color`:24842, `_style_pick`:24847, `_style_buy`:24882, `_ach_relics_check`:24904, `_style_face_camera`:24909
+`_style_today`:24514, `_style_items`:24517, `_style_cat`:24525, `_style_price`:24528, `_style_deal`:24542, `_style_price_base`:24555, `_relic_stock`:24562, `_build_style_panel`:24574, `_open_store`:24614, `_open_wardrobe`:24633, `_style_close`:24636, `_style_finish`:24640, `_sync_old_avatar`:24655, `_style_tabs_for`:24662, `_refresh_style`:24667, `_style_body_rows`:24818, `_style_set_tab`:24835, `_style_step`:24839, `_style_color`:24844, `_style_pick`:24849, `_style_buy`:24884, `_ach_relics_check`:24906, `_style_face_camera`:24911
 
-## 24921-25388  HARBOR GALLERIA: the shopping mall
+## 24923-25390  HARBOR GALLERIA: the shopping mall
 
-`_ga_walkable`:24957, `_ga_text`:24963, `_ga_box`:24980, `_build_galleria`:24996, `_ga_inner_tick`:25137, `_ga_shell`:25153, `_ga_inside`:25203, `_bio_cyl_col_on`:25206, `_ga_models`:25218, `_ga_lbox`:25233, `_ga_ltext`:25247, `_ga_store`:25254, `_bio_cafe_on`:25356, `_ga_mannequins`:25364
+`_ga_walkable`:24959, `_ga_text`:24965, `_ga_box`:24982, `_build_galleria`:24998, `_ga_inner_tick`:25139, `_ga_shell`:25155, `_ga_inside`:25205, `_bio_cyl_col_on`:25208, `_ga_models`:25220, `_ga_lbox`:25235, `_ga_ltext`:25249, `_ga_store`:25256, `_bio_cafe_on`:25358, `_ga_mannequins`:25366
 
-## 25389-25540  featured outfits and the Sky Run
+## 25391-25542  featured outfits and the Sky Run
 
-`_ga_featured_look`:25402, `_build_ga_fun`:25423, `_ga_fun_tick`:25468, `_sky_finish`:25495, `_extra_near`:25514, `_extra_open`:25523, `_store_near`:25532
+`_ga_featured_look`:25404, `_build_ga_fun`:25425, `_ga_fun_tick`:25470, `_sky_finish`:25497, `_extra_near`:25516, `_extra_open`:25525, `_store_near`:25534
 
-## 25541-25637  v0.41: THE SKY GARDEN
+## 25543-25639  v0.41: THE SKY GARDEN
 
-`_sg_now`:25595, `_sg_progress`:25598, `_sg_time`:25604, `_sg_stock`:25611, `_sg_mut_roll`:25626
+`_sg_now`:25597, `_sg_progress`:25600, `_sg_time`:25606, `_sg_stock`:25613, `_sg_mut_roll`:25628
 
-## 25638-25775  building
+## 25640-25777  building
 
-`_sg_box`:25639, `_sg_text`:25645, `_build_sky_garden`:25659, `_sg_seed_spot`:25770, `_sg_codex_spot`:25773
+`_sg_box`:25641, `_sg_text`:25647, `_build_sky_garden`:25661, `_sg_seed_spot`:25772, `_sg_codex_spot`:25775
 
-## 25776-25956  plants
+## 25778-25958  plants
 
-`_sg_plant_model`:25777, `_sg_refresh_all`:25882, `_sg_refresh`:25886, `_sky_garden_tick`:25922, `_sg_ready_count`:25941, `_sg_boot_note`:25948
+`_sg_plant_model`:25779, `_sg_refresh_all`:25884, `_sg_refresh`:25888, `_sky_garden_tick`:25924, `_sg_ready_count`:25943, `_sg_boot_note`:25950
 
-## 25957-26076  interacting
+## 25959-26078  interacting
 
-`_sg_near`:25958, `_sg_button_text`:25981, `_sg_value`:25994, `_sg_interact`:25998, `_sg_buy`:26014, `_sg_plant`:26036, `_sg_harvest`:26047
+`_sg_near`:25960, `_sg_button_text`:25983, `_sg_value`:25996, `_sg_interact`:26000, `_sg_buy`:26016, `_sg_plant`:26038, `_sg_harvest`:26049
 
-## 26077-26320  the garden screen
+## 26079-26322  the garden screen
 
-`_build_sg_panel`:26078, `_sg_open`:26113, `_sg_close`:26122, `_sg_row`:26126, `_sg_refresh_panel`:26141, `_sg_pick_buy`:26186, `_sg_pick_plant`:26190, `_smoke_car_barriers`:26196, `_smoke_sky_garden`:26237
+`_build_sg_panel`:26080, `_sg_open`:26115, `_sg_close`:26124, `_sg_row`:26128, `_sg_refresh_panel`:26143, `_sg_pick_buy`:26188, `_sg_pick_plant`:26192, `_smoke_car_barriers`:26198, `_smoke_sky_garden`:26239
 
-## 26321-26359  v0.43: HARBOR ALBUM, the free SEASON PASS, HARBOR NIGHT and the CHECK-IN calendar
+## 26323-26361  v0.43: HARBOR ALBUM, the free SEASON PASS, HARBOR NIGHT and the CHECK-IN calendar
 
-`_pass_now`:26352, `_pass_day`:26355
+`_pass_now`:26354, `_pass_day`:26357
 
-## 26360-26391  album
+## 26362-26393  album
 
-`_album_pages`:26361, `_album_claim`:26376
+`_album_pages`:26363, `_album_claim`:26378
 
-## 26392-26443  season
+## 26394-26445  season
 
-`_season_index`:26393, `_season_tick`:26396, `_season_xp`:26405, `_season_tier`:26408, `_season_reward`:26411, `_season_claim`:26425
+`_season_index`:26395, `_season_tick`:26398, `_season_xp`:26407, `_season_tier`:26410, `_season_reward`:26413, `_season_claim`:26427
 
-## 26444-26451  Harbor Night
+## 26446-26453  Harbor Night
 
-`_harbor_night`:26445
+`_harbor_night`:26447
 
-## 26452-26483  check-in calendar
+## 26454-26485  check-in calendar
 
-`_cal_tick`:26453
+`_cal_tick`:26455
 
-## 26484-26660  the panel
+## 26486-26662  the panel
 
-`_build_hp_panel`:26485, `_open_pass`:26520, `_hp_open`:26523, `_hp_close`:26530, `_hp_row`:26534, `_hp_bar`:26549, `_hp_refresh`:26553, `_smoke_pass`:26598
+`_build_hp_panel`:26487, `_open_pass`:26522, `_hp_open`:26525, `_hp_close`:26532, `_hp_row`:26536, `_hp_bar`:26551, `_hp_refresh`:26555, `_smoke_pass`:26600
 
-## 26661-26899  v0.34: your money on screen, and a global leaderboard (Supabase table "leaderboard")
+## 26663-26901  v0.34: your money on screen, and a global leaderboard (Supabase table "leaderboard")
 
-`_money`:26665, `_cash_pill_tick`:26673, `_build_lb`:26711, `_open_lb`:26757, `_close_lb`:26765, `_lb_pick`:26769, `_lb_headers`:26774, `_lb_url`:26778, `_lb_me`:26781, `_lb_level`:26786, `_lb_test_run`:26796, `_lb_tick`:26803, `_lb_upload`:26811, `_lb_fetch`:26821, `_lb_got`:26829, `_lb_value`:26842, `_lb_refresh_ui`:26853
+`_money`:26667, `_cash_pill_tick`:26675, `_build_lb`:26713, `_open_lb`:26759, `_close_lb`:26767, `_lb_pick`:26771, `_lb_headers`:26776, `_lb_url`:26780, `_lb_me`:26783, `_lb_level`:26788, `_lb_test_run`:26798, `_lb_tick`:26805, `_lb_upload`:26813, `_lb_fetch`:26823, `_lb_got`:26831, `_lb_value`:26844, `_lb_refresh_ui`:26855
 
-## 26900-27463  v0.34: Neon Market (gear for your avatar, pets from level 20) and the hoverboard
+## 26902-27465  v0.34: Neon Market (gear for your avatar, pets from level 20) and the hoverboard
 
-`_build_market`:26925, `_market_near`:27004, `_build_gear`:27014, `_gear_piece`:27022, `_pet_m`:27067, `_pet_eyes`:27081, `_build_pet`:27088, `_pet_nose`:27226, `_pet_anim`:27229, `_market_apply`:27240, `_market_tick`:27264, `_build_market_panel`:27289, `_open_market`:27315, `_close_market`:27322, `_refresh_market`:27326, `_market_pick`:27379, `_toggle_board`:27417, `_board_tick`:27427
+`_build_market`:26927, `_market_near`:27006, `_build_gear`:27016, `_gear_piece`:27024, `_pet_m`:27069, `_pet_eyes`:27083, `_build_pet`:27090, `_pet_nose`:27228, `_pet_anim`:27231, `_market_apply`:27242, `_market_tick`:27266, `_build_market_panel`:27291, `_open_market`:27317, `_close_market`:27324, `_refresh_market`:27328, `_market_pick`:27381, `_toggle_board`:27419, `_board_tick`:27429
 
-## 27464-27708  v0.34.2: Harbor Live, a plaza of giant screens (leaderboards and city news)
+## 27466-27710  v0.34.2: Harbor Live, a plaza of giant screens (leaderboards and city news)
 
-`_ds_screen`:27496, `_ds_label`:27515, `_build_display`:27529, `_ds_got`:27609, `_ds_sorted`:27618, `_ds_render_board`:27632, `_ds_render_news`:27658, `_display_tick`:27679
+`_ds_screen`:27498, `_ds_label`:27517, `_build_display`:27531, `_ds_got`:27611, `_ds_sorted`:27620, `_ds_render_board`:27634, `_ds_render_news`:27660, `_display_tick`:27681
 
-## 27709-27887  v0.34.3: streamer mode (a clean, viewer-friendly screen for livestreams)
+## 27711-27889  v0.34.3: streamer mode (a clean, viewer-friendly screen for livestreams)
 
-`_build_streamer`:27726, `_toggle_streamer`:27813, `_streamer_badge_tap`:27829, `_streamer_tick`:27833
+`_build_streamer`:27728, `_toggle_streamer`:27815, `_streamer_badge_tap`:27831, `_streamer_tick`:27835
 
-## 27888-27924  v0.34.5: a parked car drives itself home after 2 minutes
+## 27890-27926  v0.34.5: a parked car drives itself home after 2 minutes
 
-`_car_away`:27894, `_car_back`:27901, `_car_park_tick`:27908
+`_car_away`:27896, `_car_back`:27903, `_car_park_tick`:27910
 
-## 27925-28021  v0.34.7: modern bus shelters with live displays, and city buses in traffic
+## 27927-28023  v0.34.7: modern bus shelters with live displays, and city buses in traffic
 
-`_bus_shelter`:27929, `_bus_eta`:27983, `_bus_displays_tick`:27999
+`_bus_shelter`:27931, `_bus_eta`:27985, `_bus_displays_tick`:28001
 
-## 28022-28313  v0.24.1: treasure hunt (a new chest every 5 minutes, same for everyone online)
+## 28024-28315  v0.24.1: treasure hunt (a new chest every 5 minutes, same for everyone online)
 
-`_treasure_now`:28040, `_treasure_pick`:28043, `_treasure_spot`:28052, `_treasure_district`:28056, `_treasure_clue`:28068, `_treasure_prop`:28081, `_tp_part`:28084, `_tp_sphere`:28094, `_tp_cyl`:28102, `_treasure_prop_side`:28111, `_build_treasure_props`:28123, `_build_treasure`:28167, `_treasure_dir_char`:28236, `_treasure_tick`:28245, `_treasure_claim`:28299
+`_treasure_now`:28042, `_treasure_pick`:28045, `_treasure_spot`:28054, `_treasure_district`:28058, `_treasure_clue`:28070, `_treasure_prop`:28083, `_tp_part`:28086, `_tp_sphere`:28096, `_tp_cyl`:28104, `_treasure_prop_side`:28113, `_build_treasure_props`:28125, `_build_treasure`:28169, `_treasure_dir_char`:28238, `_treasure_tick`:28247, `_treasure_claim`:28301
 
-## 28314-28414  v0.24.1: glowing ring under real players (NPC walkers have none)
+## 28316-28416  v0.24.1: glowing ring under real players (NPC walkers have none)
 
-`_player_ring`:28315, `_halo_mat`:28347, `_smoke_treasure`:28372
+`_player_ring`:28317, `_halo_mat`:28349, `_smoke_treasure`:28374
 
-## 28415-28738  v0.24.1: FIND ME! (online hide-and-seek with prize money)
+## 28417-28740  v0.24.1: FIND ME! (online hide-and-seek with prize money)
 
-`_fm_now`:28436, `_fm_send`:28439, `_fm_area`:28445, `_fm_glow_mesh`:28461, `_fm_block_reason`:28479, `_fm_start`:28491, `_fm_announce`:28519, `_fm_finish`:28522, `_fm_msg`:28540, `_fm_check_paid`:28591, `_fm_tick`:28609, `_smoke_findme`:28665
+`_fm_now`:28438, `_fm_send`:28441, `_fm_area`:28447, `_fm_glow_mesh`:28463, `_fm_block_reason`:28481, `_fm_start`:28493, `_fm_announce`:28521, `_fm_finish`:28524, `_fm_msg`:28542, `_fm_check_paid`:28593, `_fm_tick`:28611, `_smoke_findme`:28667
 
-## 28739-28849  v0.24.2: road map (for moving people off the road)
+## 28741-28851  v0.24.2: road map (for moving people off the road)
 
-`_floor_note`:28745, `_floor_disc`:28759, `_floor_top`:28768, `_ground_at`:28786, `_note_road`:28804, `_on_road`:28811, `_ped_curb`:28821, `_curb_spot`:28831
+`_floor_note`:28747, `_floor_disc`:28761, `_floor_top`:28770, `_ground_at`:28788, `_note_road`:28806, `_on_road`:28813, `_ped_curb`:28823, `_curb_spot`:28833
 
-## 28850-29145  v0.26: Sunset Beach (east island) and Westside (west of the Civic Center)
+## 28852-29147  v0.26: Sunset Beach (east island) and Westside (west of the Civic Center)
 
-`_ex_house`:28872, `_ex_grid`:28880, `_ex_lamps`:28915, `_ex_umbrella`:28938, `_ex_yards`:28945, `_build_expansion`:28960, `_expand_shots`:29123
+`_ex_house`:28874, `_ex_grid`:28882, `_ex_lamps`:28917, `_ex_umbrella`:28940, `_ex_yards`:28947, `_build_expansion`:28962, `_expand_shots`:29125
 
-## 29146-29340  v0.27: one connected city, Harbor Loop sky train, day and night
+## 29148-29342  v0.27: one connected city, Harbor Loop sky train, day and night
 
-`_build_connect`:29187, `_v27_near_cross`:29279, `_v27_near_any_road`:29286, `_v27_in_district`:29292, `_sea_tick`:29306, `_sea_tow`:29325
+`_build_connect`:29189, `_v27_near_cross`:29281, `_v27_near_any_road`:29288, `_v27_in_district`:29294, `_sea_tick`:29308, `_sea_tow`:29327
 
-## 29341-30008  Harbor Loop sky train
+## 29343-30010  Harbor Loop sky train
 
-`_sky_build_path`:29392, `_sky_pos`:29433, `_sky_dir`:29447, `_sky_project`:29452, `_sky_trip_time`:29471, `_sky_trip_dist`:29477, `_sky_now`:29488, `_sky_state`:29491, `_sky_time_at_station`:29506, `_sky_next_arrival`:29513, `_build_skytrain`:29526, `_sky_make_car`:29678, `_sky_skin`:29715, `_sky_place_trains`:29735, `_sky_build_station`:29754, `_sky_near`:29819, `_sky_fmt`:29828, `_sky_enter`:29832, `_sky_leave_platform`:29850, `_sky_board`:29860, `_sky_alight`:29874, `_sky_action`:29888, `_sky_tick`:29905, `_sky_camera`:29945, `_tour_today`:29961, `_tour_stamp`:29964, `_sky_hud`:29987
+`_sky_build_path`:29394, `_sky_pos`:29435, `_sky_dir`:29449, `_sky_project`:29454, `_sky_trip_time`:29473, `_sky_trip_dist`:29479, `_sky_now`:29490, `_sky_state`:29493, `_sky_time_at_station`:29508, `_sky_next_arrival`:29515, `_build_skytrain`:29528, `_sky_make_car`:29680, `_sky_skin`:29717, `_sky_place_trains`:29737, `_sky_build_station`:29756, `_sky_near`:29821, `_sky_fmt`:29830, `_sky_enter`:29834, `_sky_leave_platform`:29852, `_sky_board`:29862, `_sky_alight`:29876, `_sky_action`:29890, `_sky_tick`:29907, `_sky_camera`:29947, `_tour_today`:29963, `_tour_stamp`:29966, `_sky_hud`:29989
 
-## 30009-30382  Day and night
+## 30011-30384  Day and night
 
-`_toggle_weather`:30092, `_refresh_weather_button`:30098, `_game_hour`:30104, `_day_key`:30116, `_night_setup`:30131, `_night_scan_mesh`:30221, `_daynight_tick`:30246, `_daynight_apply`:30255, `_daynight_lights`:30367, `_cycle_day_mode`:30372, `_refresh_time_button`:30379
+`_toggle_weather`:30094, `_refresh_weather_button`:30100, `_game_hour`:30106, `_day_key`:30118, `_night_setup`:30133, `_night_scan_mesh`:30223, `_daynight_tick`:30248, `_daynight_apply`:30257, `_daynight_lights`:30369, `_cycle_day_mode`:30374, `_refresh_time_button`:30381
 
-## 30383-31020  v0.27 smoke test and screenshots
+## 30385-31022  v0.27 smoke test and screenshots
 
-`_smoke_v27`:30384, `_city_shots`:30589
+`_smoke_v27`:30386, `_city_shots`:30591
 
-## 31021-31437  v0.27: Harbor International Airport (north of the city)
+## 31023-31439  v0.27: Harbor International Airport (north of the city)
 
-`_build_airport`:31055, `_ap_plane`:31231, `_ap_truck`:31251, `_ap_baggage_train`:31292, `_ap_loop_pos`:31305, `_ap_loop_len`:31321, `_ap_flight_at`:31327, `_ap_tick`:31351, `_airport_ped_plan`:31374, `_smoke_airport`:31394
+`_build_airport`:31057, `_ap_plane`:31233, `_ap_truck`:31253, `_ap_baggage_train`:31294, `_ap_loop_pos`:31307, `_ap_loop_len`:31323, `_ap_flight_at`:31329, `_ap_tick`:31353, `_airport_ped_plan`:31376, `_smoke_airport`:31396
 
-## 31438-31951  v0.44: people who walk around (Galleria, Biosphere, plazas)
+## 31440-31953  v0.44: people who walk around (Galleria, Biosphere, plazas)
 
-`_nav_area`:31452, `_nav_spot`:31459, `_nav_idx`:31463, `_nav_pos`:31470, `_nav_blocked`:31474, `_nav_nearest_free`:31484, `_nav_bfs`:31512, `_nav_build`:31556, `_stroller`:31627, `_stroll_place`:31643, `_stroll_next`:31664, `_nav_clear_line`:31698, `_stroll_aim`:31709, `_strollers_tick`:31741, `_smoke_strollers`:31836
+`_nav_area`:31454, `_nav_spot`:31461, `_nav_idx`:31465, `_nav_pos`:31472, `_nav_blocked`:31476, `_nav_nearest_free`:31486, `_nav_bfs`:31514, `_nav_build`:31558, `_stroller`:31629, `_stroll_place`:31645, `_stroll_next`:31666, `_nav_clear_line`:31700, `_stroll_aim`:31711, `_strollers_tick`:31743, `_smoke_strollers`:31838
 
-## 31952-32112  v0.44: directions (signposts at junctions, Directions menu)
+## 31954-32114  v0.44: directions (signposts at junctions, Directions menu)
 
-`_dir_pos`:31987, `_dir_fmt`:31990, `_signpost_spot`:31993, `_build_signposts`:32010
+`_dir_pos`:31989, `_dir_fmt`:31992, `_signpost_spot`:31995, `_build_signposts`:32012
 
-## 32113-32209  the Directions panel and chip
+## 32115-32211  the Directions panel and chip
 
-`_build_dir_panel`:32114, `_open_dir`:32156, `_dir_close`:32165, `_dir_pick`:32169, `_dir_stop`:32174, `_dir_stop_and_close`:32179, `_dir_tick`:32183
+`_build_dir_panel`:32116, `_open_dir`:32158, `_dir_close`:32167, `_dir_pick`:32171, `_dir_stop`:32176, `_dir_stop_and_close`:32181, `_dir_tick`:32185
 
-## 32210-32751  v0.44: Grand Central
+## 32212-32753  v0.44: Grand Central
 
-`_gc_mesh`:32239, `_gc_mat`:32272, `_gc_glass`:32281, `_gb`:32291, `_gb_solid`:32297, `_gb_flush`:32301, `_gc_tree`:32331, `_gc_text`:32336, `_gc_planter`:32351, `_gc_kiosk`:32357, `_goods_color`:32387, `_goods_mat`:32390, `_kiosk_goods`:32394, `_build_grand_central`:32472, `_build_gc_towers`:32640, `_gc_tick`:32735
+`_gc_mesh`:32241, `_gc_mat`:32274, `_gc_glass`:32283, `_gb`:32293, `_gb_solid`:32299, `_gb_flush`:32303, `_gc_tree`:32333, `_gc_text`:32338, `_gc_planter`:32353, `_gc_kiosk`:32359, `_goods_color`:32389, `_goods_mat`:32392, `_kiosk_goods`:32396, `_build_grand_central`:32474, `_build_gc_towers`:32642, `_gc_tick`:32737
 
-## 32752-33043  v0.44: filling the empty land
+## 32754-33045  v0.44: filling the empty land
 
-`_loft`:32769, `_fill_clear`:32811, `_build_fill`:32821, `_hg_in_lake`:32869, `_hg_path`:32873, `_floor_note_rot`:32881, `_build_gardens`:32889, `_build_fan_plaza`:32999
+`_loft`:32771, `_fill_clear`:32813, `_build_fill`:32823, `_hg_in_lake`:32871, `_hg_path`:32875, `_floor_note_rot`:32883, `_build_gardens`:32891, `_build_fan_plaza`:33001
 
-## 33044-33078  v0.45: hover car underglow
+## 33046-33080  v0.45: hover car underglow
 
-`_car_underglow`:33047
+`_car_underglow`:33049
 
-## 33079-33243  v0.46: what is inside the Grand Central shops
+## 33081-33245  v0.46: what is inside the Grand Central shops
 
-`_gc_shop_inside`:33080
+`_gc_shop_inside`:33082
 
-## 33244-33275  v0.47: street stalls downtown
+## 33246-33277  v0.47: street stalls downtown
 
-`_build_street_stalls`:33248, `_cull_people_in`:33268
+`_build_street_stalls`:33250, `_cull_people_in`:33270
 
-## 33276-33374  v0.48: places that open as you level up
+## 33278-33376  v0.48: places that open as you level up
 
-`_place_lock_of`:33289, `_place_root`:33295, `_place_unlocked`:33298, `_build_place_signs`:33306, `_places_refresh`:33351, `_places_tick`:33368
+`_place_lock_of`:33291, `_place_root`:33297, `_place_unlocked`:33300, `_build_place_signs`:33308, `_places_refresh`:33353, `_places_tick`:33370
 
-## 33375-33419  v0.50: city careers
+## 33377-33421  v0.50: city careers
 
-`_career_rank_name`:33400, `_career_mult`:33403, `_career_block_reason`:33408, `_career_start`:33411, `_career_end`:33416
+`_career_rank_name`:33402, `_career_mult`:33405, `_career_block_reason`:33410, `_career_start`:33413, `_career_end`:33418
 
-## 33420-33470  v0.52: careers as clear job loops
+## 33422-33472  v0.52: careers as clear job loops
 
-`_cid`:33447, `_career_target`:33461, `_career_tick`:33468
+`_cid`:33449, `_career_target`:33463, `_career_tick`:33470
 
-## 33471-33478  taxi
+## 33473-33480  taxi
 
-`_taxi_meter`:33472
+`_taxi_meter`:33474
 
-## 33479-33482  paramedic
+## 33481-33484  paramedic
 
 (no functions)
 
-## 33483-33487  police
+## 33485-33489  police
 
-`_career_chase_over`:33485
+`_career_chase_over`:33487
 
-## 33488-33493  firefighter
+## 33490-33495  firefighter
 
-`_fire_aimed`:33489
+`_fire_aimed`:33491
 
-## 33494-33503  the step bar
+## 33496-33505  the step bar
 
-`_career_bar_text`:33497, `_career_hud`:33501
+`_career_bar_text`:33499, `_career_hud`:33503
 
-## 33504-33530  cut scenes
+## 33506-33532  cut scenes
 
-`_cs_skip`:33522
+`_cs_skip`:33524
 
-## 33531-33535  siren
+## 33533-33537  siren
 
 (no functions)
 
-## 33536-33547  the Careers panel
+## 33538-33549  the Careers panel
 
-`_build_career_panel`:33537, `_open_careers`:33540, `_career_close`:33544
+`_build_career_panel`:33539, `_open_careers`:33542, `_career_close`:33546
 
-## 33548-33971  v0.50: homes
+## 33550-33973  v0.50: homes
 
-`_home_door_spots`:33588, `_build_homes`:33603, `_home_labels`:33632, `_home_door_near`:33641, `_home_origin`:33650, `_home_slot_near`:33653, `_home_exit_near`:33664, `_home_btn`:33671, `_home_interact`:33684, `_home_buy`:33703, `_home_default_layout`:33717, `_home_enter`:33725, `_home_leave`:33745, `_hm`:33753, `_home_build_room`:33772, `_home_refresh_room`:33881, `_furni_build`:33895
+`_home_door_spots`:33590, `_build_homes`:33605, `_home_labels`:33634, `_home_door_near`:33643, `_home_origin`:33652, `_home_slot_near`:33655, `_home_exit_near`:33666, `_home_btn`:33673, `_home_interact`:33686, `_home_buy`:33705, `_home_default_layout`:33719, `_home_enter`:33727, `_home_leave`:33747, `_hm`:33755, `_home_build_room`:33774, `_home_refresh_room`:33883, `_furni_build`:33897
 
-## 33972-34307  decorating
+## 33974-34309  decorating
 
-`_build_home_panels`:33973, `_open_homes`:34018, `_home_row_go`:34028, `_home_panel_close`:34048, `_deco_open`:34052, `_deco_pick`:34075, `_smoke_careers_homes`:34098
+`_build_home_panels`:33975, `_open_homes`:34020, `_home_row_go`:34030, `_home_panel_close`:34050, `_deco_open`:34054, `_deco_pick`:34077, `_smoke_careers_homes`:34100
 
-## 34308-34442  v0.51: home layout (living room, bedroom, bathroom)
+## 34310-34444  v0.51: home layout (living room, bedroom, bathroom)
 
-`_home_zones`:34312, `_home_slots`:34320, `_home_ring`:34347, `_furni_cat`:34353, `_home_fix_layout`:34359, `_home_build_layout`:34387
+`_home_zones`:34314, `_home_slots`:34322, `_home_ring`:34349, `_furni_cat`:34355, `_home_fix_layout`:34361, `_home_build_layout`:34389
 
-## 34443-34876  v0.51: Chapters (a guided story across the whole map)
+## 34445-34878  v0.51: Chapters (a guided story across the whole map)
 
-`_ch_jobs`:34506, `_ch_homes`:34512, `_ch_step_text`:34519, `_ch_step_done`:34530, `_ch_target`:34544, `_ch_finish_chapter`:34553, `_chapters_tick`:34575, `_hud_top_stack`:34615, `_build_chapters_ui`:34645, `_chapters_restart_ask`:34687, `_chapters_restart`:34690, `_chapters_text`:34700, `_open_chapters`:34720, `_chapters_close`:34727, `_smoke_chapters`:34731, `_step_sound`:34852
+`_ch_jobs`:34508, `_ch_homes`:34514, `_ch_step_text`:34521, `_ch_step_done`:34532, `_ch_target`:34546, `_ch_finish_chapter`:34555, `_chapters_tick`:34577, `_hud_top_stack`:34617, `_build_chapters_ui`:34647, `_chapters_restart_ask`:34689, `_chapters_restart`:34692, `_chapters_text`:34702, `_open_chapters`:34722, `_chapters_close`:34729, `_smoke_chapters`:34733, `_step_sound`:34854
 
-## 34877-34915  v0.51.1: join and leave messages
+## 34879-34917  v0.51.1: join and leave messages
 
-`_announce_join`:34884, `_announce_already_here`:34903, `_announce_leave`:34911
+`_announce_join`:34886, `_announce_already_here`:34905, `_announce_leave`:34913
 
-## 34916-35180  v0.51.2: Photo mode (clean screenshots)
+## 34918-35182  v0.51.2: Photo mode (clean screenshots)
 
-`_ui3d`:34932, `_shot_tick`:34938, `_draw_shot_icon`:34970, `_shot_enter`:34979, `_shot_exit`:34993, `_shot_release_controls`:35005, `_shot_stick_zone`:35012, `_shot_input`:35015, `_smoke_photo`:35087
+`_ui3d`:34934, `_shot_tick`:34940, `_draw_shot_icon`:34972, `_shot_enter`:34981, `_shot_exit`:34995, `_shot_release_controls`:35007, `_shot_stick_zone`:35014, `_shot_input`:35017, `_smoke_photo`:35089
 
-## 35181-35479  v0.51.3: stream joiners
+## 35183-35481  v0.51.3: stream joiners
 
-`_viewer_count`:35201, `_stream_join_check`:35207, `_stream_join_start`:35214, `_sj_streamer`:35231, `_stream_join_tick`:35240, `_stream_join_land`:35264, `_sj_welcome`:35280, `_smoke_stream_join`:35314, `_career_shot`:35397
+`_viewer_count`:35203, `_stream_join_check`:35209, `_stream_join_start`:35216, `_sj_streamer`:35233, `_stream_join_tick`:35242, `_stream_join_land`:35266, `_sj_welcome`:35282, `_smoke_stream_join`:35316, `_career_shot`:35399
 
-## 35480-35596  v0.52.1: streamer mode shows only what the stream needs
+## 35482-35598  v0.52.1: streamer mode shows only what the stream needs
 
-`_st_hide_tick`:35484, `_st_restore`:35522, `_smoke_streamer_clean`:35543, `_world_bio_passport`:35594
+`_st_hide_tick`:35486, `_st_restore`:35524, `_smoke_streamer_clean`:35545, `_world_bio_passport`:35596
 

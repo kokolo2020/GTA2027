@@ -59,3 +59,4 @@ Note usage % (Claude: Settings > Usage) before and after each release. One line 
 | 0.78.0 | | | | Claude-built (roles, alien World Eater, boss arena trees) |
 | 0.78.1 | | | | Claude-built (futuristic portals, role stones removed) |
 | 0.78.2 | | | | Claude-built (role kept, altar changes it) |
+| 0.79.0 | | | | Claude-built (4 roles with spells, party panel, killer move) |

@@ -95,6 +95,33 @@ var bubble: MeshInstance3D
 const SHIELD_TIME := 7.0
 const HEAL_R := 22.0
 const HEAL_AMT := 60.0
+# v0.79: four roles (Healer, Tank, Mage, Warlock), two spells each, a party panel, a killer move.
+const SPELLS := {0:["FROST","FIREBALL"],1:["TAUNT","SHIELD UP"],2:["FULL HEAL",""],4:["CURSE","SHADOW BOLT"]}
+const SPELL_CD := {0:[15.0,5.0],1:[16.0,14.0],2:[18.0,99.0],4:[12.0,5.0]}
+const FROST_TIME := 3.0
+const TAUNT_TIME := 8.0
+const CURSE_DPS := 6.0       # x power; burns for CURSE_TIME seconds, does not stack
+const CURSE_TIME := 8.0
+const KILL_WARN := 3.2       # seconds between the red ring appearing and the killer move landing
+const KILL_R := 9.0
+const KILL_NAMES := {"paris":"INFERNO DOOM","tokyo":"VENOM DEATH","newyork":"TITAN CRUSH","bangkok":"ABYSS SLAM"}
+var sp_cd := [0.0,0.0]
+var spell2_btn: Button
+var taunt_t := 0.0
+var taunt_id := ""
+var taunt_lp := Vector2.ZERO
+var b_kill := 30.0
+var b_kill_live := false
+var b_kill_t := 0.0
+var b_kill_at := Vector3.ZERO
+var b_kring: Node3D
+var frost_fx: MeshInstance3D
+var party := {}              # other players in this fight: id -> {n,h,m,r,x,z,t,bar}
+var party_acc := 0.0
+var party_rows: Array = []
+var dmg_acc := 0.0
+var heal_acc := 0.0
+var num_t := 0.4
 var party_t := 0.0           # seconds of victory fireworks left
 var party_next := 0.0
 var party_at := Vector3.ZERO
@@ -196,6 +223,7 @@ func arena() -> Vector2:
 	var lm: Vector2 = w.W.get("lm",Vector2.ZERO)
 	var rp: Vector2 = w.RET
 	var area: Rect2 = w.AREA
+	var eiffel: bool = String(w.W["landmark"]) == "eiffel"
 	var x0 := maxf(area.position.x+26.0,rp.x-170.0)
 	var x1 := minf(area.end.x-26.0,rp.x+170.0)
 	var z0 := maxf(area.position.y+26.0,rp.y-170.0)
@@ -228,11 +256,14 @@ func arena() -> Vector2:
 					if t.distance_to(c) < rr+1.5:
 						trees += 1
 				var score := -float(trees)*40.0-dp*0.2
+				if eiffel:
+					# v0.79: Paris: the lair sits right beside the Eiffel Tower, so a screenshot shows the fight with the tower behind it
+					score = -float(trees)*40.0-maxf(0.0,c.distance_to(lm)-w.lm_radius()-rr)*1.5-dp*0.02
 				if score > best_score:
 					best_score = score
 					best = c
 			z += 7.0
-		if best_score > -1e8 and (best_score > -80.0 or rr <= 8.0):
+		if best_score > -1e8 and (best_score > (-400.0 if eiffel else -80.0) or rr <= 8.0):
 			arena_l = best
 			arena_clear = rr
 			arena_r = clampf(rr-8.0,2.5,12.0)
@@ -558,75 +589,182 @@ func fire() -> void:
 	zap()
 
 func role() -> int:
-	return int(g.paris.role) if g.paris != null else 0
+	# v0.79: only Mage 0, Tank 1, Healer 2 and Warlock 4 are left (old saves: DPS 3 -> Mage, Hunter 5 -> Warlock).
+	var rr: int = int(g.paris.role) if g.paris != null else 0
+	return {3:0,5:4}.get(rr,rr)
 
 # v0.78 roles: 0 MAGE (frost, pet), 1 TANK, 2 HEALER, 3 DPS (double damage), 4 WARLOCK (poison, pet), 5 HUNTER (strong pet).
-const PET_ROLES := [0,4,5]
+const PET_ROLES := [0,4]
 
 func dmg_mult() -> float:
-	return 2.0 if role() == 3 else 1.0
+	return 1.0
 
 func mhp() -> float:
-	# The tank has double health.
-	return 200.0 if role() == 1 else 100.0
+	# The tank's health doubles when a boss fight starts.
+	return 200.0 if role() == 1 and b_on else 100.0
 
 func add_charge(v: float) -> void:
-	var was := charge
-	charge = minf(100.0,charge+v)
-	if was < 100.0 and charge >= 100.0 and not w.dry:
-		g._show_toast(["CURE BLAST READY! Tap BLAST (or G): a huge hit on the boss, and it cures everyone around you.","SHIELD SLAM READY! Tap SHIELD (or G): 7 seconds of shield, and everything around you is knocked out.","HEAL WAVE READY! Tap HEAL (or G): heals you and every player near you.","DPS BLAST READY! Tap BLAST (or G): a huge hit, doubled.","CURSE READY! Tap CURSE (or G): a huge hit and a poison that keeps burning the boss.","HUNTER BLAST READY! Tap BLAST (or G): a huge hit on the boss."][role()])
-		g._play_coin()
+	charge = minf(100.0,charge+v)   # (v0.79: no blast meter any more; spells use cooldowns)
 
 func blast() -> void:
-	# The special attack: a shockwave that cures every infected near you and hits the boss very hard.
-	if g.player == null or g.paused or charge < 100.0 or not w.in_paris(g.player.position) or w.busy():
-		return
-	charge = 0.0
-	cast(2)
+	spell(1)
+
+func spell_target() -> Array:
+	# [world position of what the spell hits, is it the boss]
 	var p: Vector3 = g.player.position
 	var lp := local(p)
+	if b_on and is_instance_valid(b_node) and local(w.C+b_node.position).distance_to(lp) < BOSS_RANGE:
+		return [w.C+b_node.position,true]
 	var list := targets()
+	var best := -1
+	var bd := GUN_RANGE
+	for i in list.size():
+		var zn: Node3D = list[i][0]
+		if is_instance_valid(zn):
+			var d := Vector2(zn.position.x,zn.position.z).distance_to(lp)
+			if d < bd:
+				bd = d
+				best = i
+	if best >= 0:
+		return [w.C+(list[best][0] as Node3D).position,false]
+	return [p+Vector3(0,0,0),false]
+
+func cure_around(at: Vector3, r: float) -> int:
+	var list := targets()
+	var lp := local(at)
 	var n := 0
-	var rl := role()
-	if rl == 2:
-		# HEAL WAVE: you are healed to full, every player near you gets health, the infected close by are cured.
-		hp = mhp()
-		send({"a":"heal","x":snappedf(lp.x,0.1),"z":snappedf(lp.y,0.1)})
-		for i in range(list.size()-1,-1,-1):
-			var hz: Node3D = list[i][0]
-			if is_instance_valid(hz) and Vector2(hz.position.x,hz.position.z).distance_to(lp) < BLAST_R*0.6:
-				cure(list,i)
-				n += 1
-		if b_on and is_instance_valid(b_node) and local(w.C+b_node.position).distance_to(lp) < BOSS_RANGE:
-			hit_boss(BLAST*0.3*power(),true)
-		heal_fx(p)
-		if not w.dry:
-			g._show_toast("HEAL WAVE! You are at full health and players within %d m are healed.%s" % [int(HEAL_R)," %d cured." % n if n > 0 else ""])
-		return
-	if rl == 1:
-		shield_t = SHIELD_TIME
 	for i in range(list.size()-1,-1,-1):
 		var zn: Node3D = list[i][0]
-		if is_instance_valid(zn) and Vector2(zn.position.x,zn.position.z).distance_to(lp) < BLAST_R:
+		if is_instance_valid(zn) and Vector2(zn.position.x,zn.position.z).distance_to(lp) < r:
 			cure(list,i)
 			n += 1
-	var hit := false
-	if b_on and is_instance_valid(b_node) and local(w.C+b_node.position).distance_to(lp) < BOSS_RANGE:
-		hit = true
-		beam(p+Vector3(0,0.6,0),w.C+b_node.position+Vector3(0,4.0,0))
-		blast_fx(w.C+b_node.position+Vector3(0,0.2,0),9.0)
-		hit_boss(BLAST*(0.6 if rl == 1 else 1.0)*power()*dmg_mult(),true)
-		role_hit(BLAST*power()*2.0)
-	blast_fx(p+Vector3(0,-0.7,0),BLAST_R)
-	shake = maxf(shake,0.8)
-	thud()
-	if not w.dry:
-		if rl == 1:
-			g._show_toast("SHIELD SLAM! Shield up for %d seconds.%s%s" % [int(SHIELD_TIME)," -%d on %s." % [int(BLAST*0.6*power()),boss_name()] if hit else ""," %d cured." % n if n > 0 else ""])
-		elif hit:
-			g._show_toast("CURE BLAST! -%d on %s%s" % [int(BLAST*power()),boss_name()," and %d cured" % n if n > 0 else ""])
-		else:
-			g._show_toast("CURE BLAST! %d cured." % n if n > 0 else "CURE BLAST! Nobody was in range.")
+	return n
+
+func spell(n: int) -> void:
+	# The two spells of your role (buttons under FIRE; keys G and H).
+	if g.player == null or g.paused or not w.in_paris(g.player.position) or w.busy():
+		return
+	var rl := role()
+	var names: Array = SPELLS[rl]
+	if n < 1 or n > 2 or String(names[n-1]) == "":
+		return
+	var sname := String(names[n-1])
+	if float(sp_cd[n-1]) > 0.0:
+		if not w.dry:
+			g._show_toast("%s is recharging: %d s" % [sname,int(ceil(float(sp_cd[n-1])))])
+		return
+	var p: Vector3 = g.player.position
+	var lp := local(p)
+	var key := rl*10+n
+	var tg := spell_target()
+	var tpos: Vector3 = tg[0]
+	var on_boss: bool = tg[1]
+	if (key == 1 or key == 11 or key == 41) and not b_on:
+		if not w.dry:
+			g._show_toast("%s needs a boss fight." % sname)
+		return
+	sp_cd[n-1] = float((SPELL_CD[rl] as Array)[n-1])
+	cast(2)
+	match key:
+		1:
+			# FROST: the boss freezes solid for three seconds (no moving, no attacks) for the whole party.
+			freeze_boss()
+			send({"a":"frost"})
+			blast_fx(p+Vector3(0,-0.7,0),8.0)
+			if not w.dry:
+				g._show_toast("FROST! %s is frozen for %d seconds." % [boss_name(),int(FROST_TIME)])
+		2, 42:
+			var mult := 0.6 if key == 2 else 0.5
+			var nc := cure_around(tpos,BLAST_R*0.6)
+			if on_boss:
+				beam(p+Vector3(0,0.6,0),tpos+Vector3(0,4.0,0))
+				blast_fx(tpos+Vector3(0,0.2,0),9.0)
+				hit_boss(BLAST*mult*power(),true)
+			else:
+				blast_fx(tpos+Vector3(0,0.2,0),7.0)
+			shake = maxf(shake,0.5)
+			thud()
+			if not w.dry:
+				g._show_toast("%s!%s%s" % [sname," -%d on %s." % [int(BLAST*mult*power()),boss_name()] if on_boss else ""," %d cured." % nc if nc > 0 else ""])
+		11:
+			taunt_t = TAUNT_TIME
+			taunt_id = ""
+			send({"a":"taunt","x":snappedf(lp.x,0.1),"z":snappedf(lp.y,0.1)})
+			blast_fx(p+Vector3(0,-0.7,0),6.0)
+			shake = maxf(shake,0.4)
+			if not w.dry:
+				g._show_toast("TAUNT! %s attacks you for %d seconds. Hold the line!" % [boss_name(),int(TAUNT_TIME)])
+		12:
+			shield_t = SHIELD_TIME
+			send({"a":"shield","x":snappedf(lp.x,0.1),"z":snappedf(lp.y,0.1)})
+			var nc2 := cure_around(p,BLAST_R*0.5)
+			blast_fx(p+Vector3(0,-0.7,0),10.0)
+			shake = maxf(shake,0.5)
+			thud()
+			if not w.dry:
+				g._show_toast("SHIELD UP! %d seconds of shield for you and players nearby.%s" % [int(SHIELD_TIME)," %d cured." % nc2 if nc2 > 0 else ""])
+		21:
+			heal_me(mhp()-hp)
+			send({"a":"heal","f":1,"x":snappedf(lp.x,0.1),"z":snappedf(lp.y,0.1)})
+			var nc3 := cure_around(p,BLAST_R*0.6)
+			heal_fx(p)
+			if not w.dry:
+				g._show_toast("FULL HEAL! You and every player within %d m are back to full health.%s" % [int(HEAL_R)," %d cured." % nc3 if nc3 > 0 else ""])
+		41:
+			dot_dps = CURSE_DPS*power()
+			dot_t = CURSE_TIME
+			blast_fx(p+Vector3(0,-0.7,0),5.0)
+			if on_boss:
+				beam(p+Vector3(0,0.6,0),tpos+Vector3(0,4.0,0))
+			if not w.dry:
+				g._show_toast("CURSE! %s burns for %d seconds." % [boss_name(),int(CURSE_TIME)])
+
+func freeze_boss() -> void:
+	b_frost = FROST_TIME
+	if not w.dry and is_instance_valid(b_node):
+		show_title("FROZEN!","",Color("8fe8ff"),1.4)
+
+func heal_me(amount: float) -> void:
+	# Health you receive: the hp, a green flash and a green number.
+	if amount <= 0.0:
+		return
+	hp = minf(mhp(),hp+amount)
+	heal_acc += amount
+	if flash != null and not w.dry:
+		flash.color = Color(0.35,1.0,0.55,0.3)
+
+func float_num(parent: Node3D, text: String, at: Vector3, col: Color, size := 44) -> void:
+	if w.dry or parent == null or not is_instance_valid(parent):
+		return
+	var lb: Label3D = w.label(parent,text,at,col,size)
+	lb.no_depth_test = true
+	lb.visibility_range_end = 500.0
+	var tl: Tween = lb.create_tween()
+	tl.tween_property(lb,"position",at+Vector3(0,2.2,0),0.9)
+	tl.parallel().tween_property(lb,"modulate:a",0.0,0.9).set_delay(0.4)
+	tl.tween_callback(lb.queue_free)
+
+func flush_nums() -> void:
+	# Damage and healing you took since the last flush, floating over your head.
+	if g.player == null or props == null:
+		return
+	var at: Vector3 = g.player.position-w.C+Vector3(randf_range(-0.4,0.4),2.7,randf_range(-0.4,0.4))
+	if dmg_acc >= 1.0:
+		float_num(props,"-%d" % int(dmg_acc),at,Color("ff4a3a"),54)
+	if heal_acc >= 1.0:
+		float_num(props,"+%d" % int(heal_acc),at+Vector3(0,0.9,0),Color("6dff8e"),54)
+	dmg_acc = 0.0
+	heal_acc = 0.0
+
+func aim_p(p: Vector3) -> Vector3:
+	# While a Tank's TAUNT is on, the boss aims at the Tank.
+	if taunt_t > 0.0 and taunt_id != "":
+		return Vector3(w.C.x+taunt_lp.x,p.y,w.C.z+taunt_lp.y)
+	return p
+
+func kill_hit() -> void:
+	# The killer move lands: half of your full health, 80 % less with a shield up.
+	damage(mhp()*0.5,true)
 
 func cast(kind: int) -> void:
 	cast_kind = kind
@@ -1188,6 +1326,13 @@ func tick(delta: float) -> void:
 		return
 	cd = maxf(0.0,cd-delta)
 	clk += delta
+	sp_cd[0] = maxf(0.0,float(sp_cd[0])-delta)
+	sp_cd[1] = maxf(0.0,float(sp_cd[1])-delta)
+	taunt_t = maxf(0.0,taunt_t-delta)
+	num_t -= delta
+	if num_t <= 0.0:
+		num_t = 0.4
+		flush_nums()
 	shield_t = maxf(0.0,shield_t-delta)
 	if shield_t > 0.0 and (bubble == null or not is_instance_valid(bubble)):
 		var bmat := StandardMaterial3D.new()
@@ -1269,8 +1414,11 @@ func move_zombies(delta: float, p: Vector3) -> void:
 		elif role() == 2:
 			hp = minf(mhp(),hp+4.0*delta)
 
-func damage(amount: float) -> void:
-	hp -= amount*(0.2 if shield_t > 0.0 else 1.0)
+func damage(amount: float, raw := false) -> void:
+	# v0.79: the boss and its minions hit twice as hard (raw = the killer move, already counted).
+	var a := amount*(2.0 if b_on and not raw else 1.0)*(0.2 if shield_t > 0.0 else 1.0)
+	hp -= a
+	dmg_acc += a
 	if hurt != null:
 		hurt.color.a = 0.35
 
@@ -1393,18 +1541,81 @@ func net(p: Dictionary) -> void:
 	elif a == "win" and b_on:
 		boss_end(true)
 	elif a == "heal" and g.player != null:
-		# A healer's wave: it reaches you if you stand close enough to them.
+		# A healer's spell: it reaches you if you stand close enough to them (FULL HEAL: all the way up).
 		var hc := Vector2(float(p.get("x",1e9)),float(p.get("z",1e9)))
 		if hc.distance_to(local(g.player.position)) < HEAL_R and hp < mhp():
-			hp = minf(mhp(),hp+HEAL_AMT)
+			var add := (mhp()-hp) if int(p.get("f",0)) == 1 else HEAL_AMT
+			heal_me(add)
 			heal_fx(g.player.position)
 			if not w.dry:
-				g._show_toast("%s healed you! +%d health" % [g._online_clean_name(String(p.get("n","A healer"))),int(HEAL_AMT)])
+				g._show_toast("%s healed you! +%d health" % [g._online_clean_name(String(p.get("n","A healer"))),int(add)])
+	elif a == "frost" and b_on:
+		freeze_boss()
+	elif a == "taunt" and b_on:
+		taunt_t = TAUNT_TIME
+		taunt_id = String(p.get("i","?"))
+		taunt_lp = Vector2(float(p.get("x",0.0)),float(p.get("z",0.0)))
+	elif a == "shield" and g.player != null:
+		var sc := Vector2(float(p.get("x",1e9)),float(p.get("z",1e9)))
+		if sc.distance_to(local(g.player.position)) < HEAL_R:
+			shield_t = maxf(shield_t,5.0)
+	elif a == "pt" and b_on:
+		party_net(p)
+
+func party_net(p: Dictionary) -> void:
+	# A heartbeat from another player in the fight: health, role, place. Drives the party panel, the bars over their heads
+	# and the red and green numbers when their health changes.
+	var id := String(p.get("i",""))
+	if id == "" or id.length() > 24:
+		return
+	var old: Dictionary = party.get(id,{})
+	var nh := clampf(float(p.get("h",100.0)),0.0,1000.0)
+	var d := {"n":g._online_clean_name(String(p.get("n","Player"))),"h":nh,"m":maxf(1.0,float(p.get("m",100.0))),"r":clampi(int(p.get("r",0)),0,5),"x":float(p.get("x",0.0)),"z":float(p.get("z",0.0)),"t":clk,"bar":old.get("bar",null)}
+	var node: Node3D = null
+	if g.online_peers.has(id):
+		node = (g.online_peers[id] as Dictionary).get("node",null)
+	if old.has("h") and node != null and is_instance_valid(node) and not w.dry:
+		var dh := nh-float(old["h"])
+		if dh <= -3.0:
+			float_num(node,"-%d" % int(-dh),Vector3(0,3.4,0),Color("ff4a3a"),44)
+		elif dh >= 3.0:
+			float_num(node,"+%d" % int(dh),Vector3(0,3.4,0),Color("6dff8e"),44)
+			heal_fx(node.global_position)
+	if node != null and is_instance_valid(node) and not w.dry:
+		var bar_l: Label3D = d["bar"] if d["bar"] != null and is_instance_valid(d["bar"]) else null
+		if bar_l == null:
+			bar_l = w.label(node,"",Vector3(0,3.0,0),Color("43d65a"),34)
+			bar_l.no_depth_test = true
+			bar_l.visibility_range_end = 120.0
+			d["bar"] = bar_l
+		var fr := clampf(nh/float(d["m"]),0.0,1.0)
+		var nb := int(round(fr*10.0))
+		bar_l.text = "%s%s" % ["█".repeat(nb),"░".repeat(10-nb)]
+		bar_l.modulate = Color("43d65a") if fr > 0.5 else (Color("e8c23a") if fr > 0.25 else Color("e5392e"))
+	party[id] = d
+	if taunt_id == id:
+		taunt_lp = Vector2(float(d["x"]),float(d["z"]))
+
+func party_clear() -> void:
+	for id in party:
+		var bl = (party[id] as Dictionary).get("bar",null)
+		if bl != null and is_instance_valid(bl):
+			(bl as Label3D).queue_free()
+	party.clear()
 
 func boss_start(start_hp: float, elapsed: float) -> void:
 	if b_on or props == null:
 		return
 	b_on = true
+	hp = mhp()
+	sp_cd = [0.0,0.0]
+	taunt_t = 0.0
+	taunt_id = ""
+	b_kill = 26.0
+	b_kill_live = false
+	party_clear()
+	dmg_acc = 0.0
+	heal_acc = 0.0
 	b_hp = start_hp
 	b_t = elapsed
 	b_slam = 3.0
@@ -1455,6 +1666,29 @@ func boss_start(start_hp: float, elapsed: float) -> void:
 	b_ring.material_override = rm
 	b_ring.visible = false
 	props.add_child(b_ring)
+	# the killer move's ring, and the ice shell that shows a frozen boss
+	b_kring = Node3D.new()
+	b_kring.visible = false
+	props.add_child(b_kring)
+	var krm := StandardMaterial3D.new()
+	krm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	krm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	krm.albedo_color = Color(1.0,0.08,0.05,0.95)
+	var kdm := StandardMaterial3D.new()
+	kdm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	kdm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	kdm.albedo_color = Color(1.0,0.05,0.0,0.22)
+	var k1: MeshInstance3D = g._fc_part(b_kring,g._fc_torus(KILL_R-0.4,KILL_R),Vector3.ZERO,krm)
+	var k2: MeshInstance3D = g._fc_part(b_kring,g._fc_torus(KILL_R*0.5-0.3,KILL_R*0.5),Vector3.ZERO,krm)
+	var k3: MeshInstance3D = g._fc_part(b_kring,g._bcone(KILL_R,KILL_R,0.05),Vector3.ZERO,kdm)
+	for kk in [k1,k2,k3]:
+		(kk as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var fxm := StandardMaterial3D.new()
+	fxm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fxm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fxm.albedo_color = Color(0.55,0.88,1.0,0.42)
+	frost_fx = g._fc_part(props,g._bsph(1.0),Vector3.ZERO,fxm,Vector3(bs*1.9,bs*1.9,bs*1.9))
+	frost_fx.visible = false
 	b_mets.clear()
 	b_kind = 0
 	b_atk = 0
@@ -1470,6 +1704,7 @@ func boss_start(start_hp: float, elapsed: float) -> void:
 		b_mets.append([mr,ball,Vector3.ZERO])
 	shake = 2.2
 	roar()
+	g._refresh_hud()
 	if not w.dry:
 		g._show_toast("%s IS AWAKE! It needs %d players: with %d, every shot hits %dx harder. Stay out of the red rings!" % [boss_name(),BOSS_NEED,BOSS_NEED,int(POWER)])
 
@@ -1532,13 +1767,9 @@ func pet_fight(delta: float) -> void:
 			g._show_toast("Your pet attacks the boss!")
 
 # v0.78: a Mage's shots freeze the boss for a moment, a Warlock's shots poison it.
-func role_hit(dmg: float) -> void:
-	var rl := role()
-	if rl == 0:
-		b_frost = 3.0
-	elif rl == 4:
-		dot_dps = maxf(dot_dps*0.5,dmg*1.2)
-		dot_t = 4.0
+func role_hit(_dmg: float) -> void:
+	# v0.79: no automatic frost or poison on plain shots; the spells do that.
+	pass
 
 func role_pet(delta: float) -> Node3D:
 	if w.dry or g.player == null:
@@ -1574,12 +1805,6 @@ func _pet_bolt(a: Vector3, b: Vector3, col: Color, dmg := 0.0) -> void:
 	th.tween_interval(0.2)
 	th.tween_property(hit_fx,"scale",Vector3(2.6,2.6,2.6),0.25)
 	th.tween_callback(hit_fx.queue_free)
-	if dmg > 0.0 and not w.dry:
-		var lb: Label3D = w.label(props,"-%d" % int(dmg),b+Vector3(0,1.5,0),col.lightened(0.3),44)
-		var tl: Tween = lb.create_tween()
-		tl.tween_interval(0.2)
-		tl.tween_property(lb,"position",lb.position+Vector3(0,2.5,0),0.9)
-		tl.tween_callback(lb.queue_free)
 
 func _pet_lunge(dir: Vector3) -> void:
 	var d := Vector3(dir.x,0,dir.z)
@@ -1595,6 +1820,10 @@ func hit_boss(dmg: float, mine: bool) -> void:
 	b_hp -= dmg
 	if mine:
 		send({"a":"hit","d":snappedf(dmg,0.1)})
+	if not w.dry and is_instance_valid(b_node) and dmg >= 1.0:
+		var bsc := float(boss()["scale"])
+		var big := dmg >= 400.0
+		float_num(props,"-%d" % int(dmg),b_node.position+Vector3(randf_range(-2.0,2.0),bsc*(1.7 if big else 1.4)+randf_range(0.0,1.2),randf_range(-1.5,1.5)),(Color("ffd23a") if mine else Color("ffffff")) if not big else Color("ff9a1f"),72 if big else 46)
 	if is_instance_valid(b_light):
 		b_light.light_energy = 6.0
 	if b_hp <= 0.0:
@@ -1604,12 +1833,17 @@ func hit_boss(dmg: float, mine: bool) -> void:
 
 func boss_tick(delta: float, p: Vector3) -> void:
 	b_t += delta
-	b_ph += delta*(0.4 if b_frost > 0.0 else 1.0)
+	var frozen := b_frost > 0.0
+	b_ph += delta*(0.0 if frozen else 1.0)
 	b_frost = maxf(0.0,b_frost-delta)
+	if is_instance_valid(frost_fx):
+		frost_fx.visible = frozen and is_instance_valid(b_node)
+		if frozen and is_instance_valid(b_node):
+			frost_fx.position = b_node.position+Vector3(0,float(boss()["scale"])*0.9,0)
 	if dot_t > 0.0:
 		dot_t -= delta
 		dot_acc += dot_dps*delta
-		if dot_acc >= 8.0:
+		if dot_acc >= maxf(8.0,dot_dps*0.5):
 			hit_boss(dot_acc,true)
 			dot_acc = 0.0
 	if b_t > BOSS_TIME:
@@ -1647,20 +1881,23 @@ func boss_tick(delta: float, p: Vector3) -> void:
 		b_node.position.z = np.y
 		var rest := float(boss()["hover"])*float(boss()["scale"])
 		b_node.position.y = rest+(0.5*sin(b_t*1.7) if rest > 0.1 else 0.0)
-		models.animate(b_node,b_t,float(boss()["anim"])*(1.4 if enraged else 1.0))
+		if not frozen:
+			models.animate(b_node,b_t,float(boss()["anim"])*(1.4 if enraged else 1.0))
 		if mv.length() > 0.001:
 			b_node.rotation.y = lerp_angle(b_node.rotation.y,atan2(mv.x,mv.y),minf(1.0,3.0*delta))
 		if is_instance_valid(b_light):
 			b_light.position = Vector3(np.x,5.0,np.y)
 			b_light.light_energy = move_toward(b_light.light_energy,3.0+1.2*sin(b_t*5.0),delta*10.0)
-		if np.distance_to(local(p)) < 4.5 and not w.dry:
+		if np.distance_to(local(p)) < 4.5 and not w.dry and not frozen:
 			damage(30.0*delta)
 	# Two attacks take turns. Ground slam: one big red ring where you stand, then it explodes.
 	# Meteor rain: five small rings around you, a fireball falls on each.
-	b_slam -= delta
+	if not frozen:
+		b_slam -= delta
 	if not b_slam_live and b_slam <= 0.0 and b_rise >= 2.4:
 		b_slam_live = true
-		b_slam_at = Vector3(p.x-w.C.x,0.12,p.z-w.C.z)
+		var ap := aim_p(p)
+		b_slam_at = Vector3(ap.x-w.C.x,0.12,ap.z-w.C.z)
 		var atk_list: Array = boss()["atk"]
 		b_pat = String(atk_list[b_atk % atk_list.size()])
 		if b_pat == "slam":
@@ -1759,7 +1996,8 @@ func boss_tick(delta: float, p: Vector3) -> void:
 				if Vector2(b_slam_at.x,b_slam_at.z).distance_to(local(p)) < 5.5:
 					damage(38.0)
 	# Minions: every few seconds the boss throws out a wave of small, weak ones that run at the players.
-	b_minion -= delta
+	if not frozen:
+		b_minion -= delta
 	if b_minion <= 0.0 and b_rise >= 2.4 and is_instance_valid(b_node):
 		b_minion = 8.0 if enraged else 12.0
 		var have := 0
@@ -1773,6 +2011,37 @@ func boss_tick(delta: float, p: Vector3) -> void:
 			add_zombie(bl+Vector2(cos(ma),sin(ma))*3.5,"minion",true)
 		if have < MINION_MAX and not w.dry:
 			g._show_toast("%s releases its minions! One shot each: they charge your BLAST." % boss_name())
+	# The killer move: a huge red ring marks the spot for a few seconds. Stand in it when it lands and half your health is gone.
+	if b_rise >= 2.4 and is_instance_valid(b_node):
+		if not frozen and not b_kill_live:
+			b_kill -= delta
+		if not b_kill_live and b_kill <= 0.0:
+			b_kill_live = true
+			b_kill_t = KILL_WARN
+			var kp := aim_p(p)
+			b_kill_at = Vector3(kp.x-w.C.x,0.12,kp.z-w.C.z)
+			b_kring.position = b_kill_at
+			b_kring.visible = true
+			shake = maxf(shake,1.0)
+			if not w.dry:
+				show_title(String(KILL_NAMES.get(String(w.W["save"]),"DEATH BLOW")),"RUN OUT OF THE RED RING!",Color("ff2a2a"),KILL_WARN)
+				roar()
+		elif b_kill_live:
+			if not frozen:
+				b_kill_t -= delta
+			var ks := 1.0+0.05*sin(b_t*26.0)
+			b_kring.scale = Vector3(ks,1.0,ks)
+			if b_kill_t <= 0.0:
+				b_kill_live = false
+				b_kring.visible = false
+				b_kill = 28.0 if enraged else 40.0
+				shake = 1.8
+				thud()
+				if not w.dry:
+					g._quick_fx(w.C+b_kill_at)
+					if Vector2(b_kill_at.x,b_kill_at.z).distance_to(local(p)) < KILL_R:
+						kill_hit()
+						show_title("HIT!","half your health is gone",Color("ff5a3a"),1.4)
 	pet_fight(delta)
 	# Roars at 75, 50 and 25 percent: runners rush in.
 	var stage := 3-int(ceil(clampf(b_hp/bhp(),0.0,1.0)*4.0-0.001))
@@ -1785,6 +2054,17 @@ func boss_tick(delta: float, p: Vector3) -> void:
 			add_zombie(o.spot(local(p)+Vector2(cos(ang),sin(ang))*20.0),"runner",true)
 		if not w.dry:
 			g._show_toast("%s ROARS! Runners are coming for you!" % boss_name())
+	party_acc += delta
+	if party_acc >= 0.5:
+		party_acc = 0.0
+		var plp := local(p)
+		send({"a":"pt","h":int(hp),"m":int(mhp()),"r":role(),"x":snappedf(plp.x,0.1),"z":snappedf(plp.y,0.1)})
+		for pid in party.keys():
+			if clk-float((party[pid] as Dictionary)["t"]) > 3.5:
+				var ob = (party[pid] as Dictionary).get("bar",null)
+				if ob != null and is_instance_valid(ob):
+					(ob as Label3D).queue_free()
+				party.erase(pid)
 	b_sync += delta
 	if b_sync > 2.0:
 		b_sync = 0.0
@@ -1800,6 +2080,15 @@ func boss_end(won: bool, quiet := false) -> void:
 	b_slam_live = false
 	dot_t = 0.0
 	b_frost = 0.0
+	b_kill_live = false
+	taunt_t = 0.0
+	party_clear()
+	hp = minf(hp,mhp())
+	if is_instance_valid(b_kring):
+		b_kring.queue_free()
+	if is_instance_valid(frost_fx):
+		frost_fx.queue_free()
+	g._refresh_hud()
 	if rp_node != null and is_instance_valid(rp_node):
 		rp_node.queue_free()
 	rp_node = null
@@ -1938,9 +2227,32 @@ func build_hud() -> void:
 	fire_btn.add_theme_stylebox_override("hover",g._panel(Color("18c2a2"),22))
 	fire_btn.add_theme_stylebox_override("pressed",g._panel(Color("0c7a66"),22))
 	layer.add_child(fire_btn)
-	blast_btn = g._button("BLAST",blast)
+	blast_btn = g._button("SPELL",func(): spell(1))
 	blast_btn.add_theme_font_size_override("font_size",19)
 	layer.add_child(blast_btn)
+	spell2_btn = g._button("SPELL",func(): spell(2))
+	spell2_btn.add_theme_font_size_override("font_size",19)
+	layer.add_child(spell2_btn)
+	party_rows.clear()
+	for pi in 5:
+		var prow := ColorRect.new()
+		prow.color = Color(0,0,0,0.62)
+		prow.size = Vector2(276,44)
+		prow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		prow.visible = false
+		layer.add_child(prow)
+		var pfill := ColorRect.new()
+		pfill.position = Vector2(5,27)
+		pfill.size = Vector2(266,12)
+		pfill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		prow.add_child(pfill)
+		var plab := out_label(17,Color.WHITE)
+		plab.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		plab.position = Vector2(6,0)
+		plab.size = Vector2(266,26)
+		plab.add_theme_constant_override("outline_size",5)
+		prow.add_child(plab)
+		party_rows.append([prow,pfill,plab])
 	leave_btn = g._button("LEAVE",func(): w.go_home())
 	leave_btn.add_theme_font_size_override("font_size",17)
 	layer.add_child(leave_btn)
@@ -2017,15 +2329,41 @@ func hud(p: Vector3) -> void:
 	fire_btn.position = Vector2(vs.x-248.0-14.0-170.0,vs.y-124.0-104.0)
 	fire_btn.size = Vector2(170,92)
 	fire_btn.visible = not w.busy()
-	blast_btn.position = Vector2(vs.x-248.0-14.0-170.0,vs.y-124.0-104.0-64.0)
-	blast_btn.size = Vector2(170,56)
-	blast_btn.visible = not w.busy()
-	var ready := charge >= 100.0
-	var bname := String(g.paris.ROLES[role()]["btn"])
-	blast_btn.text = "⚡ %s!" % bname if ready else "%s %d%%" % [bname,int(charge)]
-	var bc := (Color("ffb020") if int(clk*4.0) % 2 == 0 else Color("ff6a2a")) if ready else Color("213d4f").lerp(Color("7a4a1c"),charge/100.0)
-	blast_btn.add_theme_stylebox_override("normal",g._panel(bc,18))
-	blast_btn.add_theme_stylebox_override("hover",g._panel(bc,18))
+	var rl := role()
+	var sn: Array = SPELLS[rl]
+	var rcol: Color = g.paris.ROLES[rl]["col"]
+	for k in 2:
+		var sb: Button = blast_btn if k == 0 else spell2_btn
+		sb.size = Vector2(170,56)
+		sb.position = Vector2(vs.x-248.0-14.0-170.0,vs.y-124.0-104.0-64.0*float(k+1))
+		sb.visible = not w.busy() and String(sn[k]) != ""
+		var cdk := float(sp_cd[k])
+		sb.text = String(sn[k]) if cdk <= 0.0 else "%s  %d" % [sn[k],int(ceil(cdk))]
+		var bc := rcol.darkened(0.2 if int(clk*3.0) % 2 == 0 else 0.35) if cdk <= 0.0 else Color("213d4f")
+		sb.add_theme_stylebox_override("normal",g._panel(bc,18))
+		sb.add_theme_stylebox_override("hover",g._panel(bc,18))
+	# the party: you and the other players in this fight, top left under LEAVE
+	var prow_n := 0
+	var plist: Array = [["YOU",rl,hp,mhp()]]
+	var pids := party.keys()
+	pids.sort()
+	for pid in pids:
+		var pd: Dictionary = party[pid]
+		if clk-float(pd["t"]) < 3.5 and plist.size() < party_rows.size():
+			plist.append([String(pd["n"]),int(pd["r"]),float(pd["h"]),float(pd["m"])])
+	for pi in party_rows.size():
+		var prw: Array = party_rows[pi]
+		var on_row: bool = simple_on and b_on and pi < plist.size()
+		(prw[0] as ColorRect).visible = on_row
+		if on_row:
+			var pe: Array = plist[pi]
+			var pf := clampf(float(pe[2])/maxf(1.0,float(pe[3])),0.0,1.0)
+			(prw[0] as ColorRect).position = Vector2(16,74.0+48.0*float(pi))
+			(prw[1] as ColorRect).size.x = 266.0*pf
+			(prw[1] as ColorRect).color = Color("43d65a") if pf > 0.5 else (Color("e8c23a") if pf > 0.25 else Color("e5392e"))
+			(prw[2] as Label).text = "%s  ·  %s  %d/%d" % [String(pe[0]).left(10),String(g.paris.ROLES[int(pe[1])]["n"]),int(pe[2]),int(pe[3])]
+			(prw[2] as Label).add_theme_color_override("font_color",(g.paris.ROLES[int(pe[1])]["col"] as Color).lightened(0.5))
+		prow_n += 1
 	call_btn.position = Vector2(150,172)
 	call_btn.size = Vector2(176,38)
 	call_btn.visible = not simple_on

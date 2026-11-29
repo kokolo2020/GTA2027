@@ -7,6 +7,7 @@ extends RefCounted
 const BossModels := preload("res://boss_models.gd")
 const UHP := 150000.0
 const UTIME := 600.0
+const ENABLED := false   # v0.79: the Ultimate boss is on hold until there are more players
 const UNEED := 11
 const UPOWER := 20.0
 const SHOT := 4.0
@@ -199,6 +200,9 @@ func free_node() -> void:
 
 # ---------- every frame ----------
 func tick(delta: float) -> void:
+	if not ENABLED:
+		hud_hide()
+		return
 	if g.player == null or not helper():
 		return
 	clk += delta
@@ -489,6 +493,8 @@ func party_tick(delta: float) -> void:
 
 # ---------- online ----------
 func net(p: Dictionary) -> void:
+	if not ENABLED:
+		return
 	var a := String(p.get("a",""))
 	if a == "summon":
 		summon(false)

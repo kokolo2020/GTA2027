@@ -84,6 +84,57 @@ func shots() -> void:
 	await g._save_shot("v78-role-picker")
 	g.paris.pick_cancel()
 	g.paris.dry = dry0
+	if OS.get_environment("HC_ONLY") == "fight79":
+		var wf = ws.list[0]
+		await wf.enter()
+		await frames(40)
+		var cf = wf.cu
+		g.paris.role = 4
+		cf.force_players = 3
+		var af: Vector2 = cf.arena()
+		var dirf := Vector3(af.x,0,af.y).normalized()
+		g.player.position = cf.arena_pos()+dirf*(cf.arena_clear-1.0)+Vector3(0,0.9,0)
+		wf.dry = false
+		cf.wake()
+		cf.b_rise = 5.0
+		cf.b_slam = 99.0
+		cf.b_kill = 0.0
+		await frames(30)
+		cf.hp = 62.0
+		cf.sp_cd = [0.0,7.0]
+		var bpf: Vector3 = wf.C+cf.b_node.position
+		g.cam_lock = true
+		g.camera.position = bpf+dirf*24.0+Vector3(0,9.0,0)
+		g.camera.look_at(bpf+Vector3(0,7.0,0))
+		cf.party_net({"i":"a1","n":"Mia","h":100,"m":100,"r":2,"x":0.0,"z":0.0})
+		cf.party_net({"i":"a2","n":"Tank","h":150,"m":200,"r":1,"x":0.0,"z":0.0})
+		cf.party_net({"i":"a3","n":"Frosty","h":35,"m":100,"r":0,"x":0.0,"z":0.0})
+		cf.hit_boss(640.0,true)
+		cf.hit_boss(48.0,true)
+		cf.damage(9.0)
+		cf.heal_me(14.0)
+		cf.flush_nums()
+		await frames(10)
+		await g._save_shot("v79-fight-ring")
+		cf.b_kill_live = false
+		cf.b_kring.visible = false
+		cf.b_kill = 99.0
+		cf.freeze_boss()
+		cf.hit_boss(500.0,true)
+		cf.party_net({"i":"a1","n":"Mia","h":100,"m":100,"r":2,"x":0.0,"z":0.0})
+		cf.party_net({"i":"a2","n":"Tank","h":150,"m":200,"r":1,"x":0.0,"z":0.0})
+		cf.party_net({"i":"a3","n":"Frosty","h":35,"m":100,"r":0,"x":0.0,"z":0.0})
+		await frames(10)
+		await g._save_shot("v79-fight-frozen")
+		g.camera.position = bpf+dirf*60.0+Vector3(0,22.0,0)
+		g.camera.look_at(Vector3(wf.C.x,40.0,wf.C.z))
+		await frames(6)
+		await g._save_shot("v79-fight-eiffel")
+		g.cam_lock = false
+		cf.boss_end(false,true)
+		wf.dry = true
+		wf.go_home()
+		return
 	if OS.get_environment("HC_ONLY") == "bosses":
 		for wi2 in ws.list.size():
 			var wb = ws.list[wi2]
@@ -376,17 +427,16 @@ func checks() -> void:
 		cu.cd = 0.0
 		cu.fire()
 		var d3: float = h0-d1-cu.b_hp
-		# CURE BLAST: charges with hits, 100 base damage x10 with three players, and resets
+		# v0.79: Mage FIREBALL: 60 % of 100 base damage x10 with three players, then on cooldown
 		var hb: float = cu.b_hp
-		cu.charge = 0.0
-		cu.blast()
-		var none: float = hb-cu.b_hp
-		cu.charge = 100.0
-		cu.blast()
+		cu.sp_cd = [0.0,0.0]
+		cu.spell(2)
 		var bd: float = hb-cu.b_hp
+		cu.spell(2)
+		var none: float = hb-cu.b_hp-bd
 		cu.b_hp = hb
-		print(tag," blast empty=",none," full=",bd," charge_after=",cu.charge)
-		if none != 0.0 or bd != 1000.0 or cu.charge != 0.0:
+		print(tag," fireball=",bd," again (cooldown)=",none," cd=",cu.sp_cd[1])
+		if none != 0.0 or bd != 600.0 or float(cu.sp_cd[1]) <= 0.0:
 			fails += 1
 		cu.net({"a":"hit","d":40.0})
 		cu.net({"a":"st","hp":5000,"e":30})
@@ -458,36 +508,96 @@ func checks() -> void:
 		g.pet_node.queue_free()
 		g.pet_on = wp2[0]
 		g.pet_node = wp2[1]
-		# v0.78: roles. DPS does double damage, only a Healer heals in a boss fight, the picker opens (and in a test just goes on).
-		var r78_rl0: int = g.paris.role
-		g.paris.role = 3
-		var r78_d3: float = cu.dmg_mult()
-		g.paris.role = 2
-		var r78_d2: float = cu.dmg_mult()
-		var r78_got := [false]
-		g.paris.ask_role(func(): r78_got[0] = true)
-		var r78_keep: bool = g.paris.role_set
+		# v0.79: four roles, two spells each, boss damage x2, the killer move, the party, the Warlock cannot solo.
+		var r79_rl0: int = g.paris.role
+		var r79_fp: int = cu.force_players
+		var r79_got := [false]
+		g.paris.ask_role(func(): r79_got[0] = true)
+		var r79_keep: bool = g.paris.role_set
 		g.paris.role_set = true
-		var r78_once := [false]
+		var r79_once := [false]
 		g.paris.dry = false
-		g.paris.ask_role(func(): r78_once[0] = true)
+		g.paris.ask_role(func(): r79_once[0] = true)
 		g.paris.dry = true
-		print("ROLE once: asked again=",not r78_once[0]," (should be false)  altar near=",g.paris.ALTAR)
-		if not r78_once[0]:
-			fails += 1
-		g.paris.role_set = r78_keep
-		var r78_regen := []
-		for r78_rr in [0,1,2,3,4,5]:
-			g.paris.role = r78_rr
+		g.paris.role_set = r79_keep
+		cu.force_players = 3
+		var r79_regen := []
+		for r79_rr in [0,1,2,4]:
+			g.paris.role = r79_rr
 			cu.hp = 40.0
 			cu.tick(1.0)
-			r78_regen.append(snappedf(cu.hp-40.0,0.1))
-		g.paris.role = r78_rl0
+			r79_regen.append(snappedf(cu.hp-40.0,0.1))
+		g.paris.role = 0
+		cu.hp = 100.0
+		cu.shield_t = 0.0
+		cu.damage(10.0)
+		var r79_dmg: float = 100.0-cu.hp
+		cu.hp = 100.0
+		cu.kill_hit()
+		var r79_kill: float = 100.0-cu.hp
+		cu.hp = 100.0
+		cu.shield_t = 7.0
+		cu.kill_hit()
+		var r79_kill_sh: float = snappedf(100.0-cu.hp,0.1)
+		cu.shield_t = 0.0
+		g.paris.role = 1
+		var r79_tank: float = cu.mhp()
+		g.paris.role = 0
+		cu.sp_cd = [0.0,0.0]
+		cu.spell(1)
+		var r79_frost: float = cu.b_frost
+		var r79_ph: float = cu.b_ph
+		cu.boss_tick(0.5,g.player.position)
+		var r79_frozen_ok: bool = is_equal_approx(cu.b_ph,r79_ph)
+		cu.b_frost = 0.0
+		g.paris.role = 4
+		cu.sp_cd = [0.0,0.0]
+		var r79_hb: float = cu.b_hp
+		cu.spell(1)
+		var r79_dot: Array = [cu.dot_dps,cu.dot_t]
+		cu.spell(2)
+		var r79_bolt: float = r79_hb-cu.b_hp
+		cu.dot_t = 0.0
+		var r79_solo: float = (cu.SHOT/cu.GUN_CD+cu.BLAST*0.5/float((cu.SPELL_CD[4] as Array)[1])+cu.CURSE_DPS*cu.CURSE_TIME/float((cu.SPELL_CD[4] as Array)[0]))*cu.BOSS_TIME
+		g.paris.role = 1
+		cu.sp_cd = [0.0,0.0]
+		cu.spell(1)
+		var r79_taunt: float = cu.taunt_t
+		cu.spell(2)
+		var r79_shield: float = cu.shield_t
+		cu.shield_t = 0.0
+		cu.taunt_t = 0.0
+		g.paris.role = 2
+		cu.sp_cd = [0.0,0.0]
+		cu.hp = 10.0
+		cu.spell(1)
+		var r79_heal: float = cu.hp
+		cu.party_net({"i":"tst1","n":"Tester","h":50,"m":100,"r":4,"x":1.0,"z":2.0})
+		var r79_party: int = cu.party.size()
+		cu.b_kill = 0.0
+		cu.b_rise = 5.0
+		cu.boss_tick(0.1,g.player.position)
+		var r79_kill_live: bool = cu.b_kill_live
+		cu.b_kill_t = 0.0
+		cu.boss_tick(0.1,g.player.position)
+		var r79_kill_done: bool = not cu.b_kill_live and cu.b_kill > 20.0
+		cu.party_clear()
+		cu.sp_cd = [0.0,0.0]
+		cu.dot_t = 0.0
+		cu.b_frost = 0.0
+		cu.force_players = r79_fp
+		g.paris.role = r79_rl0
 		cu.hp = cu.mhp()
-		print(tag," ROLES n=",g.paris.ROLES.size()," dps x",r78_d3," healer x",r78_d2," picker=",r78_got[0]," r78_regen by role=",r78_regen)
-		if g.paris.ROLES.size() != 6 or r78_d3 != 2.0 or r78_d2 != 1.0 or not r78_got[0]:
+		print(tag," ROLES n=",g.paris.ROLES.size()," picker=",r79_got[0]," once=",not r79_once[0]," regen=",r79_regen," dmg x2=",r79_dmg," kill=",r79_kill," shielded kill=",r79_kill_sh," tank hp=",r79_tank," frost=",r79_frost," frozen_ok=",r79_frozen_ok," curse=",r79_dot," bolt=",r79_bolt," warlock solo total=",int(r79_solo)," taunt=",r79_taunt," shield=",r79_shield," heal=",r79_heal," party=",r79_party," kill live=",r79_kill_live," done=",r79_kill_done)
+		if g.paris.ROLES.size() != 6 or not r79_got[0] or not r79_once[0]:
 			fails += 1
-		if cu.b_on and (r78_regen[0] != 0.0 or r78_regen[1] != 0.0 or r78_regen[3] != 0.0 or r78_regen[4] != 0.0 or r78_regen[5] != 0.0 or r78_regen[2] <= 0.0):
+		if r79_dmg != 20.0 or r79_kill != 50.0 or r79_kill_sh != 10.0 or r79_tank != 200.0:
+			fails += 1
+		if r79_frost != 3.0 or not r79_frozen_ok or r79_dot[0] != 60.0 or r79_dot[1] != 8.0 or r79_bolt != 500.0 or r79_solo >= cu.bhp():
+			fails += 1
+		if r79_taunt != 8.0 or r79_shield != 7.0 or r79_heal != 100.0 or r79_party != 1 or not r79_kill_live or not r79_kill_done:
+			fails += 1
+		if cu.b_on and (r79_regen[0] != 0.0 or r79_regen[1] != 0.0 or r79_regen[3] != 0.0 or r79_regen[2] <= 0.0):
 			fails += 1
 		print(tag," minions out=",minions," bite=",cu.MINION[3]," vs walker ",cu.o.inf.SPEC["walker"][3])
 		if minions < 4 or minions > cu.MINION_MAX or float(cu.MINION[3]) >= float(cu.o.inf.SPEC["runner"][3]):
@@ -542,17 +652,16 @@ func checks() -> void:
 	await g.get_tree().physics_frame
 	w0.cu.tick(0.1)
 	ws.role = 1
-	w0.cu.hp = 200.0
-	w0.cu.charge = 100.0
-	w0.cu.blast()
+	w0.cu.hp = 100.0
+	w0.cu.sp_cd = [0.0,0.0]
+	w0.cu.spell(2)
 	w0.dry = false
 	w0.cu.damage(50.0)
 	var tank_hp: float = w0.cu.hp
 	ws.role = 2
 	w0.cu.hp = 20.0
-	w0.cu.charge = 100.0
 	w0.dry = true
-	w0.cu.blast()
+	w0.cu.spell(1)
 	var heal_self: float = w0.cu.hp
 	w0.cu.hp = 10.0
 	var lp0: Vector2 = w0.cu.local(g.player.position)
@@ -564,8 +673,8 @@ func checks() -> void:
 	ws.role = 0
 	w0.cu.hp = 100.0
 	w0.cu.shield_t = 0.0
-	print("ROLE tank mhp=200 after 50 dmg with shield=",tank_hp," healer self=",heal_self," healed by wave=",healed," out of range=",far)
-	if not role_ok or tank_hp != 190.0 or heal_self != 100.0 or healed != 70.0 or far != 10.0:
+	print("ROLE tank shield=",tank_hp," healer self=",heal_self," healed by wave=",healed," out of range=",far)
+	if not role_ok or tank_hp != 90.0 or heal_self != 100.0 or healed != 70.0 or far != 10.0:
 		fails += 1
 	w0.go_home()
 	await g.get_tree().physics_frame

@@ -61,3 +61,4 @@ Note usage % (Claude: Settings > Usage) before and after each release. One line 
 | 0.78.2 | | | | Claude-built (role kept, altar changes it) |
 | 0.79.0 | | | | Claude-built (4 roles with spells, party panel, killer move) |
 | 0.79.1 | | | | Claude-built (bigger clearer boss arenas) |
+| 0.79.2 | | | | Claude-built (livestream reset of bosses and daily reward) |

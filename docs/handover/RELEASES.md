@@ -1,5 +1,8 @@
 # Release notes for handover (newest first; 0.55.x). Older releases: docs/handover/HISTORY.md and docs/releases/*.md
 
+## 0.79.2 (code 157, 2026-11-29)
+Koko: "reset the boss fight for a livestream" (fresh bosses + today's big reward). `worlds.gd`: save key [sky] stream_reset; on the first load without it every city `cu.boss_won=false`, `boss_day=""` (so the next win pays WIN_PAY again and the quest row shows not done). Bosses already start at full health every fight. v72 test STREAM RESET.
+
 ## 0.79.1 (code 156, 2026-11-29)
 Koko: "I want a clear view of all boss fights, not in a tight space; move them to a clear, big area". `cure.gd` `arena()`: tries clearings of 38/34/30/26/22 m before the old sizes, 40 sample points (incl. a ring beyond the edge), no trees inside a clearing of 22 m or more, must sit inside the city area; Paris first looks for a 22 m+ clearing beside the Eiffel Tower (`arena_near`), else the biggest anywhere; `arena_r` up to 16, `BOSS_RANGE` 70, flame wall scales with the lair. Result: Paris 30, Tokyo 30, New York 18 (dense city, no bigger spot within 170 m), Bangkok 38.
 

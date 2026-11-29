@@ -918,6 +918,7 @@ func save_state(file: ConfigFile) -> void:
 	file.set_value("sky","seal_bonus",seal_bonus)
 	file.set_value("sky","role",role)
 	file.set_value("sky","role_set",role_set)
+	file.set_value("sky","stream_reset",1)
 	if g.ultimate != null:
 		g.ultimate.save_state(file)
 
@@ -929,6 +930,11 @@ func load_state(file: ConfigFile) -> void:
 	seal_bonus = bool(file.get_value("sky","seal_bonus",false))
 	role = {3:0,5:4}.get(clampi(int(file.get_value("sky","role",0)),0,ROLES.size()-1),clampi(int(file.get_value("sky","role",0)),0,ROLES.size()-1))
 	role_set = bool(file.get_value("sky","role_set",false))
+	# v0.79.2: one time, for the livestream: every city boss is fresh and today's first-win reward is ready again
+	if int(file.get_value("sky","stream_reset",0)) < 1:
+		for w in list:
+			w.cu.boss_won = false
+			w.cu.boss_day = ""
 	if g.ultimate != null:
 		g.ultimate.load_state(file)
 

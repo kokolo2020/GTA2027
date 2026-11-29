@@ -642,6 +642,18 @@ func checks() -> void:
 		print(tag," left city: props_freed=",cu.props == null," sky=",g.infect_amt)
 		if cu.props != null:
 			fails += 1
+	# v0.79.2: the one-time livestream reset gives back today's first-win reward
+	var cf3 := ConfigFile.new()
+	ws.list[0].cu.boss_day = ws.list[0].cu.today()
+	ws.save_state(cf3)
+	ws.load_state(cf3)
+	var keep_ok: bool = ws.list[0].cu.boss_day == ws.list[0].cu.today()
+	cf3.set_value("sky","stream_reset",0)
+	ws.load_state(cf3)
+	var reset_ok: bool = ws.list[0].cu.boss_day == "" and not ws.list[0].cu.boss_won
+	print("STREAM RESET: kept when already reset=",keep_ok," reset when old save=",reset_ok)
+	if not keep_ok or not reset_ok:
+		fails += 1
 	# roles: the stones on the summit set the role; tank has double health and a shield, healer heals
 	ws.go_portal()
 	await g.get_tree().physics_frame

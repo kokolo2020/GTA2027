@@ -124,6 +124,7 @@ var hp_week := 0.0           # offline only: when this local week started
 var layer: CanvasLayer
 var fire_btn: Button
 var blast_btn: Button
+var leave_btn: Button
 var hp_bg: ColorRect
 var hp_fill: ColorRect
 var boss_bg: ColorRect
@@ -337,7 +338,7 @@ func build_island() -> void:
 	pad.position = Vector3(0,0.34,62.0)
 	island.add_child(pad)
 	var lb := Label3D.new()
-	lb.text = "RAID ISLAND  ·  THE WORLD EATER\nMenu > GO > Raid Island to leave"
+	lb.text = "RAID ISLAND  ·  THE WORLD EATER\nTap LEAVE (top left) to go back"
 	lb.font_size = 40
 	lb.pixel_size = 0.011
 	lb.modulate = Color("ffd9b0")
@@ -1046,6 +1047,15 @@ func build_hud() -> void:
 	blast_btn = g._button("BLAST",blast)
 	blast_btn.add_theme_font_size_override("font_size",19)
 	layer.add_child(blast_btn)
+	# v0.83.2: the fight hides the menu, so leaving needs its own button.
+	leave_btn = g._button("LEAVE",go_raid)
+	leave_btn.add_theme_font_size_override("font_size",20)
+	leave_btn.add_theme_stylebox_override("normal",g._panel(Color("3a2a2a"),18))
+	leave_btn.add_theme_stylebox_override("hover",g._panel(Color("5a3a3a"),18))
+	leave_btn.add_theme_stylebox_override("pressed",g._panel(Color("2a1a1a"),18))
+	leave_btn.size = Vector2(150,58)
+	leave_btn.position = Vector2(24,24)
+	layer.add_child(leave_btn)
 	stick_view = Control.new()
 	stick_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stick_view.size = Vector2(180,180)

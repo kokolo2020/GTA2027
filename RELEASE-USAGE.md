@@ -67,3 +67,4 @@ Note usage % (Claude: Settings > Usage) before and after each release. One line 
 | 0.82.0 | | | | Claude-built (health and damage by level, rainbow-wing top-level look, Profile page, new face) |
 | 0.83.0 | | | | Claude-built (weekly World Raid on a lava island, raid music, exotic plant trail, $50k set bonuses, fewer Realtime messages) |
 | 0.83.1 | | | | Claude-built (World Eater lowered to the arena floor) |
+| 0.83.2 | | | | Claude-built (LEAVE button on Raid Island) |

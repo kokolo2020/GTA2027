@@ -396,7 +396,7 @@ func _ready() -> void:
 	_radio_refresh()
 	if radio_station > 0 and "--smoke-test" not in OS.get_cmdline_user_args() and "--shots" not in OS.get_cmdline_user_args():
 		_radio_set(radio_station)
-	_show_toast("BONKERS CITY: BOSS NIGHT! 0.83.1: WORLD RAID! Menu > GO > Raid Island. Everyone fights the giant World Eater together, all week. New exotic plants in the Fruit Garden.")
+	_show_toast("BONKERS CITY: BOSS NIGHT! 0.83.2: WORLD RAID! Menu > GO > Raid Island (LEAVE button, top left, to come back). Everyone fights the giant World Eater together, all week. New exotic plants in the Fruit Garden.")
 	booted = true
 	if OS.get_cmdline_user_args().is_empty():
 		get_tree().create_timer(5.0).timeout.connect(daily.check_in)
@@ -11181,6 +11181,9 @@ func _raid_shots() -> void:
 	for i in 200:
 		u.php = u.pmax()
 		await get_tree().process_frame
+	print("RAID after 200 frames: here=",u.at_raid()," on=",u.on," hp=",int(u.hp)," node=",u.node != null," pos=",player.position.snapped(Vector3.ONE)," paused=",paused)
+	if u.node == null:
+		u.build_node()
 	camera.position = player.position+Vector3(5,3,13)
 	camera.look_at(u.node.position+Vector3(0,-2,0))
 	for i in 3:
@@ -11198,6 +11201,15 @@ func _raid_shots() -> void:
 	for i in 20:
 		await get_tree().process_frame
 	await _save_shot("raid-3-defeated")
+	u.hp = u.UHP
+	for i in 30:
+		await get_tree().process_frame
+	await _save_shot("raid-4-leave-button")
+	var lb_ok: bool = u.leave_btn != null and u.leave_btn.visible and u.layer.visible
+	u.leave_btn.pressed.emit()
+	for i in 30:
+		await get_tree().physics_frame
+	print("RAID leave: button shown=",lb_ok," on island after pressing=",u.at_raid()," (expect true, false) y=",snappedf(player.position.y,0.1))
 	print("RAID_SHOTS_DONE")
 
 func _exotic_shots() -> void:

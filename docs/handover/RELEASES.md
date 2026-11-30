@@ -1,5 +1,8 @@
 # Release notes for handover (newest first; 0.55.x). Older releases: docs/handover/HISTORY.md and docs/releases/*.md
 
+## 0.83.2 (code 163, 2026-11-30)
+Koko: "i cant leave the raid island. No option". Cause: `ultimate.simple()` hides every other CanvasLayer while `on`, and the spawn (62 m) is inside ENGAGE (95 m), so the menu was never reachable. Fix: `leave_btn` in `build_hud()` calls `go_raid()` (toggle -> `g.paris.go_portal()`). `_raid_shots` now presses it and checks the player left. Seen once in a test run and not reproduced: `u.node` null after 200 fight frames.
+
 ## 0.83.1 (code 162, 2026-11-30)
 Koko: "The boss is too high cant see it. Bring it on the ground". `ultimate.gd` HOVER 21 -> 3 (tail tip touches the crust, face about 10 m up); raid shot cameras retargeted.
 

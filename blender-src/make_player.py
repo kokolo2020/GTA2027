@@ -45,6 +45,9 @@ SHOES = mat("Shoes", "2b2b2b", 0.45)
 EYE = mat("Eye", "1c1c22", 0.2)
 WHITE = mat("EyeWhite", "f4f1ec", 0.3)
 MOUTH = mat("Mouth", "9a4d47", 0.6)
+BLUSH = mat("Blush", "e29a82", 0.95)
+SHINE = mat("EyeShine", "ffffff", 0.05)
+LASH = mat("Lash", "1a1414", 0.5)
 SOLE = mat("Sole", "eceae4", 0.6)
 BELT = mat("Belt", "3a2a1e", 0.5)
 BUCKLE = mat("Buckle", "c9c9c2", 0.3, 0.8)
@@ -178,23 +181,34 @@ def head_parts():
     p = []
     p.append(ball(0.112, (0, 0.0, H + 0.01), SKIN, (0.9, 1.0, 1.06), 18, 12))
     p.append(ball(0.09, (0, 0.014, H - 0.045), SKIN, (0.9, 0.95, 0.9), 16, 10))   # jaw and chin
-    p.append(ball(0.016, (0, 0.104, H - 0.012), SKIN, (0.8, 0.9, 1.35), 10, 8))   # nose
+    p.append(ball(0.013, (0, 0.105, H - 0.014), SKIN, (0.8, 0.85, 1.2), 10, 8))   # smaller, softer nose
     for s in (-1, 1):
         p.append(ball(0.026, (s * 0.1, -0.005, H - 0.005), SKIN, (0.45, 0.85, 1.25), 10, 8))  # ears
-        p.append(ball(0.018, (s * 0.038, 0.098, H + 0.02), WHITE, (1.1, 0.5, 0.8), 12, 8))
-        p.append(ball(0.0095, (s * 0.038, 0.1065, H + 0.019), EYE, (1, 0.4, 1.05), 10, 8))
-        p.append(rbox((0.042, 0.012, 0.011), (s * 0.039, 0.098, H + 0.05), HAIR, 0.004, (0, s * 0.12, 0)))
-    p.append(ball(0.019, (0, 0.093, H - 0.055), MOUTH, (1.4, 0.35, 0.3), 12, 8))
+        p.append(ball(0.0135, (s * 0.066, 0.076, H - 0.036), BLUSH, (1.0, 0.12, 0.55), 12, 8))   # soft blush
+        # big stylised eyes: white, iris, pupil, two shines, a curved lash line with an outer flick, a thin brow
+        p.append(ball(0.0245, (s * 0.04, 0.095, H + 0.016), WHITE, (1.0, 0.5, 1.12), 16, 12))
+        p.append(ball(0.0178, (s * 0.04, 0.1055, H + 0.014), EYE, (1, 0.4, 1.1), 16, 12))
+        p.append(ball(0.009, (s * 0.04, 0.1105, H + 0.014), LASH, (1, 0.4, 1.1), 12, 8))
+        p.append(ball(0.0058, (s * 0.034, 0.1135, H + 0.022), SHINE, (1, 0.5, 1), 8, 6))
+        p.append(ball(0.0028, (s * 0.046, 0.1135, H + 0.007), SHINE, (1, 0.5, 1), 8, 6))
+        p.append(ball(0.0285, (s * 0.041, 0.0975, H + 0.0345), LASH, (1.0, 0.28, 0.2), 16, 8, (0, s * 0.22, 0)))   # lash line
+    for i in range(-3, 4):
+        t = i / 3.0
+        p.append(ball(0.0042, (t * 0.0105, 0.1015 - 0.003 * abs(t) ** 2, H - 0.0605 + 0.006 * t * t), MOUTH, (1, 0.45, 0.7), 8, 6))   # a curved smile
     # Neck: wider at the base where it meets the shoulders (trapezius slope), narrower under the jaw.
     p.append(loft([(NECK - 0.07, 0.066, 0.06, 0, -0.004), (NECK - 0.02, 0.052, 0.052, 0, -0.002),
                    (NECK + 0.04, 0.046, 0.048, 0, 0.004), (H - 0.06, 0.044, 0.048, 0, 0.008)], SKIN, "z", 2, name="neck"))
-    # Short hair with a side-swept fringe (same shape as person_0).
-    h = ball(0.122, (0, -0.008, H + 0.02), HAIR, (0.95, 1.04, 1.04), 18, 12)
+    # Fuller layered hair: smooth cap, volume on top, swept fringe locks, side locks over the ears.
+    h = ball(0.127, (0, -0.01, H + 0.02), HAIR, (0.97, 1.05, 1.06), 28, 18)
     def low(co):
         t = max(0.0, min(1.0, (co.y + 0.12) / 0.24))
         return co.z < H - 0.06 + (0.055 + 0.06) * t
     p.append(cut_below(h, low))
-    p.append(ball(0.05, (0.03, 0.07, H + 0.085), HAIR, (1.4, 0.7, 0.45), 14, 10))
+    p.append(ball(0.1, (0, -0.02, H + 0.07), HAIR, (1.0, 1.05, 0.75), 20, 12))
+    p.append(ball(0.062, (0.03, 0.074, H + 0.085), HAIR, (1.45, 0.62, 0.5), 18, 10, (0, 0.18, 0)))   # swept fringe
+    for s in (-1, 1):
+        p.append(ball(0.028, (s * 0.098, 0.0, H - 0.015), HAIR, (0.45, 0.9, 1.5), 12, 8))
+    p.append(ball(0.075, (0, -0.07, H - 0.03), HAIR, (1.15, 0.9, 1.3), 14, 10))   # nape volume
     return p
 
 def build():

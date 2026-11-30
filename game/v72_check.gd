@@ -32,6 +32,7 @@ func probe(x0: float, x1: float, z0: float, z1: float, st: float) -> void:
 		z += st
 
 func run() -> void:
+	g.hp_level_test = 1     # v0.82: the older checks below were written for 100 health and x1 damage
 	await g.get_tree().physics_frame
 	await g.get_tree().physics_frame
 	if OS.get_environment("HC_PROBE") != "":
@@ -815,5 +816,24 @@ func checks() -> void:
 	g._online_peer_update({"i":"p-far","n":"Far","x":5210.0,"y":0.9,"z":705.0})
 	print("PEER in city kept=",g.online_peers.has("p-far")," players_in(2)=",ws.players_in(2))
 	if not g.online_peers.has("p-far"):
+		fails += 1
+	# v0.82: health and damage by level
+	var cu82 = g.paris.list[0].cu
+	var keep_role: int = g.paris.role
+	g.paris.role = 0
+	var r82: Array = []
+	for lv82 in [1,10,20,40]:
+		g.hp_level_test = lv82
+		r82.append([int(cu82.mhp()),int(round(cu82.dmg_mult()*100.0))])
+	g.hp_level_test = 40
+	g.paris.role = 1
+	var keep_on: bool = cu82.b_on
+	cu82.b_on = true
+	var r82_tank := int(cu82.mhp())
+	cu82.b_on = keep_on
+	g.paris.role = keep_role
+	g.hp_level_test = 1
+	print("V82 hp/dmg by level: ",r82," tank40=",r82_tank)
+	if r82 != [[100,100],[172,118],[252,138],[412,178]] or r82_tank != 824:
 		fails += 1
 	print("V72_CHECK ","OK" if fails == 0 else "FAILED %d" % fails)

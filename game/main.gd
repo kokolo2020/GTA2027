@@ -386,11 +386,14 @@ func _ready() -> void:
 	_apply_car()
 	_apply_avatar()
 	_update_gate()
+	# v0.82: you start on foot with no car parked beside you. CALL CAR brings it.
+	if not dev_mode and not driving and car != null:
+		_car_away()
 	_refresh_hud()
 	_radio_refresh()
 	if radio_station > 0 and "--smoke-test" not in OS.get_cmdline_user_args() and "--shots" not in OS.get_cmdline_user_args():
 		_radio_set(radio_station)
-	_show_toast("BONKERS CITY: BOSS NIGHT! 0.81.0: a more premium boss fight: spell and boss sounds, a runic floor in every city, a filling red warning ring, and a floor hazard per boss.")
+	_show_toast("BONKERS CITY: BOSS NIGHT! 0.82.0: health and damage now grow with your level. New top-level look with rainbow wings, a star and a sigil. New PROFILE page in the menu. New face and hair.")
 	booted = true
 	if OS.get_cmdline_user_args().is_empty():
 		get_tree().create_timer(5.0).timeout.connect(daily.check_in)
@@ -4990,10 +4993,12 @@ func _build_hud() -> void:
 	menu_online_button = _button("Online",_menu_stay.bind(_online_toggle))
 	menu_run_button = _button("Run: ON",_menu_stay.bind(_toggle_run))
 	menu_screen_button = _button("Screen: Clean",_menu_stay.bind(_toggle_clean_hud))
+	menu_fx_buttons = [_button("Wings: ON",_menu_stay.bind(_toggle_fx.bind(0))),_button("Star: ON",_menu_stay.bind(_toggle_fx.bind(1))),_button("Ground sigil: ON",_menu_stay.bind(_toggle_fx.bind(2)))]
 	var pages := [
 		["GO",Color("2f8fb8"),[["Map",_menu_go.bind(_open_map)],["Travel",_menu_go.bind(_open_travel)],["Directions",_menu_go.bind(_open_dir)],["Call car",_menu_go.bind(_menu_call_car)],["Quests",_menu_go.bind(_open_quests)],["World portal",_menu_go.bind(paris.go_portal)],["Explore mode",_menu_go.bind(explore.enter)],["Back to my car",_rescue]]],
 		["PLAY",Color("c9612f"),[["World Biosphere Passport",_menu_go.bind(_world_bio_passport)],["Chapters",_open_chapters],["Careers",_open_careers],[mode_button],["Journal",_open_journal],["Album & Pass",_menu_go.bind(_open_pass)],["Achievements",_open_ach],["Daily goals",_menu_go.bind(daily.open)]]],
-		["ME",Color("8a5ad0"),[["My Home",_open_homes],["Garage",_open_garage],["Wardrobe",_menu_go.bind(_open_wardrobe)],[nick_button],["Leaderboard",_open_lb],["Cash log",_show_cash_log],["Group photo",_photo],["Streamer mode",_toggle_streamer]]],
+		["PROFILE",Color("d08a2f"),[["Wardrobe",_menu_go.bind(_open_wardrobe)],[nick_button],["My level",_show_profile],[menu_fx_buttons[0]],[menu_fx_buttons[1]],[menu_fx_buttons[2]]]],
+		["ME",Color("8a5ad0"),[["My Home",_open_homes],["Garage",_open_garage],["Leaderboard",_open_lb],["Cash log",_show_cash_log],["Group photo",_photo],["Streamer mode",_toggle_streamer]]],
 		["FRIENDS",Color("2fa37a"),[["Chat",_menu_go.bind(_toggle_chat)],["Players & friends",_open_social],[menu_online_button]]],
 		["SETTINGS",Color("5a6b7a"),[[menu_view_button],[menu_radio_button],[menu_run_button],[menu_screen_button],[time_button],[weather_button]]],
 	]
@@ -7697,6 +7702,28 @@ func _toggle_clean_hud() -> void:
 	_relayout_hud()
 	_clean_hud_tick()
 
+func _toggle_fx(i: int) -> void:
+	# Profile: switch a part of the top-level look on or off. Saved; shows at once.
+	if i == 0:
+		fx_wings = not fx_wings
+	elif i == 1:
+		fx_star = not fx_star
+	else:
+		fx_sigil = not fx_sigil
+	_save_progress()
+	if _level() < _level_table().size():
+		_show_toast("Saved. Wings, the star and the sigil appear when you reach the top level (%d). You are level %d." % [_level_table().size(),_level()])
+
+func _show_profile() -> void:
+	var top: int = _level_table().size()
+	var lv: int = _level()
+	var msg := "PROFILE\nLevel %d of %d" % [lv,top]
+	msg += "\nTop-level look: unlocked. Switch the wings, star and sigil on or off here." if lv >= top else "\nTop-level look (wings, star, sigil) unlocks at level %d." % top
+	msg += "\nBoss fights: %d health, damage x%.2f (both grow every level)." % [int(100.0+8.0*float(lv-1)),1.0+0.02*float(lv-1)]
+	msg += "\nChange clothes, hair and body in the Wardrobe."
+	_show_toast(msg)
+	toast_time = 10.0
+
 func _refresh_menu_buttons() -> void:
 	if menu_view_button == null:
 		return
@@ -7705,6 +7732,10 @@ func _refresh_menu_buttons() -> void:
 	menu_radio_button.text = radio_button.text
 	menu_online_button.text = online_button.text
 	menu_run_button.text = "Run: ON" if run_on else "Run: OFF"
+	if menu_fx_buttons.size() == 3:
+		(menu_fx_buttons[0] as Button).text = "Wings: ON" if fx_wings else "Wings: OFF"
+		(menu_fx_buttons[1] as Button).text = "Star: ON" if fx_star else "Star: OFF"
+		(menu_fx_buttons[2] as Button).text = "Ground sigil: ON" if fx_sigil else "Ground sigil: OFF"
 	menu_screen_button.text = "Screen: Clean" if hud_clean else "Screen: Full"
 
 func _clean_hud_tick() -> void:
@@ -8626,6 +8657,9 @@ func _save_progress() -> void:
 	file.set_value("progress","av_own",av_own)
 	file.set_value("progress","crate_done",crate_done)
 	file.set_value("progress","bonus_xp",bonus_xp)
+	file.set_value("progress","fx_wings",fx_wings)
+	file.set_value("progress","fx_star",fx_star)
+	file.set_value("progress","fx_sigil",fx_sigil)
 	file.set_value("progress","quick_on",quick_on)
 	file.set_value("progress","quick_idx",quick_idx)
 	file.set_value("progress","quick_done",quick_done)
@@ -8686,6 +8720,9 @@ func _load_progress() -> void:
 	if file.load(SAVE_PATH) == OK:
 		crate_done = bool(file.get_value("progress","crate_done",false))
 		bonus_xp = maxi(0,int(file.get_value("progress","bonus_xp",0)))
+		fx_wings = bool(file.get_value("progress","fx_wings",true))
+		fx_star = bool(file.get_value("progress","fx_star",true))
+		fx_sigil = bool(file.get_value("progress","fx_sigil",true))
 		quick_on = bool(file.get_value("progress","quick_on",true))
 		quick_idx = posmod(int(file.get_value("progress","quick_idx",0)),QUICK.size())
 		quick_done = maxi(0,int(file.get_value("progress","quick_done",0)))
@@ -11056,7 +11093,7 @@ func _legend_shots() -> void:
 	player.global_position += Vector3(0,0,6.0)   # out from behind the tables
 	var base: Vector3 = player.global_position
 	var fails := 0
-	var views := [["front",Vector3(0.3,0.15,1.0)],["side",Vector3(1.0,0.35,0.2)],["high",Vector3(0.2,0.9,0.7)]]
+	var views := [["front",Vector3(0.3,0.15,1.0)],["side",Vector3(1.0,0.35,0.2)],["high",Vector3(0.2,0.9,0.7)],["back",Vector3(-0.35,0.3,-1.0)]]
 	for state in ["off","on"]:
 		legend_aura.force = state == "on"
 		legend_aura.check_t = 0.0
@@ -11075,7 +11112,38 @@ func _legend_shots() -> void:
 		legend_aura.force = false
 		if state == "off":
 			continue
+	# v0.82: the PROFILE page of the menu, and the look with the star and sigil switched off (wings only).
+	legend_aura.force = true
+	legend_aura.check_t = 0.0
+	fx_star = false
+	fx_sigil = false
+	for i in 70:
+		await get_tree().process_frame
+	camera.position = base+Vector3(0.3,0.15,1.0).normalized()*3.0+Vector3(0,0.6,0)
+	camera.look_at(base)
+	for i in 3:
+		await get_tree().process_frame
+	await _save_shot("legend-wings-only")
+	if star_ok_check():
+		fails += 1
+	fx_star = true
+	fx_sigil = true
+	for ch in get_children():
+		if ch is CanvasLayer:
+			ch.show()
+	if not paused:
+		_toggle_menu()
+	_menu_tab(2)
+	_refresh_menu_buttons()
+	for i in 6:
+		await get_tree().process_frame
+	await _save_shot("legend-menu-profile")
+	legend_aura.force = false
 	print("LEGEND_SHOTS_DONE fails=",fails)
+
+func star_ok_check() -> bool:
+	# true = something is wrong: a part that was switched off is still showing
+	return legend_aura.star.visible or legend_aura.sigil.visible or not legend_aura.wing_r.visible
 
 func _boss_shots() -> void:
 	# Developer-only (v0.77): the four boss creatures and THE WORLD EATER up in the sky, then the Ultimate fight at the Harbor Dome. Never saves.
@@ -19187,6 +19255,12 @@ const WALK_SPEED := 5.0
 const TRAVEL_AREA := [0,1,2,3,3,3,5,5,4,1,2,1,0,0,0,0,0,0]   # v0.37.1: The Biosphere, always open
 const TRAVEL_COOL := 20.0
 var run_on := true
+# v0.82: Profile switches for the top-level look (legend_aura.gd)
+var fx_wings := true
+var hp_level_test := 0   # tests: pretend to be this level for boss-fight health and damage (cure.gd)
+var fx_star := true
+var fx_sigil := true
+var menu_fx_buttons: Array = []
 var run_button: Button
 var travel_button: Button
 var portal_button: Button   # v0.59.2: one-tap WORLD PORTAL (to Paris and back)
@@ -20834,7 +20908,7 @@ func _my_tag_tick() -> void:
 		my_tag.text = t
 	if my_ring != null:
 		var pulse := 1.0+0.08*sin(clock*4.0)
-		my_ring.scale = Vector3(pulse,0.3,pulse)
+		my_ring.scale = Vector3(0.001,0.001,0.001) if (legend_aura != null and legend_aura.ring_hidden) else Vector3(pulse,0.3,pulse)
 
 # ---------- v0.33.6: Harbor Food Court (three street stands with crowds, old city) ----------
 # On the wide pavement in front of the old Mint Cruiser building (block -17,-17), facing the street.
@@ -24013,6 +24087,13 @@ func _dress(pp: Dictionary, L: Dictionary) -> void:
 	(mats["Brow"] as StandardMaterial3D).albedo_color = hair.darkened(0.1)
 	(mats["Shoes"] as StandardMaterial3D).albedo_color = scol
 	(mats["Eye"] as StandardMaterial3D).albedo_color = LK_EYES[clampi(int(L.get("e",0)),0,LK_EYES.size()-1)]
+	# v0.82: soft stylised skin and hair: a gentle rim light so characters glow at the edges like a film still.
+	for rk in ["Skin","Hair"]:
+		var rm := mats[rk] as StandardMaterial3D
+		rm.rim_enabled = true
+		rm.rim = 0.32 if rk == "Skin" else 0.2
+		rm.rim_tint = 0.55
+		rm.roughness = 0.55 if rk == "Skin" else 0.5
 	for e in pp["surf"]:
 		var mi: MeshInstance3D = e[0]
 		var nm: String = e[2]

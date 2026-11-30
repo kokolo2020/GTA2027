@@ -68,6 +68,8 @@ var trap_mask := 0
 var boss_won := false
 var boss_day := ""
 var hp := 100.0
+var hp_ready := false     # v0.82: full health for your level the first time the world ticks
+var hp_lbl: Label
 var cd := 0.0
 var charge := 0.0            # 0..100, the CURE BLAST meter
 var blast_btn: Button
@@ -578,7 +580,7 @@ func despawn() -> void:
 	music_stop()
 	sleeper = null
 	b_fire.clear()
-	hp = 100.0
+	hp = mhp()
 	set_sky(0.0)
 
 func targets() -> Array:
@@ -638,12 +640,22 @@ func role() -> int:
 # v0.78 roles: 0 MAGE (frost, pet), 1 TANK, 2 HEALER, 3 DPS (double damage), 4 WARLOCK (poison, pet), 5 HUNTER (strong pet).
 const PET_ROLES := [0,4]
 
+# v0.82: health and damage grow with your level. Level 1: 100 HP, x1.00. Level 40: 412 HP, x1.78.
+const HP_BASE := 100.0
+const HP_PER_LEVEL := 8.0
+const DMG_PER_LEVEL := 0.02
+const HEAL_PART := 0.3       # a Healer's normal heal restores this share of your full health
+
+func lvl() -> int:
+	return int(g.hp_level_test) if int(g.hp_level_test) > 0 else maxi(1,int(g._level()))
+
 func dmg_mult() -> float:
-	return 1.0
+	return 1.0+DMG_PER_LEVEL*float(lvl()-1)
 
 func mhp() -> float:
 	# The tank's health doubles when a boss fight starts.
-	return 200.0 if role() == 1 and b_on else 100.0
+	var base := HP_BASE+HP_PER_LEVEL*float(lvl()-1)
+	return base*2.0 if role() == 1 and b_on else base
 
 func add_charge(v: float) -> void:
 	charge = minf(100.0,charge+v)   # (v0.79: no blast meter any more; spells use cooldowns)
@@ -722,7 +734,7 @@ func spell(n: int) -> void:
 			if on_boss:
 				beam(p+Vector3(0,0.6,0),tpos+Vector3(0,4.0,0))
 				blast_fx(tpos+Vector3(0,0.2,0),9.0)
-				hit_boss(BLAST*mult*power(),true)
+				hit_boss(BLAST*mult*power()*dmg_mult(),true)
 			else:
 				blast_fx(tpos+Vector3(0,0.2,0),7.0)
 			shake = maxf(shake,0.5)
@@ -754,7 +766,7 @@ func spell(n: int) -> void:
 			if not w.dry:
 				g._show_toast("FULL HEAL! You and every player within %d m are back to full health.%s" % [int(HEAL_R)," %d cured." % nc3 if nc3 > 0 else ""])
 		41:
-			dot_dps = CURSE_DPS*power()
+			dot_dps = CURSE_DPS*power()*dmg_mult()
 			dot_t = CURSE_TIME
 			blast_fx(p+Vector3(0,-0.7,0),5.0)
 			if on_boss:
@@ -1397,6 +1409,9 @@ func thud() -> void:
 func tick(delta: float) -> void:
 	if g.player == null or not w.built:
 		return
+	if not hp_ready:
+		hp_ready = true
+		hp = mhp()
 	var p: Vector3 = g.player.position
 	if not w.in_paris(p):
 		if props != null:
@@ -1488,9 +1503,9 @@ func move_zombies(delta: float, p: Vector3) -> void:
 	elif hp > 0.0 and hp < mhp():
 		# v0.78: in a boss fight nothing heals you except a Healer.
 		if not b_on:
-			hp = minf(mhp(),hp+(14.0 if safe else 3.0)*delta)
+			hp = minf(mhp(),hp+mhp()*(0.14 if safe else 0.03)*delta)
 		elif role() == 2:
-			hp = minf(mhp(),hp+4.0*delta)
+			hp = minf(mhp(),hp+mhp()*0.04*delta)
 
 func damage(amount: float, raw := false) -> void:
 	# v0.79: the boss and its minions hit twice as hard (raw = the killer move, already counted).
@@ -1615,14 +1630,14 @@ func net(p: Dictionary) -> void:
 			b_hp = minf(b_hp,rhp)
 			b_t = maxf(b_t,e)
 	elif a == "hit" and b_on:
-		hit_boss(clampf(float(p.get("d",0.0)),0.0,BLAST*POWER),false)
+		hit_boss(clampf(float(p.get("d",0.0)),0.0,BLAST*POWER*2.0),false)
 	elif a == "win" and b_on:
 		boss_end(true)
 	elif a == "heal" and g.player != null:
 		# A healer's spell: it reaches you if you stand close enough to them (FULL HEAL: all the way up).
 		var hc := Vector2(float(p.get("x",1e9)),float(p.get("z",1e9)))
 		if hc.distance_to(local(g.player.position)) < HEAL_R and hp < mhp():
-			var add := (mhp()-hp) if int(p.get("f",0)) == 1 else HEAL_AMT
+			var add := (mhp()-hp) if int(p.get("f",0)) == 1 else maxf(HEAL_AMT,mhp()*HEAL_PART)
 			heal_me(add)
 			heal_fx(g.player.position)
 			if not w.dry:
@@ -1839,7 +1854,7 @@ func pet_fight(delta: float) -> void:
 	if is_instance_valid(b_node) and b_rise >= 2.4 and Vector2(b_node.position.x,b_node.position.z).distance_to(pl) < 45.0:
 		pet_cd = 1.2 if hunter else 2.2
 		var at2: Vector3 = b_node.position+Vector3(0,float(boss()["scale"])*0.6,0)
-		var pd := PET_BOSS_DMG*(3.0 if hunter else 1.0)
+		var pd := PET_BOSS_DMG*(3.0 if hunter else 1.0)*dmg_mult()
 		_pet_bolt(from+Vector3(0,0.5,0),at2,pcol,pd)
 		_pet_lunge(at2-from)
 		hit_boss(pd,true)
@@ -2442,6 +2457,11 @@ func build_hud() -> void:
 	var hb := bar(layer,Vector2.ZERO,Vector2(340,30),Color("43d65a"))
 	hp_bg = hb[0]
 	hp_fill = hb[1]
+	hp_lbl = out_label(18,Color("ffffff"))
+	hp_lbl.size = Vector2(340,30)
+	hp_lbl.position = Vector2(0,-1)
+	hp_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hp_bg.add_child(hp_lbl)
 	var bb := bar(layer,Vector2.ZERO,Vector2(620,30),Color("e5392e"))
 	boss_bg = bb[0]
 	boss_fill = bb[1]
@@ -2543,6 +2563,8 @@ func hud(p: Vector3) -> void:
 	hp_bg.position = Vector2(vs.x*0.5-170.0,vs.y-96.0)
 	var f := clampf(hp/mhp(),0.0,1.0)
 	hp_fill.size.x = 332.0*f
+	if hp_lbl != null:
+		hp_lbl.text = "%d / %d   LV %d" % [int(ceil(maxf(hp,0.0))),int(mhp()),lvl()]
 	hp_fill.color = Color("5ab0ff") if shield_t > 0.0 else (Color("43d65a") if f > 0.5 else (Color("e8c23a") if f > 0.25 else Color("e5392e")))
 	boss_bg.visible = b_on
 	boss_lbl.visible = b_on

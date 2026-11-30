@@ -266,6 +266,9 @@ var online_name := ""
 var online_ref := 1
 var online_hb := 0.0
 var online_send_t := 0.0
+const ONLINE_SLOW := 2.0
+var online_last_sig := ""
+var online_sent_n := 0
 var online_retry := 0.0
 var online_peers := {}
 var online_button: Button
@@ -378,7 +381,7 @@ func _ready() -> void:
 	_refresh_checkpoints()
 	road_barrier.build()
 	var dev_mode := "--world-bio-check" in OS.get_cmdline_user_args() or "--world-bio-shots" in OS.get_cmdline_user_args() or "--dome-shots" in OS.get_cmdline_user_args() or "--africa-shots" in OS.get_cmdline_user_args()
-	for flag in ["--legend-shots","--boss-shots","--smoke-test","--nav-check","--home-check","--shots","--people-shots","--skyline-shots","--view-shots","--levelup-shots","--stadium-shots","--bake-map","--guide-shots","--hub-shots","--nick-shots","--civic-shots","--race-shots","--follow-shots","--v23-shots","--crate-shots","--daily-shots","--expand-shots","--city-shots","--sky-check","--road-check","--roads-dump","--barrier-shots","--style-shots","--outfit-shots","--car-shots","--shop-shots","--chat-shots","--dome-shots","--cafe-shots"]:
+	for flag in ["--raid-shots","--exotic-shots","--legend-shots","--boss-shots","--smoke-test","--nav-check","--home-check","--shots","--people-shots","--skyline-shots","--view-shots","--levelup-shots","--stadium-shots","--bake-map","--guide-shots","--hub-shots","--nick-shots","--civic-shots","--race-shots","--follow-shots","--v23-shots","--crate-shots","--daily-shots","--expand-shots","--city-shots","--sky-check","--road-check","--roads-dump","--barrier-shots","--style-shots","--outfit-shots","--car-shots","--shop-shots","--chat-shots","--dome-shots","--cafe-shots"]:
 		if flag in OS.get_cmdline_user_args():
 			dev_mode = true
 	if not dev_mode:
@@ -393,7 +396,7 @@ func _ready() -> void:
 	_radio_refresh()
 	if radio_station > 0 and "--smoke-test" not in OS.get_cmdline_user_args() and "--shots" not in OS.get_cmdline_user_args():
 		_radio_set(radio_station)
-	_show_toast("BONKERS CITY: BOSS NIGHT! 0.82.0: health and damage now grow with your level. New top-level look with rainbow wings, a star and a sigil. New PROFILE page in the menu. New face and hair.")
+	_show_toast("BONKERS CITY: BOSS NIGHT! 0.83.0: WORLD RAID! Menu > GO > Raid Island. Everyone fights the giant World Eater together, all week. New exotic plants in the Fruit Garden.")
 	booted = true
 	if OS.get_cmdline_user_args().is_empty():
 		get_tree().create_timer(5.0).timeout.connect(daily.check_in)
@@ -442,6 +445,12 @@ func _ready() -> void:
 		get_tree().quit()
 	elif "--legend-shots" in OS.get_cmdline_user_args():
 		await _legend_shots()
+		get_tree().quit()
+	elif "--raid-shots" in OS.get_cmdline_user_args():
+		await _raid_shots()
+		get_tree().quit()
+	elif "--exotic-shots" in OS.get_cmdline_user_args():
+		await _exotic_shots()
 		get_tree().quit()
 	elif "--sky-shots" in OS.get_cmdline_user_args():
 		await _sky_shots()
@@ -2194,10 +2203,17 @@ func _online_tick(delta: float) -> void:
 			online_hb = 0.0
 			_online_send({"topic":"phoenix","event":"heartbeat","payload":{},"ref":str(_online_next_ref())})
 		if online_state == 3:
+			# v0.83: far fewer messages. Alone, or standing still, one position every 2 s is enough;
+			# five a second only while someone is here to see you move.
 			online_send_t += delta
 			if online_send_t >= 0.2:
-				online_send_t = 0.0
-				_online_send(_online_pos_frame())
+				var fr := _online_pos_frame()
+				var sig := JSON.stringify(fr["payload"]["payload"])
+				if online_send_t >= ONLINE_SLOW or (not online_peers.is_empty() and sig != online_last_sig):
+					online_send_t = 0.0
+					online_last_sig = sig
+					online_sent_n += 1
+					_online_send(fr)
 	elif ready == WebSocketPeer.STATE_CLOSED:
 		online_ws = null
 		online_state = 0
@@ -2999,6 +3015,7 @@ func _build_marina() -> void:
 	# v0.71: the island around the shops is a fruit garden (garden.gd).
 	garden = Garden.new(self)
 	gq = preload("res://garden_quests.gd").new(self)
+	ge = preload("res://garden_exotic.gd").new(self,garden)
 
 # Avatar and shop UI.
 func _set_hat(index: int) -> void:
@@ -4995,7 +5012,7 @@ func _build_hud() -> void:
 	menu_screen_button = _button("Screen: Clean",_menu_stay.bind(_toggle_clean_hud))
 	menu_fx_buttons = [_button("Wings: ON",_menu_stay.bind(_toggle_fx.bind(0))),_button("Star: ON",_menu_stay.bind(_toggle_fx.bind(1))),_button("Ground sigil: ON",_menu_stay.bind(_toggle_fx.bind(2)))]
 	var pages := [
-		["GO",Color("2f8fb8"),[["Map",_menu_go.bind(_open_map)],["Travel",_menu_go.bind(_open_travel)],["Directions",_menu_go.bind(_open_dir)],["Call car",_menu_go.bind(_menu_call_car)],["Quests",_menu_go.bind(_open_quests)],["World portal",_menu_go.bind(paris.go_portal)],["Explore mode",_menu_go.bind(explore.enter)],["Back to my car",_rescue]]],
+		["GO",Color("2f8fb8"),[["Map",_menu_go.bind(_open_map)],["Travel",_menu_go.bind(_open_travel)],["Directions",_menu_go.bind(_open_dir)],["Call car",_menu_go.bind(_menu_call_car)],["Quests",_menu_go.bind(_open_quests)],["World portal",_menu_go.bind(paris.go_portal)],["Raid Island",_menu_go.bind(_go_raid)],["Explore mode",_menu_go.bind(explore.enter)],["Back to my car",_rescue]]],
 		["PLAY",Color("c9612f"),[["World Biosphere Passport",_menu_go.bind(_world_bio_passport)],["Chapters",_open_chapters],["Careers",_open_careers],[mode_button],["Journal",_open_journal],["Album & Pass",_menu_go.bind(_open_pass)],["Achievements",_open_ach],["Daily goals",_menu_go.bind(daily.open)]]],
 		["PROFILE",Color("d08a2f"),[["Wardrobe",_menu_go.bind(_open_wardrobe)],[nick_button],["My level",_show_profile],[menu_fx_buttons[0]],[menu_fx_buttons[1]],[menu_fx_buttons[2]]]],
 		["ME",Color("8a5ad0"),[["My Home",_open_homes],["Garage",_open_garage],["Leaderboard",_open_lb],["Cash log",_show_cash_log],["Group photo",_photo],["Streamer mode",_toggle_streamer]]],
@@ -7702,6 +7719,10 @@ func _toggle_clean_hud() -> void:
 	_relayout_hud()
 	_clean_hud_tick()
 
+func _go_raid() -> void:
+	if ultimate != null:
+		ultimate.go_raid()
+
 func _toggle_fx(i: int) -> void:
 	# Profile: switch a part of the top-level look on or off. Saved; shows at once.
 	if i == 0:
@@ -8678,6 +8699,8 @@ func _save_progress() -> void:
 		dq.save_state(file)
 	if gq != null:
 		gq.save_state(file)
+	if ge != null:
+		ge.save_state(file)
 	if daily != null:
 		daily.save_state(file)
 	file.set_value("progress","bio_pass_day",bio_pass_day)
@@ -8747,6 +8770,8 @@ func _load_progress() -> void:
 			dq.load_state(file)
 		if gq != null:
 			gq.load_state(file)
+		if ge != null:
+			ge.load_state(file)
 		if daily != null:
 			daily.load_state(file)
 		ch_idx = clampi(int(file.get_value("chapters","idx",0)),0,CHAPTERS.size())
@@ -11083,6 +11108,123 @@ func _infected_shots() -> void:
 	print("INFECTED zombies=",ob.zomb.size()," fires=",ob.inf.fires.size()," surge=",ob.inf.surge)
 	ob.abort("")
 
+func _raid_shots() -> void:
+	# Developer-only (v0.83): Raid Island and the weekly World Raid. Offline, never saves.
+	paris.dry = true
+	var u = ultimate
+	hp_level_test = 40
+	u.week_id = "local-test"
+	u.paid_week = ""
+	u.hp = u.UHP
+	u.my_dmg = 0.0
+	u.go_raid()
+	for i in 50:
+		await get_tree().physics_frame
+	print("RAID lava crust/moat/bridge/rock-top: ",[u.in_lava(u.RAID_C+Vector3(20,0.9,0)),u.in_lava(u.RAID_C+Vector3(70,0.9,0)),u.in_lava(u.RAID_C+Vector3(0,0.9,70)),u.in_lava(u.RAID_C+Vector3(70,9,0))]," (expect [false, true, false, false])  5th pays ",u.PAY_TOP[4])
+	var mt0 := Time.get_ticks_msec()
+	u.music_score()
+	var m_events: int = u.m_ev.size()
+	var m_guard := 0
+	while not has_meta("raid_music") and m_guard < 5000:
+		u.music_step(1000)
+		m_guard += 1
+	var mw: AudioStreamWAV = get_meta("raid_music")
+	mw.save_to_wav("/Users/koko/GTA2027/reports/raid-music.wav")
+	print("RAID music: ",mw.data.size()/2," samples, ",m_events," pieces, ",Time.get_ticks_msec()-mt0," ms to render")
+	print("RAID at=",u.at_raid()," island=",u.island != null," on=",u.on," node=",u.node != null," floor=",player.is_on_floor()," y=",snappedf(player.position.y,0.1))
+	cam_lock = true
+	camera.position = player.position+Vector3(0,6,15)
+	camera.look_at(u.centre()+Vector3(0,13,0))
+	for i in 4:
+		await get_tree().process_frame
+	await _save_shot("raid-1-island")
+	camera.position = u.centre()+Vector3(70,75,135)
+	camera.look_at(u.centre()+Vector3(0,8,0))
+	for i in 4:
+		await get_tree().process_frame
+	await _save_shot("raid-0-aerial")
+	var res: Array = []
+	for n: int in [1,5,10,20]:
+		u.force_players = n
+		var h0: float = u.hp
+		u.cd = 0.0
+		u.fire()
+		res.append(snappedf(h0-u.hp,0.01))
+	print("RAID one shot at level 40 with 1/5/10/20 players: ",res)
+	# One max-level player holding FIRE (and BLAST when ready) for 60 s at x3, for each role.
+	var keep_role: int = paris.role
+	var best := 0.0
+	for role: int in [0,1,2,4]:
+		paris.role = role
+		u.force_players = 20
+		u.hp = u.UHP
+		u.charge = 0.0
+		u.dot_t = 0.0
+		for st in 600:
+			u.php = 100000.0
+			if st % 4 == 0:
+				u.cd = 0.0
+				u.fire()
+				if u.charge >= 100.0:
+					u.blast()
+			u.fight_tick(0.1,player.position)
+		var d60: float = u.UHP-u.hp
+		best = maxf(best,d60)
+		print("RAID role ",role," 60 s damage at x3: ",int(d60),"  (",snappedf(d60/60.0,0.1)," per second)")
+	paris.role = keep_role
+	var rate := best/60.0*20.0
+	print("RAID 20 max-level players at x3: ",int(rate)," per second -> ",snappedf(u.UHP/rate/3600.0,0.01)," hours for ",int(u.UHP)," health; 8 h needs ",int(rate*28800.0))
+	u.hp = u.UHP*0.62
+	u.php = u.pmax()
+	u.wait = 0.0
+	u.fight_tick(0.1,player.position)
+	for i in 200:
+		u.php = u.pmax()
+		await get_tree().process_frame
+	camera.position = player.position+Vector3(5,3,13)
+	camera.look_at(u.node.position+Vector3(0,-9,0))
+	for i in 3:
+		await get_tree().process_frame
+	await _save_shot("raid-2-fight")
+	var c0: int = cash
+	u.my_dmg = 1000.0
+	u.hp = 3.0
+	u.cd = 0.0
+	u.fire()
+	print("RAID kill: hp=",u.hp," on=",u.on," paid=",cash-c0," (expect ",u.PAY_ALL+int(u.PAY_TOP[0]),") paid_week=",u.paid_week)
+	var c1: int = cash
+	u.reward()
+	print("RAID second reward call paid=",cash-c1," (expect 0)")
+	for i in 20:
+		await get_tree().process_frame
+	await _save_shot("raid-3-defeated")
+	print("RAID_SHOTS_DONE")
+
+func _exotic_shots() -> void:
+	# Developer-only (v0.83): the Fruit Garden and its exotic plants. Never saves.
+	paris.dry = true
+	for ch in get_children():
+		if ch is CanvasLayer:
+			ch.hide()
+	cam_lock = true
+	player.global_position = Vector3(-70,0.9,176)
+	for i in 30:
+		await get_tree().process_frame
+	var views := [["0-aerial",Vector3(-20,70,95),Vector3(-20,0,185)],["1-path",Vector3(-77,3.2,150),Vector3(-77,1.5,190)]]
+	var spots: Array = preload("res://garden_exotic.gd").SPOTS
+	for i in spots.size():
+		var s: Array = spots[i]
+		var c := Vector3(float(s[2]),0,float(s[3]))
+		views.append(["%d-%s" % [i+2,String(s[0])],c+Vector3(7.5,4.2,9.5),c+Vector3(0,2.0,0)])
+	for v: Array in views:
+		camera.position = v[1]
+		camera.look_at(v[2])
+		for i in 4:
+			await get_tree().process_frame
+		await _save_shot("exotic-%s" % String(v[0]))
+	var n_beams: int = ge.beams.size() if ge != null else -1
+	print("EXOTIC_SHOTS_DONE beams=",n_beams," garden_parts=",garden.total)
+
 func _legend_shots() -> void:
 	# Developer-only (v0.77): the level 40 glow, before and after. Never saves.
 	paris.dry = true
@@ -13019,6 +13161,7 @@ const Horizon := preload("res://horizon.gd")
 const Garden := preload("res://garden.gd")
 var garden
 var gq                      # v0.72: Fruit Garden quests (garden_quests.gd)
+var ge                      # v0.83: Exotic Plant Trail (garden_exotic.gd)
 var horizon
 var sky_graded := false
 var sky_cam := false   # v0.70: the Sky view, a high bay-wide camera that sees the whole city
@@ -23793,6 +23936,8 @@ func _biosphere_tick(delta: float) -> void:
 		legend_aura.tick(delta)
 	if gq != null:
 		gq.tick(delta)
+	if ge != null:
+		ge.tick(delta)
 	if world_bio != null:
 		if place_open[1] and not paused:
 			_bio_gate_tick(delta)
@@ -30339,6 +30484,7 @@ func _daynight_tick(delta: float) -> void:
 	_daynight_apply(false)
 
 var infect_amt := 0.0
+var raid_dark := 0.0            # v0.83 Raid Island: near-black sky lit from below by the lava
 
 func _daynight_apply(force: bool) -> void:
 	var h := _game_hour()
@@ -30375,6 +30521,15 @@ func _daynight_apply(force: bool) -> void:
 		amb_e *= 1.0+0.9*infect_amt
 		le *= 1.0-0.25*infect_amt
 		lc = lc.lerp(Color("ff9a6a"),infect_amt*0.6)
+	if raid_dark > 0.0:
+		top = top.lerp(Color("070304"),raid_dark)
+		hor = hor.lerp(Color("5c1606"),raid_dark)
+		gnd = gnd.lerp(Color("7a2206"),raid_dark)
+		fog = fog.lerp(Color("3a0f08"),raid_dark)
+		amb = amb.lerp(Color("8a4632"),raid_dark)
+		amb_e *= 1.0-0.35*raid_dark
+		le *= 1.0-0.6*raid_dark
+		lc = lc.lerp(Color("ff6a2a"),raid_dark)
 	# Sun goes east to west between sunrise and sunset; the moon takes over at night.
 	var day := h >= SUNRISE_H and h <= SUNSET_H
 	var f := clampf((h-SUNRISE_H)/(SUNSET_H-SUNRISE_H),0.0,1.0)

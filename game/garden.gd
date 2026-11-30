@@ -54,6 +54,9 @@ func _init(main: Node3D) -> void:
 		Rect2(-90,120,16,16), Rect2(74,120,16,16), Rect2(-90,170,16,16), Rect2(74,170,16,16),
 		Rect2(-16.5,108,5,140), Rect2(11.5,108,5,140),
 	]
+	# v0.83: clearings for the Exotic Plant Trail (garden_exotic.gd): no fruit trees are planted there.
+	if OS.get_environment("HC_NO_EXOTIC") == "":
+		excl.append_array(preload("res://garden_exotic.gd").clearings())
 	_reset()
 	_ground()
 	_build()

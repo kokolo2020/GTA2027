@@ -817,6 +817,56 @@ func checks() -> void:
 	print("PEER in city kept=",g.online_peers.has("p-far")," players_in(2)=",ws.players_in(2))
 	if not g.online_peers.has("p-far"):
 		fails += 1
+	# v0.83: Exotic Plant Trail: discover all ten, bonus once, then water four on a new day
+	var ge = g.ge
+	if ge == null or ge.beams.size() != ge.SPOTS.size():
+		print("EXOTIC missing")
+		fails += 1
+	else:
+		var keep_ge := [ge.found.duplicate(),ge.all_paid,ge.water_day,ge.watered.duplicate(),g.cash,g.bonus_xp,g.player.position,g.driving]
+		ge.dry = true
+		ge.found = {}
+		ge.all_paid = false
+		ge.water_day = ""
+		ge.watered = {}
+		g.driving = false
+		var cash0: int = g.cash
+		for sp82: Array in ge.SPOTS:
+			g.player.position = Vector3(float(sp82[2]),0.9,float(sp82[3]))
+			ge.acc = 1.0
+			ge.tick(0.3)
+		var ex_found: int = ge.found.size()
+		var ex_gain: int = g.cash-cash0
+		var ex_beams := 0
+		for bm in ge.beams:
+			if bm.visible:
+				ex_beams += 1
+		# next day: everything needs water; four visits pay once
+		for k83 in ge.watered.keys():
+			ge.watered[k83] = "old"
+		var cash1: int = g.cash
+		for i83 in 6:
+			var sp83: Array = ge.SPOTS[i83]
+			g.player.position = Vector3(float(sp83[2]),0.9,float(sp83[3]))
+			ge.acc = 1.0
+			ge.tick(0.3)
+		var ex_water: int = g.cash-cash1
+		var cf83 := ConfigFile.new()
+		ge.save_state(cf83)
+		ge.found = {}
+		ge.load_state(cf83)
+		print("EXOTIC found=",ex_found," gain=",ex_gain," beams_left=",ex_beams," water_pay=",ex_water," reload=",ge.found.size()," all=",ge.all_paid)
+		if ex_found != 10 or ex_gain != 10*ge.FIND_PAY+ge.ALL_PAY or ex_water != ge.WATER_PAY or ge.found.size() != 10 or not ge.all_paid:
+			fails += 1
+		ge.found = keep_ge[0]
+		ge.all_paid = keep_ge[1]
+		ge.water_day = keep_ge[2]
+		ge.watered = keep_ge[3]
+		g.cash = keep_ge[4]
+		g.bonus_xp = keep_ge[5]
+		g.player.position = keep_ge[6]
+		g.driving = keep_ge[7]
+		ge.dry = false
 	# v0.82: health and damage by level
 	var cu82 = g.paris.list[0].cu
 	var keep_role: int = g.paris.role

@@ -39,7 +39,8 @@ const QUESTS := [
 	{"k":"speed","f":"","need":12,"pay":4000,"xp":300,"n":"SPEED HARVEST: 12 fruit in 90 seconds","time":90.0},
 	{"k":"gold","f":"gold","need":5,"pay":6000,"xp":400,"n":"GOLDEN FRUIT HUNT: find the 5 golden fruit"},
 ]
-const ALL_PAY := 20000
+const ALL_PAY := 50000         # v0.83: the full-set bonus (was 20000)
+const ALL_PAY_OLD := 20000
 const ALL_XP := 1000
 const DAILY_PAY := 1500
 const DAILY_XP := 150
@@ -51,6 +52,7 @@ var idx := 0                 # next quest in the chain (QUESTS.size() = chain fi
 var prog := 0
 var got := {}                # fruit -> how many picked for ever (the collection)
 var all_paid := false
+var set50 := true            # v0.83: false only for a save that finished the set at the old 20000 bonus (gets the difference once)
 var daily_day := ""          # day the daily harvest was paid
 var daily_prog_day := ""
 var picks: Array = []        # [{"node": Node3D, "pos": Vector3, "f": String}]
@@ -312,6 +314,11 @@ func tick(delta: float) -> void:
 	var body: Node3D = g.car if g.driving else g.player
 	var p: Vector3 = body.position
 	var here: bool = in_garden(p) and not g.paused and not (g.explore != null and bool(g.explore.on))
+	if here and all_paid and not set50:
+		set50 = true
+		pay(ALL_PAY-ALL_PAY_OLD,0,"Master Gardener: the full-set bonus is now $%d. Here is the difference." % ALL_PAY)
+		if not dry:
+			g._save_progress()
 	if not here:
 		if layer != null and layer.visible:
 			layer.visible = false
@@ -378,6 +385,7 @@ func save_state(file: ConfigFile) -> void:
 	file.set_value("garden_q","prog",prog)
 	file.set_value("garden_q","got",got)
 	file.set_value("garden_q","all",all_paid)
+	file.set_value("garden_q","set50",set50)
 	file.set_value("garden_q","daily",daily_day)
 	file.set_value("garden_q","salad",salad_has.keys())
 
@@ -387,6 +395,7 @@ func load_state(file: ConfigFile) -> void:
 	var gt = file.get_value("garden_q","got",{})
 	got = gt if gt is Dictionary else {}
 	all_paid = bool(file.get_value("garden_q","all",false))
+	set50 = bool(file.get_value("garden_q","set50",not all_paid))
 	daily_day = String(file.get_value("garden_q","daily",""))
 	salad_has.clear()
 	var sh = file.get_value("garden_q","salad",[])

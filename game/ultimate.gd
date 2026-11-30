@@ -27,7 +27,7 @@ const NEAR := 150.0          # how close to the Dome a player counts as in the f
 const ENGAGE := 95.0         # it wakes up when a player comes this close
 const PAY := 250000
 const SCALE := 13.0         # v0.83: gigantic
-const HOVER := 21.0
+const HOVER := 3.0            # v0.83.1: down on the arena floor, in plain view
 const ATK := ["eruption","rail","shatter","tentacles","eye"]
 const ATK_NAMES := {"eruption":"ERUPTION","rail":"VENOM RAIL","shatter":"SHATTER RING","tentacles":"TENTACLE WALL","eye":"VOID EYE"}
 

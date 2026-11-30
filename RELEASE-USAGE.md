@@ -66,3 +66,4 @@ Note usage % (Claude: Settings > Usage) before and after each release. One line 
 | 0.80.0 | | | | Claude-built (boss Phase 2 with new attacks, Stream Mode boss bot and countdown) |
 | 0.82.0 | | | | Claude-built (health and damage by level, rainbow-wing top-level look, Profile page, new face) |
 | 0.83.0 | | | | Claude-built (weekly World Raid on a lava island, raid music, exotic plant trail, $50k set bonuses, fewer Realtime messages) |
+| 0.83.1 | | | | Claude-built (World Eater lowered to the arena floor) |

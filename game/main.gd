@@ -396,7 +396,7 @@ func _ready() -> void:
 	_radio_refresh()
 	if radio_station > 0 and "--smoke-test" not in OS.get_cmdline_user_args() and "--shots" not in OS.get_cmdline_user_args():
 		_radio_set(radio_station)
-	_show_toast("BONKERS CITY: BOSS NIGHT! 0.83.0: WORLD RAID! Menu > GO > Raid Island. Everyone fights the giant World Eater together, all week. New exotic plants in the Fruit Garden.")
+	_show_toast("BONKERS CITY: BOSS NIGHT! 0.83.1: WORLD RAID! Menu > GO > Raid Island. Everyone fights the giant World Eater together, all week. New exotic plants in the Fruit Garden.")
 	booted = true
 	if OS.get_cmdline_user_args().is_empty():
 		get_tree().create_timer(5.0).timeout.connect(daily.check_in)
@@ -11134,7 +11134,7 @@ func _raid_shots() -> void:
 	print("RAID at=",u.at_raid()," island=",u.island != null," on=",u.on," node=",u.node != null," floor=",player.is_on_floor()," y=",snappedf(player.position.y,0.1))
 	cam_lock = true
 	camera.position = player.position+Vector3(0,6,15)
-	camera.look_at(u.centre()+Vector3(0,13,0))
+	camera.look_at(u.centre()+Vector3(0,7,0))
 	for i in 4:
 		await get_tree().process_frame
 	await _save_shot("raid-1-island")
@@ -11182,7 +11182,7 @@ func _raid_shots() -> void:
 		u.php = u.pmax()
 		await get_tree().process_frame
 	camera.position = player.position+Vector3(5,3,13)
-	camera.look_at(u.node.position+Vector3(0,-9,0))
+	camera.look_at(u.node.position+Vector3(0,-2,0))
 	for i in 3:
 		await get_tree().process_frame
 	await _save_shot("raid-2-fight")

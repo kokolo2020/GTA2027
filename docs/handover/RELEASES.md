@@ -1,5 +1,8 @@
 # Release notes for handover (newest first; 0.55.x). Older releases: docs/handover/HISTORY.md and docs/releases/*.md
 
+## 0.84.0 (code 164, 2026-12-03)
+Koko's "my world" idea, narrowed to a personal home base plus the real city. New files: `my_world.gd` (home at C far from the city; diary parser; the copy of you acts the home stops and drives off for anything else), `day_jobs.gd` (five jobs with own XP/ranks; work pads in front of Civic Center buildings; card rounds; `hand_mode` barista behind the Roastery counter using stations under `g.cafe.root`), `day_run.gd` (MY DAY: nine guided steps, day bonus once per real day, streak). Dev flags: `--myworld-shots`, `--jobs-shots` (sets `card_only`), `--barista-shots`, `--dayrun-shots`. Untested on the phone at release. Known rough: other four jobs are cards, sofa/bed are arm poses only, ORDER COFFEE button shows during the barista shift.
+
 ## 0.83.2 (code 163, 2026-11-30)
 Koko: "i cant leave the raid island. No option". Cause: `ultimate.simple()` hides every other CanvasLayer while `on`, and the spawn (62 m) is inside ENGAGE (95 m), so the menu was never reachable. Fix: `leave_btn` in `build_hud()` calls `go_raid()` (toggle -> `g.paris.go_portal()`). `_raid_shots` now presses it and checks the player left. Seen once in a test run and not reproduced: `u.node` null after 200 fight frames.
 

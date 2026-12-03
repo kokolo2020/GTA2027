@@ -9,8 +9,14 @@ const WorldBiosphere := preload("res://world_biosphere.gd")
 var world_bio
 const Worlds := preload("res://worlds.gd")
 const Ultimate := preload("res://ultimate.gd")
+const MyWorld := preload("res://my_world.gd")
+const DayJobs := preload("res://day_jobs.gd")
+const DayRun := preload("res://day_run.gd")
 const LegendAura := preload("res://legend_aura.gd")
 var legend_aura   # v0.77: golden glow for level 40 (legend_aura.gd)
+var day_run    # v0.84: MY DAY, one guided day from waking up to bedtime (day_run.gd)
+var day_jobs   # v0.84: DAY JOBS, short hands-on shifts in the city (day_jobs.gd)
+var my_world   # v0.84: MY WORLD, a world built from the days you describe (my_world.gd)
 var ultimate   # v0.77: THE WORLD EATER, the Ultimate boss at the Harbor Dome (ultimate.gd)
 const Explore := preload("res://explore.gd")
 const Daily := preload("res://daily.gd")
@@ -347,6 +353,9 @@ func _ready() -> void:
 	horizon = Horizon.new(self)
 	paris = Worlds.new(self)
 	ultimate = Ultimate.new(self)
+	my_world = MyWorld.new(self)
+	day_jobs = DayJobs.new(self)
+	day_run = DayRun.new(self)
 	legend_aura = LegendAura.new(self)
 	explore = Explore.new(self)
 	daily = Daily.new(self)
@@ -381,7 +390,7 @@ func _ready() -> void:
 	_refresh_checkpoints()
 	road_barrier.build()
 	var dev_mode := "--world-bio-check" in OS.get_cmdline_user_args() or "--world-bio-shots" in OS.get_cmdline_user_args() or "--dome-shots" in OS.get_cmdline_user_args() or "--africa-shots" in OS.get_cmdline_user_args()
-	for flag in ["--raid-shots","--exotic-shots","--legend-shots","--boss-shots","--smoke-test","--nav-check","--home-check","--shots","--people-shots","--skyline-shots","--view-shots","--levelup-shots","--stadium-shots","--bake-map","--guide-shots","--hub-shots","--nick-shots","--civic-shots","--race-shots","--follow-shots","--v23-shots","--crate-shots","--daily-shots","--expand-shots","--city-shots","--sky-check","--road-check","--roads-dump","--barrier-shots","--style-shots","--outfit-shots","--car-shots","--shop-shots","--chat-shots","--dome-shots","--cafe-shots"]:
+	for flag in ["--barista-shots","--dayrun-shots","--jobs-shots","--myworld-shots","--raid-shots","--exotic-shots","--legend-shots","--boss-shots","--smoke-test","--nav-check","--home-check","--shots","--people-shots","--skyline-shots","--view-shots","--levelup-shots","--stadium-shots","--bake-map","--guide-shots","--hub-shots","--nick-shots","--civic-shots","--race-shots","--follow-shots","--v23-shots","--crate-shots","--daily-shots","--expand-shots","--city-shots","--sky-check","--road-check","--roads-dump","--barrier-shots","--style-shots","--outfit-shots","--car-shots","--shop-shots","--chat-shots","--dome-shots","--cafe-shots"]:
 		if flag in OS.get_cmdline_user_args():
 			dev_mode = true
 	if not dev_mode:
@@ -396,7 +405,7 @@ func _ready() -> void:
 	_radio_refresh()
 	if radio_station > 0 and "--smoke-test" not in OS.get_cmdline_user_args() and "--shots" not in OS.get_cmdline_user_args():
 		_radio_set(radio_station)
-	_show_toast("BONKERS CITY: BOSS NIGHT! 0.83.2: WORLD RAID! Menu > GO > Raid Island (LEAVE button, top left, to come back). Everyone fights the giant World Eater together, all week. New exotic plants in the Fruit Garden.")
+	_show_toast("BONKERS CITY: BOSS NIGHT! 0.84.0: MY DAY! Menu > GO > My World is your home. Tap START MY DAY: shower, coffee, a real job in the city, lunch, home, bed. Five jobs with ranks, and a hands-on barista shift.")
 	booted = true
 	if OS.get_cmdline_user_args().is_empty():
 		get_tree().create_timer(5.0).timeout.connect(daily.check_in)
@@ -445,6 +454,18 @@ func _ready() -> void:
 		get_tree().quit()
 	elif "--legend-shots" in OS.get_cmdline_user_args():
 		await _legend_shots()
+		get_tree().quit()
+	elif "--barista-shots" in OS.get_cmdline_user_args():
+		await _barista_shots()
+		get_tree().quit()
+	elif "--dayrun-shots" in OS.get_cmdline_user_args():
+		await _dayrun_shots()
+		get_tree().quit()
+	elif "--jobs-shots" in OS.get_cmdline_user_args():
+		await _jobs_shots()
+		get_tree().quit()
+	elif "--myworld-shots" in OS.get_cmdline_user_args():
+		await _myworld_shots()
 		get_tree().quit()
 	elif "--raid-shots" in OS.get_cmdline_user_args():
 		await _raid_shots()
@@ -5012,7 +5033,7 @@ func _build_hud() -> void:
 	menu_screen_button = _button("Screen: Clean",_menu_stay.bind(_toggle_clean_hud))
 	menu_fx_buttons = [_button("Wings: ON",_menu_stay.bind(_toggle_fx.bind(0))),_button("Star: ON",_menu_stay.bind(_toggle_fx.bind(1))),_button("Ground sigil: ON",_menu_stay.bind(_toggle_fx.bind(2)))]
 	var pages := [
-		["GO",Color("2f8fb8"),[["Map",_menu_go.bind(_open_map)],["Travel",_menu_go.bind(_open_travel)],["Directions",_menu_go.bind(_open_dir)],["Call car",_menu_go.bind(_menu_call_car)],["Quests",_menu_go.bind(_open_quests)],["World portal",_menu_go.bind(paris.go_portal)],["Raid Island",_menu_go.bind(_go_raid)],["Explore mode",_menu_go.bind(explore.enter)],["Back to my car",_rescue]]],
+		["GO",Color("2f8fb8"),[["Map",_menu_go.bind(_open_map)],["Travel",_menu_go.bind(_open_travel)],["Directions",_menu_go.bind(_open_dir)],["Call car",_menu_go.bind(_menu_call_car)],["Quests",_menu_go.bind(_open_quests)],["World portal",_menu_go.bind(paris.go_portal)],["Raid Island",_menu_go.bind(_go_raid)],["My World",_menu_go.bind(_go_my_world)],["Work",_menu_go.bind(_go_work)],["Explore mode",_menu_go.bind(explore.enter)],["Back to my car",_rescue]]],
 		["PLAY",Color("c9612f"),[["World Biosphere Passport",_menu_go.bind(_world_bio_passport)],["Chapters",_open_chapters],["Careers",_open_careers],[mode_button],["Journal",_open_journal],["Album & Pass",_menu_go.bind(_open_pass)],["Achievements",_open_ach],["Daily goals",_menu_go.bind(daily.open)]]],
 		["PROFILE",Color("d08a2f"),[["Wardrobe",_menu_go.bind(_open_wardrobe)],[nick_button],["My level",_show_profile],[menu_fx_buttons[0]],[menu_fx_buttons[1]],[menu_fx_buttons[2]]]],
 		["ME",Color("8a5ad0"),[["My Home",_open_homes],["Garage",_open_garage],["Leaderboard",_open_lb],["Cash log",_show_cash_log],["Group photo",_photo],["Streamer mode",_toggle_streamer]]],
@@ -7723,6 +7744,14 @@ func _go_raid() -> void:
 	if ultimate != null:
 		ultimate.go_raid()
 
+func _go_my_world() -> void:
+	if my_world != null:
+		my_world.go()
+
+func _go_work() -> void:
+	if day_jobs != null:
+		day_jobs.open_where(my_world != null and my_world.at())
+
 func _toggle_fx(i: int) -> void:
 	# Profile: switch a part of the top-level look on or off. Saved; shows at once.
 	if i == 0:
@@ -7831,6 +7860,8 @@ func _input(event: InputEvent) -> void:
 	if _typing():
 		if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 			chat_edit.release_focus()
+			if my_world != null and my_world.typing():
+				my_world.close_panel()
 			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -7909,6 +7940,8 @@ func _input(event: InputEvent) -> void:
 func _touch_text_focus(pos: Vector2) -> bool:
 	# v0.58: a finger tap on a text box starts typing there (opens the phone keyboard); a tap anywhere else stops.
 	var edits: Array = [chat_edit, nick_edit, social_crew_edit]
+	if my_world != null and my_world.edit != null:
+		edits.append(my_world.edit)
 	for e in edits:
 		var le: LineEdit = e
 		if le != null and is_instance_valid(le) and le.is_visible_in_tree() and le.get_global_rect().has_point(pos):
@@ -8701,6 +8734,12 @@ func _save_progress() -> void:
 		gq.save_state(file)
 	if ge != null:
 		ge.save_state(file)
+	if my_world != null:
+		my_world.save_state(file)
+	if day_jobs != null:
+		day_jobs.save_state(file)
+	if day_run != null:
+		day_run.save_state(file)
 	if daily != null:
 		daily.save_state(file)
 	file.set_value("progress","bio_pass_day",bio_pass_day)
@@ -8772,6 +8811,12 @@ func _load_progress() -> void:
 			gq.load_state(file)
 		if ge != null:
 			ge.load_state(file)
+		if my_world != null:
+			my_world.load_state(file)
+		if day_jobs != null:
+			day_jobs.load_state(file)
+		if day_run != null:
+			day_run.load_state(file)
 		if daily != null:
 			daily.load_state(file)
 		ch_idx = clampi(int(file.get_value("chapters","idx",0)),0,CHAPTERS.size())
@@ -11107,6 +11152,258 @@ func _infected_shots() -> void:
 	await _save_shot("inf-6-runner")
 	print("INFECTED zombies=",ob.zomb.size()," fires=",ob.inf.fires.size()," surge=",ob.inf.surge)
 	ob.abort("")
+
+func _dayrun_shots() -> void:
+	# Developer-only (v0.84): one whole MY DAY, played by the test itself. Offline, never saves.
+	paris.dry = true
+	var r = day_run
+	var d = day_jobs
+	var c0 := cash
+	r.step = -1
+	r.last_day = ""
+	my_world.go()
+	for i in 40:
+		await get_tree().physics_frame
+	my_world.auto_open = false
+	my_world.close_panel()
+	await _save_shot("day-0-start")
+	r.begin()
+	for i in 30:
+		await get_tree().physics_frame
+	print("DAYRUN begun: step=",r.step," home=",r.at_home())
+	var guard := 0
+	while r.step >= 0 and guard < 14:
+		guard += 1
+		var id := String(r.STEPS[r.step].id)
+		var s0: int = r.step
+		var t: Vector3 = r.target()
+		if t != Vector3.INF:
+			if id == "lunch":
+				r.shortcut()
+			else:
+				paris.list[0].move_player(t+Vector3(0.9,1.2,0.9))
+			for i in 45:
+				await get_tree().physics_frame
+			await _save_shot("day-%d-%s" % [s0,id])
+		elif id == "leave":
+			await _save_shot("day-%d-%s" % [s0,id])
+			d.start("teacher")
+		elif id == "work":
+			for i in 30:
+				await get_tree().physics_frame
+			await _save_shot("day-%d-%s" % [s0,id])
+			d.done_ok = 3
+			d.finish()
+			d.close_all()
+		elif id == "home":
+			await _save_shot("day-%d-%s" % [s0,id])
+			r.shortcut()
+		var f := 0
+		while r.step == s0 and f < 420:
+			f += 1
+			await get_tree().physics_frame
+		print("DAYRUN ",id,": ",("done" if r.step != s0 else "STUCK")," after ",f," frames, home=",r.at_home()," cash=",cash-c0)
+		if r.step == s0:
+			break
+	for i in 20:
+		await get_tree().physics_frame
+	await _save_shot("day-9-complete")
+	print("DAYRUN end: step=",r.step," days=",r.days," streak=",r.streak," last=",r.last_day," cash +",cash-c0)
+
+func _barista_shots() -> void:
+	# Developer-only (v0.84): the hands-on barista shift, walked by the test itself. Offline, never saves.
+	paris.dry = true
+	var d = day_jobs
+	var c0 := cash
+	d.job_xp["barista"] = 0
+	d.start("barista")
+	for i in 40:
+		await get_tree().physics_frame
+	print("BARISTA start: hand=",d.hand_mode," strip=",d.strip != null and d.strip.visible," need=",d.need," at=",player.position.snapped(Vector3.ONE*0.1))
+	await _save_shot("barista-1-start")
+	var moves := 0
+	var shot := 0
+	while d.on and moves < 60:
+		if d.wait > 0.0:
+			await get_tree().physics_frame
+			continue
+		moves += 1
+		var idx: int = 8 if d.ready else int(d.need[d.got])
+		if moves == 4:
+			idx = (idx+1) % 8			# one deliberate wrong station
+		var w: Vector3 = d.hs_world(idx)
+		paris.list[0].move_player(Vector3(w.x,w.y+1.0,w.z))
+		for i in 28:
+			await get_tree().physics_frame
+		if shot < 3 and (moves == 1 or d.ready or idx == 8):
+			shot += 1
+			await _save_shot("barista-%d-%s" % [shot+1,("serve" if idx == 8 else ("ready" if d.ready else "station"))])
+		for i in 4:
+			await get_tree().physics_frame
+	for i in 20:
+		await get_tree().physics_frame
+	await _save_shot("barista-9-summary")
+	print("BARISTA end: on=",d.on," moves=",moves," ok=",d.done_ok,"/6 earned=",d.earned," xp=",d.job_xp.get("barista",0)," cash +",cash-c0," at=",player.position.snapped(Vector3.ONE*0.1))
+
+func _jobs_shots() -> void:
+	# Developer-only (v0.84): the three day jobs, played by the test itself. Offline, never saves.
+	paris.dry = true
+	var d = day_jobs
+	d.card_only = true
+	var c0 := cash
+	my_world.go()
+	for i in 30:
+		await get_tree().physics_frame
+	my_world.auto_open = false
+	my_world.close_panel()
+	d.open_where(true)
+	await _save_shot("jobs-0-where")
+	for id: String in ["barista","market","office","teacher","library"]:
+		d.job_xp[id] = 0
+		d.start(id)
+		for i in 20:
+			await get_tree().physics_frame
+		await _save_shot("jobs-"+id+"-1")
+		var guard := 0
+		var shot2 := false
+		while d.on and guard < 4000:
+			guard += 1
+			await get_tree().physics_frame
+			if d.wait > 0.0:
+				continue
+			if id == "barista":
+				if d.got >= d.need.size():
+					print("JOBS DEBUG got=",d.got," need=",d.need," wait=",d.wait," round=",d.round_i," ok=",d.done_ok," note=",d.note_lb.text," tleft=",d.t_left)
+					break
+				d.tap(int(d.need[d.got]))
+			elif id == "market":
+				if d.phase == "fill":
+					var filled := true
+					for k: int in d.want.keys():
+						if int(d.have.get(k,0)) < int(d.want[k]):
+							d.tap(k)
+							filled = false
+							break
+					if filled:
+						d.tap(91)
+				else:
+					if not shot2:
+						shot2 = true
+						await _save_shot("jobs-market-2-change")
+					d.tap(1000+int(d.change_ok))
+			else:
+				d.tap(int(d.mail[1]) if guard % 5 != 0 else (int(d.mail[1])+1) % d.opts.size())
+		print("JOBS ",id,": ok=",d.done_ok,"/",int(d.job.rounds)," earned=",d.earned," xp=",d.job_xp.get(id,0)," rank=",d.rank_name(id)," at=",player.position.snapped(Vector3.ONE))
+		await _save_shot("jobs-"+id+"-3-summary")
+	d.job_xp["barista"] = 200
+	d.start("barista",false)
+	for i in 10:
+		await get_tree().physics_frame
+	d.tap(99)
+	print("JOBS wrong tap: t_left=",snappedf(d.t_left,0.1)," of ",snappedf(d.t_max,0.1)," note=",d.note_lb.text," rank=",d.rank_name("barista"))
+	for i in 200:
+		await get_tree().physics_frame
+	await _save_shot("jobs-barista-senior-hidden")
+	d.finish()
+	print("JOBS pads: ",d.pads.size()," ",d.pads.map(func(P): return [P.id,(P.pos as Vector3).snapped(Vector3.ONE)]))
+	d.close_all()
+	d.move(Vector3(-150,0.9,23))
+	for i in 40:
+		await get_tree().physics_frame
+	var tp: Vector3 = d.pads[3].pos
+	cam_lock = true
+	camera.position = tp+Vector3(6,5,-14)
+	camera.look_at(tp+Vector3(0,3,6))
+	await _save_shot("jobs-9-school-pad")
+	camera.position = Vector3(-150,70,-20)
+	camera.look_at(Vector3(-150,0,80))
+	await _save_shot("jobs-9-civic-aerial")
+	cam_lock = false
+	player.position = tp+Vector3(0,0.9,0)
+	for i in 40:
+		await get_tree().physics_frame
+	print("JOBS on pad: card=",d.pick.visible," pad_in=",d.pad_in)
+	await _save_shot("jobs-9-offer")
+	d.close_all()
+	print("JOBS total cash +",cash-c0," bonus_day=",d.bonus_day)
+
+func _myworld_shots() -> void:
+	# Developer-only (v0.84): My World built from example days. Offline, never saves.
+	paris.dry = true
+	var w = my_world
+	w.entries = []
+	w.recount()
+	w.go()
+	for i in 40:
+		await get_tree().physics_frame
+	w.auto_open = false
+	w.close_panel()
+	print("MYWORLD empty: at=",w.at()," floor=",player.is_on_floor()," y=",snappedf(player.position.y-w.C.y,0.1)," lots=",w.lots.size()," ui=",w.layer != null)
+	print("MYWORLD read: ",w.read_day(w.EXAMPLE))
+	print("MYWORLD times: ",[w.hour_of("gym at 6pm"),w.hour_of("coffee at 8"),w.hour_of("meeting 14:30"),w.hour_of("ran 5 km"),w.hour_of("lunch")])
+	print("MYWORLD msg1: ",w.add_entry(w.EXAMPLE))
+	w.build()
+	for i in 30:
+		await get_tree().physics_frame
+	w.close_panel()
+	for ch in get_children():
+		if ch is CanvasLayer:
+			ch.hide()
+	cam_lock = true
+	camera.position = w.C+Vector3(45,48,80)
+	camera.look_at(w.C+Vector3(0,2,0))
+	await _save_shot("myworld-1-day1-aerial")
+	print("MYWORLD msg2: ",w.add_entry("Morning walk in the park with the dog. Coffee at 8, worked at the office, lunch at the market at 12, library at 4pm to read, movie with friends at 8pm, home at 11pm"))
+	print("MYWORLD msg3: ",w.add_entry("Took the train at 7am, class at the university at 9, doctor at 2pm, gym at 6pm, dinner at 8pm, home"))
+	print("MYWORLD msg4: ",w.add_entry(w.EXAMPLE))
+	print("MYWORLD bad: ",w.add_entry("asdf qwer"))
+	w.build()
+	for i in 30:
+		await get_tree().physics_frame
+	print("MYWORLD after 4 days: lots=",w.lots.size()," visits=",w.visits," routine=",w.routine.size()," me=",not w.me.is_empty())
+	camera.position = w.C+Vector3(70,75,120)
+	camera.look_at(w.C+Vector3(0,2,0))
+	await _save_shot("myworld-2-day4-aerial")
+	camera.position = w.C+Vector3(13,15,21)
+	camera.look_at(w.C+Vector3(0,0.5,0))
+	await _save_shot("myworld-3-home-aerial")
+	print("MYWORLD routine: ",w.routine)
+	var p0: Vector3 = w.me.pos if not w.me.is_empty() else Vector3.ZERO
+	for i in 240:
+		await get_tree().physics_frame
+	var p1: Vector3 = w.me.pos if not w.me.is_empty() else Vector3.ZERO
+	print("MYWORLD stations: ",w.stations.keys())
+	for hh: float in [7.6,9.3,21.7,23.3]:
+		w.clock = w.DAY_LEN*hh/24.0
+		for i in 840:
+			await get_tree().physics_frame
+		var wp: Vector3 = w.me.pos
+		print("MYWORLD act at ",hh,": key=",w.me.get("key","")," place=",w.me.get("place","")," steps=",(w.me.steps as Array).size()," in_car=",w.me.in_car," tag=",w.me_tag.text.replace("\n"," | "))
+		camera.position = w.C+wp+(Vector3(0,0,-1).rotated(Vector3.UP,float(w.me.yaw))*4.2)+Vector3(1.6,2.1,0)
+		camera.look_at(w.C+wp+Vector3(0,1.0,0))
+		await _save_shot("myworld-act-%04d" % int(hh*100.0))
+	p1 = w.me.pos
+	print("MYWORLD walker moved ",snappedf(p0.distance_to(p1),0.1)," m, hour=",snappedf(w.hour(),0.1)," now=",w.now_item())
+	if not w.me.is_empty():
+		camera.position = w.C+p1+Vector3(4,3,7)
+		camera.look_at(w.C+p1+Vector3(0,1.6,0))
+		await _save_shot("myworld-5-me")
+	cam_lock = false
+	for ch in get_children():
+		if ch is CanvasLayer:
+			ch.show()
+	_follow_camera(1.0)
+	w.open_panel()
+	w.example()
+	await _save_shot("myworld-6-panel")
+	var ty_open := _typing()
+	w.close_panel()
+	print("MYWORLD typing while the box is open=",ty_open," after closing=",_typing()," (expect true, false)")
+	await _save_shot("myworld-7-play")
+	w.go()
+	for i in 20:
+		await get_tree().physics_frame
+	print("MYWORLD left: at=",w.at())
 
 func _raid_shots() -> void:
 	# Developer-only (v0.83): Raid Island and the weekly World Raid. Offline, never saves.
@@ -16605,7 +16902,7 @@ func _chat_send_text() -> void:
 		_online_send(_online_pos_frame())
 
 func _typing() -> bool:
-	return chat_edit != null and chat_edit.has_focus()
+	return (chat_edit != null and chat_edit.has_focus()) or (my_world != null and my_world.typing())
 
 func _say(k: int) -> void:
 	if clock-chat_last_say < 1.2:
@@ -23944,6 +24241,12 @@ func _biosphere_tick(delta: float) -> void:
 		paris.tick(delta)
 	if ultimate != null:
 		ultimate.tick(delta)
+	if my_world != null:
+		my_world.tick(delta)
+	if day_jobs != null:
+		day_jobs.tick(delta)
+	if day_run != null:
+		day_run.tick(delta)
 	if legend_aura != null:
 		legend_aura.tick(delta)
 	if gq != null:

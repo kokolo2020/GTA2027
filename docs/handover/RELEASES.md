@@ -1,5 +1,8 @@
 # Release notes for handover (newest first; 0.55.x). Older releases: docs/handover/HISTORY.md and docs/releases/*.md
 
+## 0.85.0 (code 165, 2026-12-03)
+Koko after 0.84.0 on the Fold: wants arrows ("barista is hard to know"), a day of about 15 minutes in seven parts, and the four stream chips hidden. `day_run.gd` rewritten: 14 steps, phases (0 go, 1 menu, 2 acts, 3 news), action card, `guide()` feeds `_guide_target()`; save key `dayrun/v` = 2. `day_jobs.gd`: nurse and gym jobs, longer rounds, two-column picker, `next_station()`/`guide()` and a bouncing cone for the barista. `QUICK_CHIPS := false` hides `chat_quick`. Rough: all quests but the barista are cards; "Drive home" is a teleport; no real seat at lunch.
+
 ## 0.84.0 (code 164, 2026-12-03)
 Koko's "my world" idea, narrowed to a personal home base plus the real city. New files: `my_world.gd` (home at C far from the city; diary parser; the copy of you acts the home stops and drives off for anything else), `day_jobs.gd` (five jobs with own XP/ranks; work pads in front of Civic Center buildings; card rounds; `hand_mode` barista behind the Roastery counter using stations under `g.cafe.root`), `day_run.gd` (MY DAY: nine guided steps, day bonus once per real day, streak). Dev flags: `--myworld-shots`, `--jobs-shots` (sets `card_only`), `--barista-shots`, `--dayrun-shots`. Untested on the phone at release. Known rough: other four jobs are cards, sofa/bed are arm poses only, ORDER COFFEE button shows during the barista shift.
 

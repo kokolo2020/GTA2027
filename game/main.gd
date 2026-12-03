@@ -405,7 +405,7 @@ func _ready() -> void:
 	_radio_refresh()
 	if radio_station > 0 and "--smoke-test" not in OS.get_cmdline_user_args() and "--shots" not in OS.get_cmdline_user_args():
 		_radio_set(radio_station)
-	_show_toast("BONKERS CITY: BOSS NIGHT! 0.84.0: MY DAY! Menu > GO > My World is your home. Tap START MY DAY: shower, coffee, a real job in the city, lunch, home, bed. Five jobs with ranks, and a hands-on barista shift.")
+	_show_toast("BONKERS CITY: BOSS NIGHT! 0.85.0: MY DAY is now a full 15 minute day. Menu > GO > My World > START MY DAY. Follow the yellow arrow: morning at home, a destination, lunch, another destination, dinner, your evening, bed.")
 	booted = true
 	if OS.get_cmdline_user_args().is_empty():
 		get_tree().create_timer(5.0).timeout.connect(daily.check_in)
@@ -11154,10 +11154,11 @@ func _infected_shots() -> void:
 	ob.abort("")
 
 func _dayrun_shots() -> void:
-	# Developer-only (v0.84): one whole MY DAY, played by the test itself. Offline, never saves.
+	# Developer-only (v0.85): one whole MY DAY, played by the test itself. Offline, never saves.
 	paris.dry = true
 	var r = day_run
 	var d = day_jobs
+	d.card_only = true
 	var c0 := cash
 	r.step = -1
 	r.last_day = ""
@@ -11166,49 +11167,70 @@ func _dayrun_shots() -> void:
 		await get_tree().physics_frame
 	my_world.auto_open = false
 	my_world.close_panel()
-	await _save_shot("day-0-start")
 	r.begin()
-	for i in 30:
+	for i in 20:
 		await get_tree().physics_frame
-	print("DAYRUN begun: step=",r.step," home=",r.at_home())
-	var guard := 0
-	while r.step >= 0 and guard < 14:
-		guard += 1
-		var id := String(r.STEPS[r.step].id)
-		var s0: int = r.step
-		var t: Vector3 = r.target()
-		if t != Vector3.INF:
-			if id == "lunch":
-				r.shortcut()
-			else:
-				paris.list[0].move_player(t+Vector3(0.9,1.2,0.9))
-			for i in 45:
+	print("DAYRUN begun: step=",r.step," home=",r.at_home()," guide=",_guide_target() != null)
+	await _save_shot("day-00-wake-arrow")
+	var loops := 0
+	var last := -1
+	var shots := {}
+	var t0 := Time.get_ticks_msec()
+	while r.step >= 0 and loops < 900:
+		loops += 1
+		var S: Dictionary = r.STEPS[r.step]
+		var id := String(S.id)
+		if r.step != last:
+			if last >= 0:
+				print("DAYRUN done ",String(r.STEPS[last].id)," cash=",cash-c0)
+			last = r.step
+		var key := "%s-%d-%d" % [id,r.phase,r.act_i]
+		var snap: bool = not shots.has(key) and (r.phase == 1 or r.phase == 3 or (r.phase == 2 and r.act_i == 0 and r.act_t > 0.5) or id in ["leave","evening"])
+		if snap:
+			shots[key] = true
+			for i in 6:
 				await get_tree().physics_frame
-			await _save_shot("day-%d-%s" % [s0,id])
-		elif id == "leave":
-			await _save_shot("day-%d-%s" % [s0,id])
-			d.start("teacher")
-		elif id == "work":
+			await _save_shot("day-%02d-%s-p%d" % [r.step,id,r.phase])
+		if id == "leave":
+			d.start("nurse")
 			for i in 30:
 				await get_tree().physics_frame
-			await _save_shot("day-%d-%s" % [s0,id])
+			await _save_shot("day-quest-nurse")
+		elif S.has("work"):
+			if not d.on:
+				d.start("gym")
+				for i in 30:
+					await get_tree().physics_frame
+				await _save_shot("day-quest-gym")
+				for k in 12:
+					d.tap(0)
 			d.done_ok = 3
 			d.finish()
 			d.close_all()
 		elif id == "home":
-			await _save_shot("day-%d-%s" % [s0,id])
 			r.shortcut()
-		var f := 0
-		while r.step == s0 and f < 420:
-			f += 1
+		elif id == "evening" and r.ev == "":
+			r.choose_evening("friends")
+		elif r.phase == 0:
+			if String(r.where_of(S)).begins_with("home:") and not r.at_home():
+				r.shortcut()
+				for i in 20:
+					await get_tree().physics_frame
+			var t: Vector3 = r.target()
+			if t != Vector3.INF:
+				paris.list[0].move_player(t+Vector3(0.8,1.1,0.8))
+		elif r.phase == 1:
+			r.pick(1)
+		elif r.phase == 2:
+			r.do_act()
+		elif r.phase == 3:
+			r.next_news()
+		for i in 12:
 			await get_tree().physics_frame
-		print("DAYRUN ",id,": ",("done" if r.step != s0 else "STUCK")," after ",f," frames, home=",r.at_home()," cash=",cash-c0)
-		if r.step == s0:
-			break
 	for i in 20:
 		await get_tree().physics_frame
-	await _save_shot("day-9-complete")
-	print("DAYRUN end: step=",r.step," days=",r.days," streak=",r.streak," last=",r.last_day," cash +",cash-c0)
+	await _save_shot("day-99-complete")
+	print("DAYRUN end: step=",r.step," loops=",loops," days=",r.days," streak=",r.streak," cash +",cash-c0," secs=",(Time.get_ticks_msec()-t0)/1000)
 
 func _barista_shots() -> void:
 	# Developer-only (v0.84): the hands-on barista shift, walked by the test itself. Offline, never saves.
@@ -14446,6 +14468,15 @@ func _build_guidance(root: Control) -> void:
 func _guide_target() -> Variant:
 	if bus_riding or sky_riding or online_role != 0 or chase_mode == 1:
 		return null
+	# v0.85: MY DAY and the hands-on barista shift point the arrow at the next thing to do.
+	if day_jobs != null and day_jobs.hand_mode:
+		var jt = day_jobs.guide()
+		if jt != null:
+			return jt
+	if day_run != null and day_run.step >= 0 and not driving:
+		var dt = day_run.guide()
+		if dt != null:
+			return dt
 	var ct = _career_target()
 	if ct != null and chase_mode == 0:
 		return ct
@@ -16600,6 +16631,7 @@ var my_text_t := -10.0
 var chat_last_say := -10.0
 var chat_pill: Button
 var chat_quick: GridContainer
+const QUICK_CHIPS := false     # v0.85: the four stream chips are hidden for now (Koko); set true to bring them back
 var web_build := OS.has_feature("web")   # v0.51.2: quick chat chips are for the app only
 var chat_to_button: Button
 var chat_log_panel: PanelContainer
@@ -16773,7 +16805,7 @@ func _chat_tick(delta: float) -> void:
 	if chat_pill == null or player == null:
 		return
 	if chat_quick != null:
-		chat_quick.visible = not web_build and not paused and not race_car and not sky_riding and not bus_riding
+		chat_quick.visible = QUICK_CHIPS and not web_build and not paused and not race_car and not sky_riding and not bus_riding
 		if chat_quick.visible:
 			var qv := get_viewport().get_visible_rect().size
 			chat_quick.reset_size()
@@ -35381,7 +35413,7 @@ func _smoke_chapters() -> void:
 	assert(not chat_quick.visible,"v0.51.2: no quick chat chips in the browser")
 	web_build = false
 	_chat_tick(0.0)
-	assert(chat_quick.visible == (not paused and not race_car and not sky_riding and not bus_riding),"v0.51.2: quick chat chips in the app")
+	assert(chat_quick.visible == (QUICK_CHIPS and not paused and not race_car and not sky_riding and not bus_riding),"v0.51.2: quick chat chips in the app")
 	web_build = keep_web
 	# v0.51.1: a player coming online is announced in the chat log and the feed.
 	var jm := join_msgs
@@ -36125,7 +36157,7 @@ func _smoke_streamer_clean() -> void:
 			assert(not (c as CanvasItem).is_visible_in_tree(),"v0.52.1: streamer mode hides %s" % nm)
 	for nm in ["joystick","action_button","shot_button","run_button"]:
 		assert((get(nm) as CanvasItem).is_visible_in_tree(),"v0.52.1: streamer mode keeps %s" % nm)
-	assert(chat_quick.is_visible_in_tree() == (not web_build),"v0.52.1: quick chat stays (app)")
+	assert(chat_quick.is_visible_in_tree() == (QUICK_CHIPS and not web_build),"v0.52.1: quick chat stays (app)")
 	assert(Rect2(run_button.position,run_button.size).intersects(Rect2(st_qr.position,st_qr.size)) == false,"v0.52.1: RUN sits with the controls, not on the card")
 	# Step bars still show while a job or chapter step is active.
 	assert(ch_chip.get_parent() != st_hold and (cj_bar == null or cj_bar.get_parent() != st_hold),"v0.52.1: step bars are never hidden by streamer mode")

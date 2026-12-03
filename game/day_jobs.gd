@@ -8,10 +8,12 @@ extends RefCounted
 
 const JOBS := [
 	{"id":"barista","name":"Barista","place":"Chit Chat Roastery","at":Vector3.INF,"rounds":6,"time":14.0,"desc":"Make each drink in the right order before the customer gives up."},
-	{"id":"market","name":"Shop Assistant","place":"Civic Mall","at":Vector3(-140,0,93),"rounds":5,"time":22.0,"desc":"Fill the basket, then hand back the right change."},
-	{"id":"office","name":"Office Clerk","place":"Civic Tower","at":Vector3(-162.5,0,52),"rounds":10,"time":7.0,"desc":"Clear the inbox: reply, file or bin each message."},
-	{"id":"teacher","name":"Teacher","place":"Harbor School","at":Vector3(-207.5,0,48),"rounds":10,"time":7.0,"desc":"Mark the homework: is each answer right or wrong?"},
-	{"id":"library","name":"Librarian","place":"City Library","at":Vector3(-123.5,0,134),"rounds":8,"time":8.0,"desc":"Put every returned book on the right shelf."},
+	{"id":"market","name":"Shop Assistant","place":"Civic Mall","at":Vector3(-140,0,93),"rounds":6,"time":22.0,"desc":"Fill the basket, then hand back the right change."},
+	{"id":"office","name":"Office Clerk","place":"Civic Tower","at":Vector3(-162.5,0,52),"rounds":20,"time":7.0,"desc":"Clear the inbox: reply, file or bin each message."},
+	{"id":"teacher","name":"Teacher","place":"Harbor School","at":Vector3(-207.5,0,48),"rounds":20,"time":7.0,"desc":"Mark the homework: is each answer right or wrong?"},
+	{"id":"library","name":"Librarian","place":"City Library","at":Vector3(-123.5,0,134),"rounds":18,"time":8.0,"desc":"Put every returned book on the right shelf."},
+	{"id":"nurse","name":"Nurse","place":"Harbor Hospital","at":Vector3(-114,0,52),"rounds":18,"time":8.0,"desc":"Send each patient to the right room."},
+	{"id":"gym","name":"Workout","place":"Hotel Fitness Club","at":Vector3(-74,0,93),"rounds":14,"time":9.0,"desc":"Finish every set before the timer runs out."},
 ]
 const RANKS := [["Trainee",0,1.0],["Junior",60,1.25],["Senior",180,1.5],["Manager",400,1.8],["Boss",800,2.2]]
 const BASE_PAY := 140
@@ -40,6 +42,15 @@ const MAILS := [
 ]
 const TRAYS := ["REPLY","FILE","BIN"]
 const TRAY_COL := ["2f7d4f","2f6f9f","8a3a3a"]
+const WARDS := ["FIRST AID","X-RAY","PHARMACY","EMERGENCY"]
+const WARD_COL := ["2f7d4f","2f6f9f","7a4a8a","8a3a3a"]
+const CASES := [
+	["Small cut on a finger",0],["Scraped knee from a fall",0],["Bee sting, a little swollen",0],["Blister from new shoes",0],["Nosebleed that has stopped",0],
+	["Twisted ankle, cannot stand on it",1],["Fell off a bike, arm looks bent",1],["Swallowed a coin (the child is fine)",1],["Wrist hurts after a fall",1],["Bumped head, wants a scan",1],
+	["Needs a refill of allergy tablets",2],["Picking up cough syrup",2],["Collecting vitamins",2],["Wants plasters and sunscreen",2],["Prescription for eye drops",2],
+	["Chest pain and short of breath",3],["Not waking up after a crash",3],["Bad burn on the whole hand",3],["Bleeding that will not stop",3],["Cannot breathe after eating nuts",3],
+]
+const SETS := ["Push-ups","Squats","Sit-ups","Jumping jacks","Lunges","Burpees","Bicep curls","Plank taps"]
 const SHELVES := ["A - F","G - L","M - R","S - Z"]
 const SHELF_COL := ["8a5a3a","2f6f9f","5f7f3a","7a4a8a"]
 const BOOKS := ["The Amber Lighthouse","A Bridge of Kites","Cloud Harbor","The Dragon's Postcard","Echoes of Rain","A Field of Lanterns","Ghost Train to Nowhere","The Hidden Orchard","Islands of Glass","The Jade Compass","Kingdom of Paper","A Letter from the Moon","Midnight Noodles","The Night Market","Ocean of Stars","The Painted Tiger","Quiet Thunder","River of Clocks","The Silver Mango","A Tale of Two Robots","Under the Banyan","The Velvet Storm","Whispering Dunes","The Yellow Umbrella","Zero Gravity Cafe"]
@@ -102,6 +113,7 @@ var strip_fill: ColorRect
 var dwell_i := -1
 var dwell_t := 0.0
 var latched := false
+var hint: MeshInstance3D
 
 func _init(main) -> void:
 	g = main
@@ -290,6 +302,31 @@ func build_set() -> void:
 		tag.no_depth_test = true
 		tag.position = HS[i]+Vector3(0,2.15 if i != 8 else 1.9,0)
 		hset.add_child(tag)
+	hint = MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.38
+	cm.bottom_radius = 0.0
+	cm.height = 0.8
+	hint.mesh = cm
+	var hm := StandardMaterial3D.new()
+	hm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	hm.albedo_color = Color("ffd23f")
+	hint.material_override = hm
+	hset.add_child(hint)
+
+func next_station() -> int:
+	# The station the recipe wants now: -1 when the recipe is hidden (Senior and up) or between rounds.
+	if not hand_mode or not on or wait > 0.0:
+		return -1
+	if ready:
+		return 8
+	if hide_at > 0.0 and clockt > hide_at:
+		return -1
+	return int(need[got]) if got < need.size() else -1
+
+func guide() -> Variant:
+	var n := next_station()
+	return hs_world(n) if n >= 0 and cafe_ok() else null
 
 func build_strip() -> void:
 	if strip != null:
@@ -339,16 +376,21 @@ func open_where(home := false) -> void:
 	play.hide()
 	sum.hide()
 	clear(pick_col)
-	pick_col.add_child(g._label("WHERE TO TODAY?",28,Color("f0bd62")))
-	var help: Label = g._label("Out of the door it is the real city, with everyone else. Pick a job for a short shift, or just go out.",17,Color("cbd8df"))
+	pick_col.add_child(g._label("WHERE TO?",28,Color("f0bd62")))
+	var help: Label = g._label("Pick a destination. Each one has a quest of a few minutes that pays money and XP.",17,Color("cbd8df"))
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.custom_minimum_size.x = 720
 	pick_col.add_child(help)
+	var jg := GridContainer.new()
+	jg.columns = 2
+	jg.add_theme_constant_override("h_separation",8)
+	jg.add_theme_constant_override("v_separation",8)
+	pick_col.add_child(jg)
 	for J: Dictionary in JOBS:
 		var id := String(J.id)
-		var b := btn("%s  ·  %s  ·  %s\n%s" % [String(J.name),rank_name(id),next_line(id),String(J.desc)],start.bind(id),"24506a",720.0,62.0)
-		b.add_theme_font_size_override("font_size",16)
-		pick_col.add_child(b)
+		var b := btn("%s  ·  %s\n%s  ·  %s" % [String(J.place),String(J.name),rank_name(id),next_line(id)],start.bind(id),"24506a",356.0,60.0)
+		b.add_theme_font_size_override("font_size",15)
+		jg.add_child(b)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation",10)
 	pick_col.add_child(row)
@@ -466,7 +508,7 @@ func start(id: String, travel := true) -> void:
 	earned = 0
 	streak = 0
 	wait = 0.0
-	mail_order = range(BOOKS.size() if id == "library" else MAILS.size())
+	mail_order = range(BOOKS.size() if id == "library" else (CASES.size() if id == "nurse" else MAILS.size()))
 	mail_order.shuffle()
 	title_lb.text = "%s  ·  %s" % [String(job.name).to_upper(),String(job.place)]
 	play.show()
@@ -543,6 +585,19 @@ func next_round() -> void:
 		mail = ["A pupil wrote:   "+text,0 if shown == real else 1]
 		opts = ["RIGHT","WRONG"]
 		choice("Tick it if it is right, cross it if it is wrong.",["2f7d4f","8a3a3a"])
+	elif id == "nurse":
+		var Cs: Array = CASES[int(mail_order[round_i % mail_order.size()]) % CASES.size()]
+		mail = ["Patient:   "+String(Cs[0]),int(Cs[1])]
+		opts = WARDS
+		choice("Small things: FIRST AID.  Bones and scans: X-RAY.  Medicine: PHARMACY.  Life in danger: EMERGENCY.",WARD_COL)
+	elif id == "gym":
+		need = [rng.randi_range(8,10)+2*r]
+		got = 0
+		drink = String(SETS[rng.randi() % SETS.size()])
+		prompt_lb.text = "%s  x%d" % [drink,int(need[0])]
+		steps_lb.text = "0 / %d   Tap fast!" % int(need[0])
+		grid.columns = 1
+		grid.add_child(btn("PUSH!",tap.bind(0),"c2572f",700.0,110.0))
 	else:
 		var title := String(BOOKS[int(mail_order[round_i % mail_order.size()]) % BOOKS.size()])
 		var key := title
@@ -654,6 +709,11 @@ func tap(i: int) -> void:
 				win("Right change. Thank you!")
 			else:
 				miss("Wrong change!",4.0)
+	elif id == "gym":
+		got += 1
+		steps_lb.text = "%d / %d   Tap fast!" % [got,int(need[0])]
+		if got >= int(need[0]):
+			win("%s done!" % drink)
 	else:
 		if i == int(mail[1]):
 			win("Correct.")
@@ -746,8 +806,15 @@ func tick(delta: float) -> void:
 	if not on or g.paused:
 		return
 	clockt += delta
+	if hand_mode and hint != null and is_instance_valid(hint):
+		var ns := next_station()
+		hint.visible = ns >= 0
+		if ns >= 0:
+			hint.position = HS[ns]+Vector3(0,1.25+0.18*sin(clockt*6.0),0)
 	if hand_mode and strip != null:
-		strip_lb.text = "%s   ·   %s\n%s\n%s" % [prompt_lb.text,rank_lb.text,steps_lb.text.split("\n")[0],note_lb.text if note_lb.text != "" else foot_lb.text]
+		var ns2 := next_station()
+		var go_to := "" if ns2 < 0 else ("   >>  GO TO: "+("SERVE HERE" if ns2 == 8 else String(INGREDIENTS[ns2]).to_upper()))
+		strip_lb.text = "%s   ·   %s%s\n%s\n%s" % [prompt_lb.text,rank_lb.text,go_to,steps_lb.text.split("\n")[0],note_lb.text if note_lb.text != "" else foot_lb.text]
 		strip_fill.size = Vector2(600.0*clampf(t_left/t_max,0.0,1.0),10)
 	if wait > 0.0:
 		wait -= delta

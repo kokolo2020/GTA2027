@@ -305,8 +305,12 @@ func players_here() -> int:
 			n += 1
 	return n
 
+func need() -> int:
+	# v0.86: on Boss Night, tonight's boss can be fought at full power even alone.
+	return 1 if (g.comeback != null and g.comeback.night_in(idx)) else BOSS_NEED
+
 func power() -> float:
-	return POWER if players_here() >= BOSS_NEED else 1.0
+	return POWER if players_here() >= need() else 1.0
 
 # ---------- the infected that roam the city ----------
 func bases() -> Array:
@@ -1155,6 +1159,9 @@ func victory() -> void:
 	boss_won = true
 	boss_day = today()
 	var amount := WIN_PAY if first_today else WIN_AGAIN
+	var night: bool = g.comeback != null and g.comeback.night_in(idx)
+	if night:
+		amount *= int(g.comeback.NIGHT_PAY_X)
 	g.cash += amount
 	var new_lv := level_up_now() if first_today else 0
 	party_t = 10.0
@@ -1164,7 +1171,7 @@ func victory() -> void:
 		hurt.color.a = 0.0
 	if w.dry:
 		return
-	var sub := "+%s" % g._money(amount)+("  ·  LEVEL %d!" % new_lv if new_lv > 0 else "")
+	var sub := "+%s" % g._money(amount)+("  ·  BOSS NIGHT x2" if night else "")+("  ·  LEVEL %d!" % new_lv if new_lv > 0 else "")
 	show_title("VICTORY!",sub,Color("ffd84a"),6.0)
 	g._show_toast("%s IS DEFEATED! Every player in the fight gets %s%s." % [boss_name(),g._money(amount)," and goes up a level" if new_lv > 0 else ""])
 	g._feed_add("%s defeated in %s by %d players! +%s each" % [boss_name(),w.W["name"],players_here(),g._money(amount)],"")
@@ -1802,7 +1809,10 @@ func boss_start(start_hp: float, elapsed: float) -> void:
 	roar()
 	g._refresh_hud()
 	if not w.dry:
-		g._show_toast("%s IS AWAKE! It needs %d players: with %d, every shot hits %dx harder. Stay out of the red rings!" % [boss_name(),BOSS_NEED,BOSS_NEED,int(POWER)])
+		if need() <= 1:
+			g._show_toast("%s IS AWAKE! BOSS NIGHT: every shot hits %dx harder tonight, even alone. Stay out of the red rings!" % [boss_name(),int(POWER)])
+		else:
+			g._show_toast("%s IS AWAKE! It needs %d players: with %d, every shot hits %dx harder. Stay out of the red rings!" % [boss_name(),BOSS_NEED,BOSS_NEED,int(POWER)])
 
 # v0.77.3: your pet fights too. It dashes at the nearest minion and removes it, and with none left it nips at the boss.
 const PET_BOSS_DMG := 30.0
@@ -2247,7 +2257,7 @@ func boss_tick(delta: float, p: Vector3) -> void:
 	if b_sync > 2.0:
 		b_sync = 0.0
 		send({"a":"st","hp":int(b_hp),"e":int(b_t)})
-		if players_here() < BOSS_NEED and clk-call_t > 8.0:
+		if players_here() < need() and clk-call_t > 8.0:
 			call_t = clk
 			send({"a":"call","b":1})
 
@@ -2356,7 +2366,7 @@ func quest_items(p: Vector3) -> Array:
 		{"n":"Cure the infected with the cure gun (%d/%d)" % [mini(cured,Q_CURE),Q_CURE],"pos":near_z,"done":cured >= Q_CURE},
 		{"n":"Rescue the trapped people (%d/%d)" % [mini(rescued,Q_RESCUE),Q_RESCUE],"pos":near_t,"done":rescued >= Q_RESCUE},
 		{"n":"Cure the BRUTES, 3 shots each (%d/%d)" % [mini(brutes,Q_BRUTE),Q_BRUTE],"pos":near_b,"done":brutes >= Q_BRUTE},
-		{"n":"BOSS: %s (%d/%d players)" % [boss_name(),np,BOSS_NEED],"pos":arena_pos(),"done":boss_day == today()},
+		{"n":"BOSS: %s (%d/%d players)" % [boss_name(),np,need()],"pos":arena_pos(),"done":boss_day == today()},
 	]
 
 # ---------- HUD ----------
@@ -2578,11 +2588,11 @@ func hud(p: Vector3) -> void:
 		var left := maxi(0,int(BOSS_TIME-b_t))
 		boss_lbl.text = "%s   %d:%02d" % [boss_name(),left/60,left % 60]
 		var np := players_here()
-		if np >= BOSS_NEED:
+		if np >= need():
 			power_lbl.text = "POWER x%d!  %d players  ·  FIRE!" % [int(POWER),np]
 			power_lbl.add_theme_color_override("font_color",Color("8dffb0") if int(clk*4.0) % 2 == 0 else Color("ffe28a"))
 		else:
-			power_lbl.text = "%d/%d players: too strong alone! Calling all players..." % [np,BOSS_NEED]
+			power_lbl.text = "%d/%d players: too strong alone! Calling all players..." % [np,need()]
 			power_lbl.add_theme_color_override("font_color",Color("ffb08a"))
 
 func set_sky(v: float) -> void:

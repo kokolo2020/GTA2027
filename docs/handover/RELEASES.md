@@ -208,3 +208,6 @@ Gold ENTER/EXIT door markers, visible plinth + glass walls in `shell()`, open ri
 
 ## 0.55.3
 Old Biosphere look: thick saturated ribs, flower hedges, lamp posts, oaks, `garden_ring`, `colonnade`.
+
+## 0.86.0 (code 166, 2026-12-05)
+Koko: "we need to build the buzz and let players come back", then "Build", then "Release". New `game/comeback.gd` (g.comeback): Boss Night = one hour a day from `NIGHT_UTC_HOUR` (13:00 UTC = 20:00 Bangkok), city = day number % worlds; banner with GO (hidden while a live JOIN banner shows); `cure.gd need()` returns 1 during Boss Night in tonight's city (otherwise BOSS_NEED 3) and `victory()` pays x2. Invite codes: code = first 6 hex of sha256(uid); invitee paid at once, inviter paid over Online event "iv" (claim/ok, permanent id in key "u"); browser link `?invite=CODE`. `daily.gd`: 7-day track in the panel, day-7 prize = pet index 5 "Sun Dragon" (PETS entry with 4th element "streak", built as the Mini Dragon then `_pet_gild`). Menu > PLAY > Boss Night / Invite friends. Dev check: `-- --comeback-shots` (run-comeback.command). Not tested on the Fold5 or with two phones.

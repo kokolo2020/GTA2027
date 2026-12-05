@@ -759,7 +759,7 @@ func banner_tick() -> void:
 	banner_wi = wi
 	var w = list[wi]
 	var np := players_in(wi)
-	banner_text.text = "JOIN THE FIGHT NOW!\n%s vs %s in %s  ·  %d of %d players" % [String(calls[wi][1]),w.cu.boss_name(),String(w.W["name"]).to_upper(),np,w.cu.BOSS_NEED]
+	banner_text.text = "JOIN THE FIGHT NOW!\n%s vs %s in %s  ·  %d of %d players" % [String(calls[wi][1]),w.cu.boss_name(),String(w.W["name"]).to_upper(),np,w.cu.need()]
 	var vs: Vector2 = g.get_viewport().get_visible_rect().size
 	banner_box.reset_size()
 	banner_box.position = Vector2(vs.x*0.5-banner_box.size.x*0.5,132.0)

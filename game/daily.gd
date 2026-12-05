@@ -29,6 +29,8 @@ const POOL := {
 const ORDER := ["seal","cure","rescue","fruit","quests","boss","earn"]
 const ALL_PAY := 10000
 const ALL_XP := 500
+const PRIZE_DAY := 7
+const PRIZE_PET := 5   # index in main PETS: Sun Dragon
 
 func _init(main) -> void:
 	g = main
@@ -76,6 +78,11 @@ func check_in() -> void:
 		if streak % 7 == 0:
 			cash_r += 10000
 			extra = " Week bonus +$10,000!"
+		if streak >= PRIZE_DAY and not (int(g.pet_own) & (1 << PRIZE_PET)):
+			# v0.86: the day-7 prize, a pet no shop sells.
+			g.pet_own = int(g.pet_own) | (1 << PRIZE_PET)
+			extra += " DAY 7 PRIZE: the SUN DRAGON pet is yours! Bring it at the Pet Palace."
+			g._feed_add("7-day streak prize: the Sun Dragon pet","")
 		g.cash += cash_r
 		if not g.legacy_rules:
 			g.bonus_xp += xp_r
@@ -153,8 +160,19 @@ func summary() -> String:
 		lines.append("%s  %s   %d / %d   (+$%d)" % [mark,POOL[id]["text"],value(id),need,int(POOL[id]["pay"])])
 	lines.append("")
 	lines.append("Finish all three: +$%d and %d XP %s" % [ALL_PAY,ALL_XP,"(done!)" if all_paid else ""])
-	lines.append("Come back every day: bigger login reward up to day 7, then a week bonus.")
+	lines.append("")
+	lines.append(track())
 	return "\n".join(PackedStringArray(lines))
+
+func track() -> String:
+	# v0.86: the 7-day track. Day 7 gives the Sun Dragon, a pet that cannot be bought.
+	var cells: Array = []
+	var at := mini(streak,PRIZE_DAY)
+	for d in range(1,PRIZE_DAY+1):
+		cells.append("%d%s" % [d," ✓" if d <= at else ""])
+	var has := (int(g.pet_own) & (1 << PRIZE_PET)) != 0
+	var tail := "SUN DRAGON pet: yours!" if has else ("SUN DRAGON pet in %d day%s (cannot be bought)" % [PRIZE_DAY-at,"" if PRIZE_DAY-at == 1 else "s"])
+	return "7-DAY STREAK:   %s\nDay 7 prize: %s\nMiss a day and the streak starts again." % ["   ".join(PackedStringArray(cells)),tail]
 
 func refresh() -> void:
 	if body != null:
@@ -181,18 +199,19 @@ func build() -> void:
 	layer.add_child(shade)
 	var panel := Panel.new()
 	var w := minf(760.0,vs.x-40.0)
-	panel.position = Vector2(vs.x*0.5-w*0.5,vs.y*0.5-190.0)
-	panel.size = Vector2(w,380)
+	panel.position = Vector2(vs.x*0.5-w*0.5,maxf(10.0,vs.y*0.5-300.0))
+	panel.size = Vector2(w,600)
+	panel.add_theme_stylebox_override("panel",g._panel(Color("132b3a"),24))
 	layer.add_child(panel)
 	body = Label.new()
 	body.position = Vector2(24,20)
-	body.size = Vector2(w-48.0,250)
+	body.size = Vector2(w-48.0,480)
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_theme_font_size_override("font_size",22)
 	panel.add_child(body)
 	var b := Button.new()
 	b.text = "CLOSE"
-	b.position = Vector2(w*0.5-90.0,300)
+	b.position = Vector2(w*0.5-90.0,522)
 	b.size = Vector2(180,60)
 	b.pressed.connect(close)
 	panel.add_child(b)

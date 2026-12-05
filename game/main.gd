@@ -20,6 +20,8 @@ var my_world   # v0.84: MY WORLD, a world built from the days you describe (my_w
 var ultimate   # v0.77: THE WORLD EATER, the Ultimate boss at the Harbor Dome (ultimate.gd)
 const Explore := preload("res://explore.gd")
 const Daily := preload("res://daily.gd")
+const Comeback := preload("res://comeback.gd")
+var comeback   # v0.86: Boss Night and invite codes (comeback.gd)
 var daily   # v0.66: daily goals and login streak (daily.gd)
 var explore   # v0.62: free camera Explore mode (explore.gd)
 var paris   # v0.60: world portal (worlds.gd): Paris, Tokyo, New York, Bangkok
@@ -359,6 +361,7 @@ func _ready() -> void:
 	legend_aura = LegendAura.new(self)
 	explore = Explore.new(self)
 	daily = Daily.new(self)
+	comeback = Comeback.new(self)
 	paris.build_hub()
 	if not OS.get_environment("HC_SKIP").contains("galleria"):
 		_build_galleria()
@@ -390,7 +393,7 @@ func _ready() -> void:
 	_refresh_checkpoints()
 	road_barrier.build()
 	var dev_mode := "--world-bio-check" in OS.get_cmdline_user_args() or "--world-bio-shots" in OS.get_cmdline_user_args() or "--dome-shots" in OS.get_cmdline_user_args() or "--africa-shots" in OS.get_cmdline_user_args()
-	for flag in ["--barista-shots","--dayrun-shots","--jobs-shots","--myworld-shots","--raid-shots","--exotic-shots","--legend-shots","--boss-shots","--smoke-test","--nav-check","--home-check","--shots","--people-shots","--skyline-shots","--view-shots","--levelup-shots","--stadium-shots","--bake-map","--guide-shots","--hub-shots","--nick-shots","--civic-shots","--race-shots","--follow-shots","--v23-shots","--crate-shots","--daily-shots","--expand-shots","--city-shots","--sky-check","--road-check","--roads-dump","--barrier-shots","--style-shots","--outfit-shots","--car-shots","--shop-shots","--chat-shots","--dome-shots","--cafe-shots"]:
+	for flag in ["--comeback-shots","--barista-shots","--dayrun-shots","--jobs-shots","--myworld-shots","--raid-shots","--exotic-shots","--legend-shots","--boss-shots","--smoke-test","--nav-check","--home-check","--shots","--people-shots","--skyline-shots","--view-shots","--levelup-shots","--stadium-shots","--bake-map","--guide-shots","--hub-shots","--nick-shots","--civic-shots","--race-shots","--follow-shots","--v23-shots","--crate-shots","--daily-shots","--expand-shots","--city-shots","--sky-check","--road-check","--roads-dump","--barrier-shots","--style-shots","--outfit-shots","--car-shots","--shop-shots","--chat-shots","--dome-shots","--cafe-shots"]:
 		if flag in OS.get_cmdline_user_args():
 			dev_mode = true
 	if not dev_mode:
@@ -405,10 +408,11 @@ func _ready() -> void:
 	_radio_refresh()
 	if radio_station > 0 and "--smoke-test" not in OS.get_cmdline_user_args() and "--shots" not in OS.get_cmdline_user_args():
 		_radio_set(radio_station)
-	_show_toast("BONKERS CITY: BOSS NIGHT! 0.85.0: MY DAY is now a full 15 minute day. Menu > GO > My World > START MY DAY. Follow the yellow arrow: morning at home, a destination, lunch, another destination, dinner, your evening, bed.")
+	_show_toast("BONKERS CITY: BOSS NIGHT! 0.86.0: BOSS NIGHT every day (Menu > PLAY > Boss Night for the time): fight tonight's boss at full power even alone, double rewards. Log in 7 days in a row for the SUN DRAGON pet. Invite a friend: Menu > PLAY > Invite friends.")
 	booted = true
 	if OS.get_cmdline_user_args().is_empty():
 		get_tree().create_timer(5.0).timeout.connect(daily.check_in)
+		get_tree().create_timer(7.0).timeout.connect(comeback.web_invite)
 	if "--promo" in OS.get_cmdline_user_args():
 		# Developer-only: films the highlight video (see promo.gd). Never goes online.
 		var pr = load("res://promo.gd").new(self)
@@ -610,6 +614,8 @@ func _ready() -> void:
 		await _city_shots()
 	elif "--daily-shots" in OS.get_cmdline_user_args():
 		await _daily_shots()
+	elif "--comeback-shots" in OS.get_cmdline_user_args():
+		await _comeback_shots()
 	elif "--crate-shots" in OS.get_cmdline_user_args():
 		await _crate_shots()
 	elif "--bake-map" in OS.get_cmdline_user_args():
@@ -2277,6 +2283,10 @@ func _online_handle(text: String) -> void:
 			var inner_s = outer.get("payload",{})
 			if inner_s is Dictionary:
 				_social_msg(inner_s)
+		elif outer is Dictionary and String(outer.get("event","")) == "iv":
+			var inner_i = outer.get("payload",{})
+			if inner_i is Dictionary and comeback != null:
+				comeback.net(inner_i)
 		elif outer is Dictionary and String(outer.get("event","")) == "bz":
 			var inner_b = outer.get("payload",{})
 			if inner_b is Dictionary and int((inner_b as Dictionary).get("u",0)) == 1 and ultimate != null:
@@ -5034,7 +5044,7 @@ func _build_hud() -> void:
 	menu_fx_buttons = [_button("Wings: ON",_menu_stay.bind(_toggle_fx.bind(0))),_button("Star: ON",_menu_stay.bind(_toggle_fx.bind(1))),_button("Ground sigil: ON",_menu_stay.bind(_toggle_fx.bind(2)))]
 	var pages := [
 		["GO",Color("2f8fb8"),[["Map",_menu_go.bind(_open_map)],["Travel",_menu_go.bind(_open_travel)],["Directions",_menu_go.bind(_open_dir)],["Call car",_menu_go.bind(_menu_call_car)],["Quests",_menu_go.bind(_open_quests)],["World portal",_menu_go.bind(paris.go_portal)],["Raid Island",_menu_go.bind(_go_raid)],["My World",_menu_go.bind(_go_my_world)],["Work",_menu_go.bind(_go_work)],["Explore mode",_menu_go.bind(explore.enter)],["Back to my car",_rescue]]],
-		["PLAY",Color("c9612f"),[["World Biosphere Passport",_menu_go.bind(_world_bio_passport)],["Chapters",_open_chapters],["Careers",_open_careers],[mode_button],["Journal",_open_journal],["Album & Pass",_menu_go.bind(_open_pass)],["Achievements",_open_ach],["Daily goals",_menu_go.bind(daily.open)]]],
+		["PLAY",Color("c9612f"),[["World Biosphere Passport",_menu_go.bind(_world_bio_passport)],["Chapters",_open_chapters],["Careers",_open_careers],[mode_button],["Journal",_open_journal],["Album & Pass",_menu_go.bind(_open_pass)],["Achievements",_open_ach],["Daily goals",_menu_go.bind(daily.open)],["Boss Night",_menu_go.bind(comeback.show_info)],["Invite friends",_menu_go.bind(comeback.open)]]],
 		["PROFILE",Color("d08a2f"),[["Wardrobe",_menu_go.bind(_open_wardrobe)],[nick_button],["My level",_show_profile],[menu_fx_buttons[0]],[menu_fx_buttons[1]],[menu_fx_buttons[2]]]],
 		["ME",Color("8a5ad0"),[["My Home",_open_homes],["Garage",_open_garage],["Leaderboard",_open_lb],["Cash log",_show_cash_log],["Group photo",_photo],["Streamer mode",_toggle_streamer]]],
 		["FRIENDS",Color("2fa37a"),[["Chat",_menu_go.bind(_toggle_chat)],["Players & friends",_open_social],[menu_online_button]]],
@@ -7942,6 +7952,8 @@ func _touch_text_focus(pos: Vector2) -> bool:
 	var edits: Array = [chat_edit, nick_edit, social_crew_edit]
 	if my_world != null and my_world.edit != null:
 		edits.append(my_world.edit)
+	if comeback != null and comeback.edit != null:
+		edits.append(comeback.edit)
 	for e in edits:
 		var le: LineEdit = e
 		if le != null and is_instance_valid(le) and le.is_visible_in_tree() and le.get_global_rect().has_point(pos):
@@ -7985,6 +7997,7 @@ func _physics_process(delta: float) -> void:
 		return
 	clock += delta
 	daily.tick(delta)
+	comeback.tick(delta)
 	_treasure_tick(delta)
 	_fm_tick(delta)
 	_update_peds(delta)
@@ -8742,6 +8755,8 @@ func _save_progress() -> void:
 		day_run.save_state(file)
 	if daily != null:
 		daily.save_state(file)
+	if comeback != null:
+		comeback.save_state(file)
 	file.set_value("progress","bio_pass_day",bio_pass_day)
 	file.set_value("progress","pz_streak",pz_streak)
 	file.set_value("progress","pz_total",pz_total)
@@ -8819,6 +8834,8 @@ func _load_progress() -> void:
 			day_run.load_state(file)
 		if daily != null:
 			daily.load_state(file)
+		if comeback != null:
+			comeback.load_state(file)
 		ch_idx = clampi(int(file.get_value("chapters","idx",0)),0,CHAPTERS.size())
 		ch_step = maxi(0,int(file.get_value("chapters","step",0)))
 		# v0.56.2: Chapter 1 gained two intro steps (Dome gate, Ridge Pass); older saves skip past them.
@@ -11055,14 +11072,14 @@ func _pet_shots() -> void:
 		pn.rotation.y = 0.5
 		add_child(pn)
 		_build_pet(pn,k)
-		if k == 3:
+		if k == 3 or k == 5:
 			pn.position.y += 0.75
 		for step in 2:
 			clock += 0.3
 			if pn.has_meta("anim"):
 				_pet_anim(pn,1.0)
 			camera.position = base+(Vector3(1.0,2.0,-3.0) if step == 0 else Vector3(3.2,1.9,-0.8))
-			camera.look_at(base+Vector3(0,0.6+(0.75 if k == 3 else 0.0),0))
+			camera.look_at(base+Vector3(0,0.6+(0.75 if (k == 3 or k == 5) else 0.0),0))
 			for i in 6:
 				await get_tree().process_frame
 			await _save_shot("pet-%d-%d" % [k,step])
@@ -16934,7 +16951,7 @@ func _chat_send_text() -> void:
 		_online_send(_online_pos_frame())
 
 func _typing() -> bool:
-	return (chat_edit != null and chat_edit.has_focus()) or (my_world != null and my_world.typing())
+	return (chat_edit != null and chat_edit.has_focus()) or (my_world != null and my_world.typing()) or (comeback != null and comeback.edit != null and comeback.edit.has_focus())
 
 func _say(k: int) -> void:
 	if clock-chat_last_say < 1.2:
@@ -21019,6 +21036,85 @@ func _build_quick_props() -> void:
 			(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		quick_props.append(n)
 	_quick_props_refresh()
+
+func _comeback_shots() -> void:
+	# Developer-only (v0.86): the 7-day streak prize, Boss Night and invite codes. Restores the save afterwards.
+	await get_tree().create_timer(2.0).timeout
+	var save_existed := FileAccess.file_exists(SAVE_PATH)
+	var save_bytes := FileAccess.get_file_as_bytes(SAVE_PATH) if save_existed else PackedByteArray()
+	crate_open = false
+	if crate_root != null:
+		crate_root.hide()
+	paused = false
+	driving = false
+	player.show()
+	daily.streak = 0
+	daily.last_login = ""
+	pet_own = 1
+	for d in 7:
+		daily.test_day = "2026-12-%02d" % (1+d)
+		daily.check_in()
+		if d == 5:
+			print("CB day6 streak=",daily.streak," pet=",(pet_own >> 5) & 1)
+	print("CB day7 streak=",daily.streak," pet=",(pet_own >> 5) & 1)
+	daily.open()
+	await _save_shot("cb-1-streak")
+	daily.close()
+	pet_on = 5
+	await get_tree().create_timer(9.0).timeout
+	walk_view = 1
+	_apply_view()
+	for f in 40:
+		await get_tree().physics_frame
+	_follow_camera(1.0)
+	await _save_shot("cb-2-sun-dragon")
+	market_kind = 1
+	_refresh_market()
+	_open_panel(market_panel)
+	for f in 4:
+		await get_tree().process_frame
+	if market_list.get_parent() is ScrollContainer:
+		(market_list.get_parent() as ScrollContainer).scroll_vertical = 9999
+	await _save_shot("cb-2b-pet-shop")
+	market_panel.hide()
+	var base := floorf(Time.get_unix_time_from_system()/86400.0)*86400.0+float(comeback.NIGHT_UTC_HOUR)*3600.0
+	comeback.test_now = base-1500.0
+	print("CB before on=",comeback.on()," until=",int(comeback.until())," | ",comeback.info_line())
+	comeback.sec = 1.0
+	comeback.tick(0.1)
+	comeback.test_now = base+600.0
+	comeback.sec = 1.0
+	comeback.tick(0.1)
+	var ci: int = comeback.city()
+	print("CB during on=",comeback.on()," city=",ci," need=",paris.list[ci].cu.need()," other=",paris.list[(ci+1) % paris.list.size()].cu.need()," banner=",comeback.layer != null and comeback.layer.visible," | ",comeback.info_line())
+	await _save_shot("cb-3-boss-night")
+	comeback.test_now = base+3700.0
+	comeback.sec = 1.0
+	comeback.tick(0.1)
+	print("CB after on=",comeback.on()," banner=",comeback.layer != null and comeback.layer.visible," next city=",comeback.city())
+	var code: String = comeback.my_code()
+	print("CB code=",code," own=",comeback.use_code(code,true)," short=",comeback.use_code("12",true))
+	var c1 := cash
+	print("CB use=",comeback.use_code("ab12cd",true)," gain=",cash-c1," again=",comeback.use_code("AAAAAA",true))
+	c1 = cash
+	comeback.net({"a":"claim","c":code,"u":"pfriend1","n":"Mia"})
+	comeback.net({"a":"claim","c":code,"u":"pfriend1","n":"Mia"})
+	comeback.net({"a":"claim","c":"ZZZZZZ","u":"pfriend2","n":"Bo"})
+	comeback.net({"a":"claim","c":code,"u":_uid(),"n":"Me"})
+	print("CB inviter gain=",cash-c1," invited=",comeback.invited.size())
+	comeback.net({"a":"ok","to":_uid(),"u":"pother"})
+	print("CB ack=",comeback.inv_ack)
+	comeback.invited_by = ""
+	comeback.open()
+	await _save_shot("cb-4-invite")
+	if save_existed:
+		var restored := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
+		restored.store_buffer(save_bytes)
+		restored.close()
+	elif FileAccess.file_exists(SAVE_PATH):
+		DirAccess.remove_absolute(SAVE_PATH)
+	print("CB_DONE")
+	get_tree().quit()
 
 func _daily_shots() -> void:
 	await get_tree().process_frame
@@ -27480,7 +27576,7 @@ func _lb_refresh_ui() -> void:
 # ---------- v0.34: Neon Market (gear for your avatar, pets from level 20) and the hoverboard ----------
 # [name, price, level needed]
 const GEAR := [["Nothing",0,1],["Neon Visor",1500,1],["Glow Headphones",2500,1],["Golden Halo",6000,10],["Jetpack",12000,12],["Angel Wings",20000,15],["Royal Crown",40000,18]]
-const PETS := [["No pet",0,20],["Robo Pup",50000,20],["Hover Cat",75000,20],["Mini Dragon",150000,20],["Star Fox",250000,20]]
+const PETS := [["No pet",0,20],["Robo Pup",50000,20],["Hover Cat",75000,20],["Mini Dragon",150000,20],["Star Fox",250000,20],["Sun Dragon",0,0,"streak"]]
 const PET_LEVEL := 20
 const MARKET := [
 	{"name":"NEON OUTFITTERS","pos":Vector3(11.5,0,-9.6),"kind":0,"col":Color("4fe3ff"),"trim":Color("ff5fd2"),"menu":"VISORS · HALOS\nJETPACKS · WINGS"},
@@ -27575,7 +27671,7 @@ func _build_market() -> void:
 		var pn := Node3D.new()
 		pn.position = spot+Vector3(0,0.3,0)
 		pn.rotation.y = PI/2.0
-		if k == 3:
+		if k == 3 or k == 5:
 			pn.position.y += 0.7
 		root.add_child(pn)
 		_build_pet(pn,k)
@@ -27671,7 +27767,8 @@ func _build_pet(node: Node3D, idx: int) -> void:
 	if node.has_meta("anim"):
 		node.remove_meta("anim")
 	var anim := {}
-	match idx:
+	var kind := 3 if idx == 5 else idx   # v0.86: the Sun Dragon is the Mini Dragon in gold
+	match kind:
 		1:
 			# Robo Pup: pearl body, visor face, wagging antenna tail, chrome legs with glowing joints.
 			var pearl := _fc_pearl()
@@ -27800,8 +27897,34 @@ func _build_pet(node: Node3D, idx: int) -> void:
 			_fc_part(tp,_fc_sphere(0.14),Vector3(0,0.12,0.18),_pet_m(o,0.7),Vector3(0.9,0.9,1.9)).rotation.x = -0.5
 			_fc_part(tp,_fc_sphere(0.1),Vector3(0,0.3,0.4),_pet_m(w,0.7),Vector3(0.9,0.9,1.2))
 			anim["tail"] = tp
+	if idx == 5:
+		_pet_gild(node)
 	if not anim.is_empty():
 		node.set_meta("anim",anim)
+
+func _pet_gild(node: Node3D) -> void:
+	# v0.86: the Sun Dragon (the 7-day streak prize, never sold): a gold body with flame wings and spikes and a halo.
+	# Eyes and other black, white or grey parts keep their colour.
+	for n in node.find_children("*","MeshInstance3D",true,false):
+		var mi: MeshInstance3D = n
+		var m = mi.material_override
+		if not (m is StandardMaterial3D):
+			continue
+		var c: Color = (m as StandardMaterial3D).albedo_color
+		if c.s < 0.18:
+			continue
+		var d: StandardMaterial3D = (m as StandardMaterial3D).duplicate()
+		var warm := c.h < 0.2 or c.h > 0.9          # the Mini Dragon's orange and yellow parts: wings, spikes, belly
+		var tone := Color("ff5a14") if warm else Color("f2b21a")
+		d.albedo_color = Color(tone.darkened(clampf(0.45-c.v*0.5,0.0,0.4)),c.a)
+		d.metallic = 0.25 if warm else 0.7
+		d.roughness = 0.4 if warm else 0.28
+		d.emission_enabled = true
+		d.emission = Color("ff7a1a") if warm else Color("c98a10")
+		d.emission_energy_multiplier = 0.9 if warm else 0.25
+		mi.material_override = d
+	var halo := _fc_part(node,_fc_torus(0.22,0.27),Vector3(0,1.0,-0.28),_fc_glow(Color("ff9a2a")))
+	halo.rotation.x = 0.2
 
 func _pet_nose() -> SphereMesh:
 	return _fc_sphere(0.035)
@@ -27861,7 +27984,7 @@ func _market_tick(delta: float) -> void:
 			pet_node.position = pet_node.position.lerp(want,minf(1.0,delta*(3.0+far*0.3)))
 		if far > 0.15:
 			pet_node.rotation.y = lerp_angle(pet_node.rotation.y,atan2(-d.x,-d.y),minf(1.0,delta*8.0))
-		pet_node.position.y = want.y+absf(sin(clock*9.0))*0.08*clampf(far,0.0,1.0)+(sin(clock*2.0)*0.05 if pet_on == 2 else 0.0)+(0.75+sin(clock*2.6)*0.08 if pet_on == 3 else 0.0)+(0.2 if pet_on == 2 else 0.0)
+		pet_node.position.y = want.y+absf(sin(clock*9.0))*0.08*clampf(far,0.0,1.0)+(sin(clock*2.0)*0.05 if pet_on == 2 else 0.0)+(0.75+sin(clock*2.6)*0.08 if (pet_on == 3 or pet_on == 5) else 0.0)+(0.2 if pet_on == 2 else 0.0)
 		pet_node.visible = not eye_view
 		if pet_node.has_meta("anim"):
 			_pet_anim(pet_node,far)
@@ -27928,6 +28051,9 @@ func _refresh_market() -> void:
 		row.add_theme_constant_override("separation",10)
 		market_list.add_child(row)
 		var price := "free" if int(e[1]) == 0 else _money(int(e[1]))
+		var prize := pets and e.size() > 3
+		if prize:
+			price = "7-day streak prize: cannot be bought (your streak: day %d)" % int(daily.streak)
 		var lab := _label("%s\n%s%s" % [String(e[0]),price,"" if lv >= need or i == 0 else "  ·  needs level %d" % need],18,Color("ffd86a") if on else Color("fff5dc"))
 		lab.custom_minimum_size.x = 420
 		row.add_child(lab)
@@ -27942,6 +28068,8 @@ func _refresh_market() -> void:
 		elif owned:
 			txt = "WEAR" if not pets else "BRING"
 			c = Color("1f6f8b")
+		elif prize:
+			txt = "DAY 7 PRIZE"
 		elif lv < need:
 			txt = "LOCKED"
 		else:
@@ -27961,6 +28089,9 @@ func _market_pick(i: int) -> void:
 	var list: Array = PETS if pets else GEAR
 	var e: Array = list[i]
 	var owned := ((pet_own if pets else gear_own) & (1 << i)) != 0
+	if not owned and pets and e.size() > 3:
+		_show_toast("%s is the prize for a 7-day login streak. You are on day %d: come back every day!" % [String(e[0]),int(daily.streak)])
+		return
 	if not owned:
 		if _level() < int(e[2]):
 			_show_toast("%s unlocks at level %d." % [String(e[0]),int(e[2])])

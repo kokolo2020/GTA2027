@@ -70,3 +70,4 @@ Note usage % (Claude: Settings > Usage) before and after each release. One line 
 | 0.83.2 | | | | Claude-built (LEAVE button on Raid Island) |
 | 0.84.0 | | | | Claude-built (My Day, home, five day jobs, hands-on barista) |
 | 0.85.0 | | | | Claude-built (15 minute My Day, arrows, hospital and gym, stream chips hidden) |
+| 0.86.0 | | | | Claude-built (daily Boss Night, 7-day streak Sun Dragon pet, invite codes) |

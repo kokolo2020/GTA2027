@@ -21,6 +21,8 @@ var ultimate   # v0.77: THE WORLD EATER, the Ultimate boss at the Harbor Dome (u
 const Explore := preload("res://explore.gd")
 const Daily := preload("res://daily.gd")
 const Comeback := preload("res://comeback.gd")
+const CafeInside := preload("res://cafe_inside.gd")
+var cafe_in   # v0.87: the Roastery interior and its daily cafe quests (cafe_inside.gd)
 var comeback   # v0.86: Boss Night and invite codes (comeback.gd)
 var daily   # v0.66: daily goals and login streak (daily.gd)
 var explore   # v0.62: free camera Explore mode (explore.gd)
@@ -362,6 +364,7 @@ func _ready() -> void:
 	explore = Explore.new(self)
 	daily = Daily.new(self)
 	comeback = Comeback.new(self)
+	cafe_in = CafeInside.new(self)
 	paris.build_hub()
 	if not OS.get_environment("HC_SKIP").contains("galleria"):
 		_build_galleria()
@@ -393,7 +396,7 @@ func _ready() -> void:
 	_refresh_checkpoints()
 	road_barrier.build()
 	var dev_mode := "--world-bio-check" in OS.get_cmdline_user_args() or "--world-bio-shots" in OS.get_cmdline_user_args() or "--dome-shots" in OS.get_cmdline_user_args() or "--africa-shots" in OS.get_cmdline_user_args()
-	for flag in ["--comeback-shots","--barista-shots","--dayrun-shots","--jobs-shots","--myworld-shots","--raid-shots","--exotic-shots","--legend-shots","--boss-shots","--smoke-test","--nav-check","--home-check","--shots","--people-shots","--skyline-shots","--view-shots","--levelup-shots","--stadium-shots","--bake-map","--guide-shots","--hub-shots","--nick-shots","--civic-shots","--race-shots","--follow-shots","--v23-shots","--crate-shots","--daily-shots","--expand-shots","--city-shots","--sky-check","--road-check","--roads-dump","--barrier-shots","--style-shots","--outfit-shots","--car-shots","--shop-shots","--chat-shots","--dome-shots","--cafe-shots"]:
+	for flag in ["--cafein-shots","--comeback-shots","--barista-shots","--dayrun-shots","--jobs-shots","--myworld-shots","--raid-shots","--exotic-shots","--legend-shots","--boss-shots","--smoke-test","--nav-check","--home-check","--shots","--people-shots","--skyline-shots","--view-shots","--levelup-shots","--stadium-shots","--bake-map","--guide-shots","--hub-shots","--nick-shots","--civic-shots","--race-shots","--follow-shots","--v23-shots","--crate-shots","--daily-shots","--expand-shots","--city-shots","--sky-check","--road-check","--roads-dump","--barrier-shots","--style-shots","--outfit-shots","--car-shots","--shop-shots","--chat-shots","--dome-shots","--cafe-shots"]:
 		if flag in OS.get_cmdline_user_args():
 			dev_mode = true
 	if not dev_mode:
@@ -408,7 +411,7 @@ func _ready() -> void:
 	_radio_refresh()
 	if radio_station > 0 and "--smoke-test" not in OS.get_cmdline_user_args() and "--shots" not in OS.get_cmdline_user_args():
 		_radio_set(radio_station)
-	_show_toast("BONKERS CITY: BOSS NIGHT! 0.86.0: BOSS NIGHT every day (Menu > PLAY > Boss Night for the time): fight tonight's boss at full power even alone, double rewards. Log in 7 days in a row for the SUN DRAGON pet. Invite a friend: Menu > PLAY > Invite friends.")
+	_show_toast("BONKERS CITY: BOSS NIGHT! 0.87.0: WALK INTO THE ROASTERY. A real coffee shop interior with three new cafe quests every day: order, pay, sit and drink, meet Mia, help in the rush. Use the lit doorway beside the Roastery in the Harbor Dome, or Menu > GO > Cafe.")
 	booted = true
 	if OS.get_cmdline_user_args().is_empty():
 		get_tree().create_timer(5.0).timeout.connect(daily.check_in)
@@ -616,6 +619,8 @@ func _ready() -> void:
 		await _daily_shots()
 	elif "--comeback-shots" in OS.get_cmdline_user_args():
 		await _comeback_shots()
+	elif "--cafein-shots" in OS.get_cmdline_user_args():
+		await _cafein_shots()
 	elif "--crate-shots" in OS.get_cmdline_user_args():
 		await _crate_shots()
 	elif "--bake-map" in OS.get_cmdline_user_args():
@@ -2204,7 +2209,7 @@ func _online_pos_frame() -> Dictionary:
 		"i":online_id,"n":online_name,
 		"x":snappedf(body.position.x,0.01),"y":snappedf(body.position.y,0.01),"z":snappedf(body.position.z,0.01),
 		"r":snappedf(body.rotation.y,0.01),"c":car_id,"d":1 if driving else 0,"t":online_role,"l":_level(),
-		"s":seat_id,"q":my_bubble,"qn":my_bubble_n,"qt":(my_text if clock-my_text_t < 4.0 else ""),"qc":1 if my_bubble_crew else 0,"e":my_emote,"en":my_emote_n,"rc":1 if race_car else 0,"cr":crew_name,"cc":crew_color,"k":kindness,"at":_my_ach_tier(),"ac":ach_got.size(),"av":[av_shirt,av_pants,av_hat,gear_on | 128,pet_on],"lk":_look_pack(look),"st":1 if streamer_on else 0,"wr":world_bio.rank_index() if world_bio != null else 0,"we":bool(world_bio.state.world) if world_bio != null else false}
+		"s":(seat_id if (cafe_in == null or seat_id < int(cafe_in.seat0)) else -1),"q":my_bubble,"qn":my_bubble_n,"qt":(my_text if clock-my_text_t < 4.0 else ""),"qc":1 if my_bubble_crew else 0,"e":my_emote,"en":my_emote_n,"rc":1 if race_car else 0,"cr":crew_name,"cc":crew_color,"k":kindness,"at":_my_ach_tier(),"ac":ach_got.size(),"av":[av_shirt,av_pants,av_hat,gear_on | 128,pet_on],"lk":_look_pack(look),"st":1 if streamer_on else 0,"wr":world_bio.rank_index() if world_bio != null else 0,"we":bool(world_bio.state.world) if world_bio != null else false}
 	return {"topic":ONLINE_TOPIC,"event":"broadcast","payload":{"type":"broadcast","event":"pos","payload":payload},"ref":str(_online_next_ref()),"join_ref":"1"}
 
 func _online_tick(delta: float) -> void:
@@ -2530,7 +2535,7 @@ func _online_update_peers(delta: float) -> void:
 		var node: Node3D = peer["node"]
 		var target: Vector3 = peer["target"]
 		var pseat := int(peer.get("seat",-1))
-		if pseat >= 0 and not peer["driving"]:
+		if pseat >= 0 and pseat < hub_seats.size() and not peer["driving"]:
 			# Seated players are drawn in their chair.
 			var st: Dictionary = hub_seats[pseat]
 			node.position = st["pos"]
@@ -5043,7 +5048,7 @@ func _build_hud() -> void:
 	menu_screen_button = _button("Screen: Clean",_menu_stay.bind(_toggle_clean_hud))
 	menu_fx_buttons = [_button("Wings: ON",_menu_stay.bind(_toggle_fx.bind(0))),_button("Star: ON",_menu_stay.bind(_toggle_fx.bind(1))),_button("Ground sigil: ON",_menu_stay.bind(_toggle_fx.bind(2)))]
 	var pages := [
-		["GO",Color("2f8fb8"),[["Map",_menu_go.bind(_open_map)],["Travel",_menu_go.bind(_open_travel)],["Directions",_menu_go.bind(_open_dir)],["Call car",_menu_go.bind(_menu_call_car)],["Quests",_menu_go.bind(_open_quests)],["World portal",_menu_go.bind(paris.go_portal)],["Raid Island",_menu_go.bind(_go_raid)],["My World",_menu_go.bind(_go_my_world)],["Work",_menu_go.bind(_go_work)],["Explore mode",_menu_go.bind(explore.enter)],["Back to my car",_rescue]]],
+		["GO",Color("2f8fb8"),[["Map",_menu_go.bind(_open_map)],["Travel",_menu_go.bind(_open_travel)],["Directions",_menu_go.bind(_open_dir)],["Call car",_menu_go.bind(_menu_call_car)],["Quests",_menu_go.bind(_open_quests)],["World portal",_menu_go.bind(paris.go_portal)],["Raid Island",_menu_go.bind(_go_raid)],["My World",_menu_go.bind(_go_my_world)],["Cafe",_menu_go.bind(cafe_in.go)],["Work",_menu_go.bind(_go_work)],["Explore mode",_menu_go.bind(explore.enter)],["Back to my car",_rescue]]],
 		["PLAY",Color("c9612f"),[["World Biosphere Passport",_menu_go.bind(_world_bio_passport)],["Chapters",_open_chapters],["Careers",_open_careers],[mode_button],["Journal",_open_journal],["Album & Pass",_menu_go.bind(_open_pass)],["Achievements",_open_ach],["Daily goals",_menu_go.bind(daily.open)],["Boss Night",_menu_go.bind(comeback.show_info)],["Invite friends",_menu_go.bind(comeback.open)]]],
 		["PROFILE",Color("d08a2f"),[["Wardrobe",_menu_go.bind(_open_wardrobe)],[nick_button],["My level",_show_profile],[menu_fx_buttons[0]],[menu_fx_buttons[1]],[menu_fx_buttons[2]]]],
 		["ME",Color("8a5ad0"),[["My Home",_open_homes],["Garage",_open_garage],["Leaderboard",_open_lb],["Cash log",_show_cash_log],["Group photo",_photo],["Streamer mode",_toggle_streamer]]],
@@ -8170,6 +8175,9 @@ func _follow_camera(weight: float) -> void:
 		var eye_y := 0.82 if seat_id < 0 else 0.82-(0.86-(float(hub_seats[seat_id]["h"])+0.06))
 		camera.global_transform = player.global_transform*Transform3D(Basis.from_euler(Vector3(look_pitch,0,0)),Vector3(0,eye_y,-0.12))
 		return
+	if seat_id >= 0 and cafe_in != null and seat_id >= int(cafe_in.seat0):
+		cafe_in.seat_camera(weight)
+		return
 	if walk_view == 0 and not driving and seat_id < 0:
 		_follow_walk_camera(weight)
 		return
@@ -8757,6 +8765,8 @@ func _save_progress() -> void:
 		daily.save_state(file)
 	if comeback != null:
 		comeback.save_state(file)
+	if cafe_in != null:
+		cafe_in.save_state(file)
 	file.set_value("progress","bio_pass_day",bio_pass_day)
 	file.set_value("progress","pz_streak",pz_streak)
 	file.set_value("progress","pz_total",pz_total)
@@ -8836,6 +8846,8 @@ func _load_progress() -> void:
 			daily.load_state(file)
 		if comeback != null:
 			comeback.load_state(file)
+		if cafe_in != null:
+			cafe_in.load_state(file)
 		ch_idx = clampi(int(file.get_value("chapters","idx",0)),0,CHAPTERS.size())
 		ch_step = maxi(0,int(file.get_value("chapters","step",0)))
 		# v0.56.2: Chapter 1 gained two intro steps (Dome gate, Ridge Pass); older saves skip past them.
@@ -14490,6 +14502,10 @@ func _guide_target() -> Variant:
 		var jt = day_jobs.guide()
 		if jt != null:
 			return jt
+	if cafe_in != null:
+		var ct = cafe_in.guide()
+		if ct != null:
+			return ct
 	if day_run != null and day_run.step >= 0 and not driving:
 		var dt = day_run.guide()
 		if dt != null:
@@ -21037,6 +21053,104 @@ func _build_quick_props() -> void:
 		quick_props.append(n)
 	_quick_props_refresh()
 
+func _cafein_shots() -> void:
+	# Developer-only (v0.87): the Roastery interior and a scripted run of today's three cafe quests. Restores the save.
+	await get_tree().create_timer(2.0).timeout
+	var save_existed := FileAccess.file_exists(SAVE_PATH)
+	var save_bytes := FileAccess.get_file_as_bytes(SAVE_PATH) if save_existed else PackedByteArray()
+	crate_open = false
+	if crate_root != null:
+		crate_root.hide()
+	paused = false
+	driving = false
+	player.show()
+	var ci = cafe_in
+	ci.test_day = OS.get_environment("HC_CAFE_DAY") if OS.get_environment("HC_CAFE_DAY") != "" else "2026-12-05"
+	ci.day = ""
+	ci.build_door()
+	var da: Vector3 = ci.door_at
+	var to_hub: Vector3 = HUB_C-da
+	to_hub.y = 0.0
+	to_hub = to_hub.normalized()
+	ci.armed = false
+	player.position = da+to_hub*6.5+Vector3(0,0.9,0)
+	player.rotation.y = atan2(to_hub.x,to_hub.z)
+	cam_yaw = player.rotation.y
+	for f in 30:
+		await get_tree().physics_frame
+	var hidden: Array = []
+	for ch in get_children():
+		if ch is CanvasLayer and (ch as CanvasLayer).visible:
+			hidden.append(ch)
+			(ch as CanvasLayer).hide()
+	cam_lock = true
+	camera.position = da+to_hub*7.5+Vector3(1.5,2.4,0)
+	camera.look_at(da+Vector3(0,1.7,0))
+	await _save_shot("ci-0-door")
+	cam_lock = false
+	ci.go()
+	for f in 40:
+		await get_tree().physics_frame
+	print("CI inside=",ci.inside()," floor=",player.is_on_floor()," y=",snappedf(player.position.y-ci.C.y,0.01)," q=",ci.q," ids=",ci.ids)
+	_follow_camera(1.0)
+	await _save_shot("ci-1-arrive")
+	cam_lock = true
+	var views := [["ci-2-room",Vector3(0.5,3.0,5.6),Vector3(-1.5,1.0,-2.5)],["ci-3-counter",Vector3(-1.2,1.9,0.4),Vector3(-4.2,1.4,-4.5)],["ci-4-tables",Vector3(-2.5,2.1,1.2),Vector3(5.5,0.9,0.4)],["ci-5-sofa",Vector3(-1.2,1.9,0.6),Vector3(-6.4,0.8,3.2)],["ci-6-window",Vector3(2.0,1.7,-4.5),Vector3(7.5,1.3,1.0)]]
+	for v in views:
+		camera.position = ci.C+(v[1] as Vector3)
+		camera.look_at(ci.C+(v[2] as Vector3))
+		await _save_shot(String(v[0]))
+	cam_lock = false
+	for ch in hidden:
+		(ch as CanvasLayer).show()
+	await get_tree().create_timer(7.0).timeout
+	var guard := 0
+	var shot := {}
+	while not (ci.left_today() as Array).is_empty() and guard < 500:
+		guard += 1
+		if String(ci.q) == "":
+			ci.next_t = 0.0
+			ci.start_next()
+		var tg: Vector3 = ci.target()
+		if int(ci.phase) == 0 and tg != Vector3.INF and seat_id < 0:
+			player.position = tg+Vector3(0.35,0.9,0.35)
+			player.velocity = Vector3.ZERO
+		for f in 5:
+			await get_tree().physics_frame
+		if int(ci.phase) == 1:
+			var S: Dictionary = ci.steps[int(ci.si)]
+			var k := "card-"+String(ci.q)
+			if S.has("opts") and not shot.has(k):
+				shot[k] = true
+				_follow_camera(1.0)
+				await _save_shot("ci-7-"+k)
+			ci.tap(0)
+		elif int(ci.phase) == 2:
+			var S2: Dictionary = ci.steps[int(ci.si)]
+			var k2 := "act-"+String(ci.q)+"-"+String(S2.get("pose","x"))
+			if not shot.has(k2):
+				shot[k2] = true
+				for f in 20:
+					await get_tree().physics_frame
+				_follow_camera(1.0)
+				await _save_shot("ci-8-"+k2)
+			ci.act_t = 0.02
+		for f in 3:
+			await get_tree().physics_frame
+	print("CI done=",ci.done," all_paid=",ci.all_paid," guard=",guard," seat=",seat_id)
+	ci.leave()
+	for f in 20:
+		await get_tree().physics_frame
+	print("CI left: inside=",ci.inside()," dist_door=",snappedf(player.position.distance_to(da),0.1)," floor=",player.is_on_floor())
+	if save_existed:
+		var restored := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
+		restored.store_buffer(save_bytes)
+		restored.close()
+	elif FileAccess.file_exists(SAVE_PATH):
+		DirAccess.remove_absolute(SAVE_PATH)
+	print("CI_DONE")
+	get_tree().quit()
+
 func _comeback_shots() -> void:
 	# Developer-only (v0.86): the 7-day streak prize, Boss Night and invite codes. Restores the save afterwards.
 	await get_tree().create_timer(2.0).timeout
@@ -24375,6 +24489,8 @@ func _biosphere_tick(delta: float) -> void:
 		day_jobs.tick(delta)
 	if day_run != null:
 		day_run.tick(delta)
+	if cafe_in != null:
+		cafe_in.tick(delta)
 	if legend_aura != null:
 		legend_aura.tick(delta)
 	if gq != null:

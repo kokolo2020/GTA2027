@@ -22,6 +22,8 @@ const Explore := preload("res://explore.gd")
 const Daily := preload("res://daily.gd")
 const Comeback := preload("res://comeback.gd")
 const CafeInside := preload("res://cafe_inside.gd")
+const RangeInside := preload("res://range_inside.gd")
+var range_in   # v0.88: the Police Training Range (range_inside.gd)
 var cafe_in   # v0.87: the Roastery interior and its daily cafe quests (cafe_inside.gd)
 var comeback   # v0.86: Boss Night and invite codes (comeback.gd)
 var daily   # v0.66: daily goals and login streak (daily.gd)
@@ -365,6 +367,7 @@ func _ready() -> void:
 	daily = Daily.new(self)
 	comeback = Comeback.new(self)
 	cafe_in = CafeInside.new(self)
+	range_in = RangeInside.new(self)
 	paris.build_hub()
 	if not OS.get_environment("HC_SKIP").contains("galleria"):
 		_build_galleria()
@@ -396,7 +399,7 @@ func _ready() -> void:
 	_refresh_checkpoints()
 	road_barrier.build()
 	var dev_mode := "--world-bio-check" in OS.get_cmdline_user_args() or "--world-bio-shots" in OS.get_cmdline_user_args() or "--dome-shots" in OS.get_cmdline_user_args() or "--africa-shots" in OS.get_cmdline_user_args()
-	for flag in ["--cafein-shots","--comeback-shots","--barista-shots","--dayrun-shots","--jobs-shots","--myworld-shots","--raid-shots","--exotic-shots","--legend-shots","--boss-shots","--smoke-test","--nav-check","--home-check","--shots","--people-shots","--skyline-shots","--view-shots","--levelup-shots","--stadium-shots","--bake-map","--guide-shots","--hub-shots","--nick-shots","--civic-shots","--race-shots","--follow-shots","--v23-shots","--crate-shots","--daily-shots","--expand-shots","--city-shots","--sky-check","--road-check","--roads-dump","--barrier-shots","--style-shots","--outfit-shots","--car-shots","--shop-shots","--chat-shots","--dome-shots","--cafe-shots"]:
+	for flag in ["--range-shots","--cafein-shots","--comeback-shots","--barista-shots","--dayrun-shots","--jobs-shots","--myworld-shots","--raid-shots","--exotic-shots","--legend-shots","--boss-shots","--smoke-test","--nav-check","--home-check","--shots","--people-shots","--skyline-shots","--view-shots","--levelup-shots","--stadium-shots","--bake-map","--guide-shots","--hub-shots","--nick-shots","--civic-shots","--race-shots","--follow-shots","--v23-shots","--crate-shots","--daily-shots","--expand-shots","--city-shots","--sky-check","--road-check","--roads-dump","--barrier-shots","--style-shots","--outfit-shots","--car-shots","--shop-shots","--chat-shots","--dome-shots","--cafe-shots"]:
 		if flag in OS.get_cmdline_user_args():
 			dev_mode = true
 	if not dev_mode:
@@ -411,7 +414,7 @@ func _ready() -> void:
 	_radio_refresh()
 	if radio_station > 0 and "--smoke-test" not in OS.get_cmdline_user_args() and "--shots" not in OS.get_cmdline_user_args():
 		_radio_set(radio_station)
-	_show_toast("BONKERS CITY: BOSS NIGHT! 0.87.0: WALK INTO THE ROASTERY. A real coffee shop interior with three new cafe quests every day: order, pay, sit and drink, meet Mia, help in the rush. Use the lit doorway beside the Roastery in the Harbor Dome, or Menu > GO > Cafe.")
+	_show_toast("BONKERS CITY: BOSS NIGHT! 0.88.0: NEW POLICE TRAINING RANGE beside the Police Station (or Menu > GO > Shooting range). 20 targets, 2 minutes, 30 shots: pop-ups, movers, far ones, and blue friends you must not hit. Bronze, silver and gold medals. Also inside the Roastery: daily cafe quests.")
 	booted = true
 	if OS.get_cmdline_user_args().is_empty():
 		get_tree().create_timer(5.0).timeout.connect(daily.check_in)
@@ -621,6 +624,8 @@ func _ready() -> void:
 		await _comeback_shots()
 	elif "--cafein-shots" in OS.get_cmdline_user_args():
 		await _cafein_shots()
+	elif "--range-shots" in OS.get_cmdline_user_args():
+		await _range_shots()
 	elif "--crate-shots" in OS.get_cmdline_user_args():
 		await _crate_shots()
 	elif "--bake-map" in OS.get_cmdline_user_args():
@@ -5048,7 +5053,7 @@ func _build_hud() -> void:
 	menu_screen_button = _button("Screen: Clean",_menu_stay.bind(_toggle_clean_hud))
 	menu_fx_buttons = [_button("Wings: ON",_menu_stay.bind(_toggle_fx.bind(0))),_button("Star: ON",_menu_stay.bind(_toggle_fx.bind(1))),_button("Ground sigil: ON",_menu_stay.bind(_toggle_fx.bind(2)))]
 	var pages := [
-		["GO",Color("2f8fb8"),[["Map",_menu_go.bind(_open_map)],["Travel",_menu_go.bind(_open_travel)],["Directions",_menu_go.bind(_open_dir)],["Call car",_menu_go.bind(_menu_call_car)],["Quests",_menu_go.bind(_open_quests)],["World portal",_menu_go.bind(paris.go_portal)],["Raid Island",_menu_go.bind(_go_raid)],["My World",_menu_go.bind(_go_my_world)],["Cafe",_menu_go.bind(cafe_in.go)],["Work",_menu_go.bind(_go_work)],["Explore mode",_menu_go.bind(explore.enter)],["Back to my car",_rescue]]],
+		["GO",Color("2f8fb8"),[["Map",_menu_go.bind(_open_map)],["Travel",_menu_go.bind(_open_travel)],["Directions",_menu_go.bind(_open_dir)],["Call car",_menu_go.bind(_menu_call_car)],["Quests",_menu_go.bind(_open_quests)],["World portal",_menu_go.bind(paris.go_portal)],["Raid Island",_menu_go.bind(_go_raid)],["My World",_menu_go.bind(_go_my_world)],["Cafe",_menu_go.bind(cafe_in.go)],["Shooting range",_menu_go.bind(range_in.go)],["Work",_menu_go.bind(_go_work)],["Explore mode",_menu_go.bind(explore.enter)],["Back to my car",_rescue]]],
 		["PLAY",Color("c9612f"),[["World Biosphere Passport",_menu_go.bind(_world_bio_passport)],["Chapters",_open_chapters],["Careers",_open_careers],[mode_button],["Journal",_open_journal],["Album & Pass",_menu_go.bind(_open_pass)],["Achievements",_open_ach],["Daily goals",_menu_go.bind(daily.open)],["Boss Night",_menu_go.bind(comeback.show_info)],["Invite friends",_menu_go.bind(comeback.open)]]],
 		["PROFILE",Color("d08a2f"),[["Wardrobe",_menu_go.bind(_open_wardrobe)],[nick_button],["My level",_show_profile],[menu_fx_buttons[0]],[menu_fx_buttons[1]],[menu_fx_buttons[2]]]],
 		["ME",Color("8a5ad0"),[["My Home",_open_homes],["Garage",_open_garage],["Leaderboard",_open_lb],["Cash log",_show_cash_log],["Group photo",_photo],["Streamer mode",_toggle_streamer]]],
@@ -8767,6 +8772,8 @@ func _save_progress() -> void:
 		comeback.save_state(file)
 	if cafe_in != null:
 		cafe_in.save_state(file)
+	if range_in != null:
+		range_in.save_state(file)
 	file.set_value("progress","bio_pass_day",bio_pass_day)
 	file.set_value("progress","pz_streak",pz_streak)
 	file.set_value("progress","pz_total",pz_total)
@@ -8848,6 +8855,8 @@ func _load_progress() -> void:
 			comeback.load_state(file)
 		if cafe_in != null:
 			cafe_in.load_state(file)
+		if range_in != null:
+			range_in.load_state(file)
 		ch_idx = clampi(int(file.get_value("chapters","idx",0)),0,CHAPTERS.size())
 		ch_step = maxi(0,int(file.get_value("chapters","step",0)))
 		# v0.56.2: Chapter 1 gained two intro steps (Dome gate, Ridge Pass); older saves skip past them.
@@ -21053,6 +21062,142 @@ func _build_quick_props() -> void:
 		quick_props.append(n)
 	_quick_props_refresh()
 
+func _range_shots() -> void:
+	# Developer-only (v0.88): the Police Training Range and a scripted run. Restores the save afterwards.
+	await get_tree().create_timer(2.0).timeout
+	var save_existed := FileAccess.file_exists(SAVE_PATH)
+	var save_bytes := FileAccess.get_file_as_bytes(SAVE_PATH) if save_existed else PackedByteArray()
+	crate_open = false
+	if crate_root != null:
+		crate_root.hide()
+	paused = false
+	driving = false
+	player.show()
+	var ri = range_in
+	ri.test_day = OS.get_environment("HC_RANGE_DAY") if OS.get_environment("HC_RANGE_DAY") != "" else "2026-12-05"
+	ri.day = ""
+	ri.build_door()
+	var da: Vector3 = ri.DOOR_AT
+	ri.armed = false
+	player.position = da+Vector3(2.0,0.9,-6.0)
+	for f in 30:
+		await get_tree().physics_frame
+	var hidden: Array = []
+	for ch in get_children():
+		if ch is CanvasLayer and (ch as CanvasLayer).visible:
+			hidden.append(ch)
+			(ch as CanvasLayer).hide()
+	cam_lock = true
+	camera.position = da+Vector3(4.5,2.6,-9.0)
+	camera.look_at(da+Vector3(0,1.9,0))
+	await _save_shot("ri-0-door")
+	camera.position = da+Vector3(-10.0,7.0,-16.0)
+	camera.look_at(da+Vector3(0,3.0,2.0))
+	await _save_shot("ri-0b-door-wide")
+	cam_lock = false
+	ri.go()
+	for f in 40:
+		await get_tree().physics_frame
+	print("RI inside=",ri.inside()," floor=",player.is_on_floor()," y=",snappedf(player.position.y-ri.C.y,0.01))
+	cam_lock = true
+	var views := [["ri-1-lobby",Vector3(-3.0,2.4,6.9),Vector3(4.5,1.2,10.6)],["ri-2-hall",Vector3(0.0,3.4,10.8),Vector3(0.0,1.6,-6.0)],["ri-3-course",Vector3(-13.5,4.6,5.5),Vector3(4.0,0.8,-6.0)],["ri-4-back",Vector3(12.5,3.0,3.0),Vector3(-6.0,1.5,-10.0)]]
+	ri.t = 0.6
+	ri.spawn_targets()
+	for f in 10:
+		await get_tree().physics_frame
+	ri.move_targets(0.016)
+	for v in views:
+		camera.position = ri.C+(v[1] as Vector3)
+		camera.look_at(ri.C+(v[2] as Vector3))
+		ri.move_targets(0.016)
+		await _save_shot(String(v[0]))
+	ri.clear_targets()
+	cam_lock = false
+	for ch in hidden:
+		(ch as CanvasLayer).show()
+	await get_tree().create_timer(6.0).timeout
+	player.position = ri.C+ri.START+Vector3(0,0.9,0.4)
+	player.rotation.y = 0.0
+	for f in 20:
+		await get_tree().physics_frame
+	_follow_camera(1.0)
+	await _save_shot("ri-5-card")
+	var c0 := cash
+	var view0 := walk_view
+	ri.start_run()
+	for f in 40:
+		await get_tree().physics_frame
+	var fr := 0
+	for d in ri.targets:
+		if bool(d["friendly"]):
+			fr += 1
+	print("RI on=",ri.on," targets=",ri.targets.size()," friendly=",fr," view=",walk_view," fee=",c0-cash)
+	player.position = ri.C+Vector3(0,0.9,5.0)
+	look_pitch = 0.12
+	for f in 20:
+		await get_tree().physics_frame
+	await _save_shot("ri-6-run")
+	print("RI miss up=",ri.shoot_ray(camera.global_position,Vector3.UP)," from start hits=",ri.shoot_ray(camera.global_position,-camera.global_basis.z))
+	# a friend costs time
+	var tl: float = ri.time_left
+	for i in ri.targets.size():
+		if bool(ri.targets[i]["friendly"]):
+			ri.hit_target(i)
+			break
+	print("RI friend penalty=",snappedf(tl-float(ri.time_left),0.1)," hits=",ri.hits)
+	# play the run: for every real target find a clear line of fire and shoot it
+	var blocked := 0
+	for i in ri.targets.size():
+		var d: Dictionary = ri.targets[i]
+		if bool(d["friendly"]) or not bool(d["alive"]):
+			continue
+		var done := false
+		var tries := 0
+		while not done and tries < 140 and bool(ri.on):
+			tries += 1
+			for f in 3:
+				await get_tree().physics_frame
+			if float(d["up"]) < 0.6:
+				continue
+			var tp: Vector3 = ri.C+(d["pos"] as Vector3)
+			for a in 12:
+				var ang := float(a)*TAU/12.0
+				for dist: float in [2.5,5.0,9.0]:
+					var from := Vector3(tp.x+sin(ang)*dist,ri.C.y+1.6,tp.z+cos(ang)*dist)
+					if absf(from.x-ri.C.x) > 14.0 or absf(from.z-ri.C.z) > 10.5:
+						continue
+					if int(ri.shoot_ray(from,tp-from)) == i:
+						ri.shots -= 1
+						ri.hit_target(i)
+						done = true
+						break
+				if done:
+					break
+		if not done:
+			blocked += 1
+	print("RI played: hits=",ri.hits," shots_left=",ri.shots," blocked=",blocked," time_left=",int(ri.time_left))
+	if int(ri.hits) >= int(ri.NEED):
+		ri.end_run("clear")
+	else:
+		ri.end_run("time")
+	for f in 20:
+		await get_tree().physics_frame
+	print("RI end: on=",ri.on," tier=",ri.tier_day," gold=",ri.gold_today()," gain=",cash-c0," view_back=",walk_view == view0," | ",String(ri.result).replace("\n"," / "))
+	_follow_camera(1.0)
+	await _save_shot("ri-7-result")
+	ri.leave()
+	for f in 20:
+		await get_tree().physics_frame
+	print("RI left: inside=",ri.inside()," dist_door=",snappedf(player.position.distance_to(da),0.1)," floor=",player.is_on_floor())
+	if save_existed:
+		var restored := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
+		restored.store_buffer(save_bytes)
+		restored.close()
+	elif FileAccess.file_exists(SAVE_PATH):
+		DirAccess.remove_absolute(SAVE_PATH)
+	print("RI_DONE")
+	get_tree().quit()
+
 func _cafein_shots() -> void:
 	# Developer-only (v0.87): the Roastery interior and a scripted run of today's three cafe quests. Restores the save.
 	await get_tree().create_timer(2.0).timeout
@@ -24491,6 +24636,8 @@ func _biosphere_tick(delta: float) -> void:
 		day_run.tick(delta)
 	if cafe_in != null:
 		cafe_in.tick(delta)
+	if range_in != null:
+		range_in.tick(delta)
 	if legend_aura != null:
 		legend_aura.tick(delta)
 	if gq != null:

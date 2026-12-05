@@ -75,7 +75,8 @@ func city() -> int:
 	return int(floorf(s/86400.0)) % n
 
 func night_in(world_idx: int) -> bool:
-	return on() and world_idx == city()
+	# Scripted checks (started with flags) never see a Boss Night, whatever the clock says, so they stay repeatable.
+	return live() and on() and world_idx == city()
 
 func city_name() -> String:
 	if g.paris == null or (g.paris.list as Array).is_empty():

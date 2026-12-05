@@ -310,7 +310,9 @@ func need() -> int:
 	return 1 if (g.comeback != null and g.comeback.night_in(idx)) else BOSS_NEED
 
 func power() -> float:
-	return POWER if players_here() >= need() else 1.0
+	# v0.88: a gold medal at the Police Training Range today adds 10% to your boss damage.
+	var gold: float = 1.1 if (g.range_in != null and g.range_in.gold_today()) else 1.0
+	return (POWER if players_here() >= need() else 1.0)*gold
 
 # ---------- the infected that roam the city ----------
 func bases() -> Array:

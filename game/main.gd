@@ -23,6 +23,8 @@ const Daily := preload("res://daily.gd")
 const Comeback := preload("res://comeback.gd")
 const CafeInside := preload("res://cafe_inside.gd")
 const RangeInside := preload("res://range_inside.gd")
+const MallInside := preload("res://mall_inside.gd")
+var mall_in   # v0.89: Civic Mall, inside (mall_inside.gd)
 var range_in   # v0.88: the Police Training Range (range_inside.gd)
 var cafe_in   # v0.87: the Roastery interior and its daily cafe quests (cafe_inside.gd)
 var comeback   # v0.86: Boss Night and invite codes (comeback.gd)
@@ -368,6 +370,7 @@ func _ready() -> void:
 	comeback = Comeback.new(self)
 	cafe_in = CafeInside.new(self)
 	range_in = RangeInside.new(self)
+	mall_in = MallInside.new(self)
 	paris.build_hub()
 	if not OS.get_environment("HC_SKIP").contains("galleria"):
 		_build_galleria()
@@ -399,7 +402,7 @@ func _ready() -> void:
 	_refresh_checkpoints()
 	road_barrier.build()
 	var dev_mode := "--world-bio-check" in OS.get_cmdline_user_args() or "--world-bio-shots" in OS.get_cmdline_user_args() or "--dome-shots" in OS.get_cmdline_user_args() or "--africa-shots" in OS.get_cmdline_user_args()
-	for flag in ["--range-shots","--cafein-shots","--comeback-shots","--barista-shots","--dayrun-shots","--jobs-shots","--myworld-shots","--raid-shots","--exotic-shots","--legend-shots","--boss-shots","--smoke-test","--nav-check","--home-check","--shots","--people-shots","--skyline-shots","--view-shots","--levelup-shots","--stadium-shots","--bake-map","--guide-shots","--hub-shots","--nick-shots","--civic-shots","--race-shots","--follow-shots","--v23-shots","--crate-shots","--daily-shots","--expand-shots","--city-shots","--sky-check","--road-check","--roads-dump","--barrier-shots","--style-shots","--outfit-shots","--car-shots","--shop-shots","--chat-shots","--dome-shots","--cafe-shots"]:
+	for flag in ["--mall-shots","--range-shots","--cafein-shots","--comeback-shots","--barista-shots","--dayrun-shots","--jobs-shots","--myworld-shots","--raid-shots","--exotic-shots","--legend-shots","--boss-shots","--smoke-test","--nav-check","--home-check","--shots","--people-shots","--skyline-shots","--view-shots","--levelup-shots","--stadium-shots","--bake-map","--guide-shots","--hub-shots","--nick-shots","--civic-shots","--race-shots","--follow-shots","--v23-shots","--crate-shots","--daily-shots","--expand-shots","--city-shots","--sky-check","--road-check","--roads-dump","--barrier-shots","--style-shots","--outfit-shots","--car-shots","--shop-shots","--chat-shots","--dome-shots","--cafe-shots"]:
 		if flag in OS.get_cmdline_user_args():
 			dev_mode = true
 	if not dev_mode:
@@ -414,7 +417,7 @@ func _ready() -> void:
 	_radio_refresh()
 	if radio_station > 0 and "--smoke-test" not in OS.get_cmdline_user_args() and "--shots" not in OS.get_cmdline_user_args():
 		_radio_set(radio_station)
-	_show_toast("BONKERS CITY: BOSS NIGHT! 0.88.0: NEW POLICE TRAINING RANGE beside the Police Station (or Menu > GO > Shooting range). 20 targets, 2 minutes, 30 shots: pop-ups, movers, far ones, and blue friends you must not hit. Bronze, silver and gold medals. Also inside the Roastery: daily cafe quests.")
+	_show_toast("BONKERS CITY: BOSS NIGHT! 0.89.0: CIVIC MALL IS OPEN. Walk in at Civic Mall (or Menu > GO > Mall): a new plush every day, two pets sold nowhere else, furniture for My Home, snacks, a deal of the day and three mall quests a day. Also: the Police Training Range and the Roastery cafe quests.")
 	booted = true
 	if OS.get_cmdline_user_args().is_empty():
 		get_tree().create_timer(5.0).timeout.connect(daily.check_in)
@@ -626,6 +629,8 @@ func _ready() -> void:
 		await _cafein_shots()
 	elif "--range-shots" in OS.get_cmdline_user_args():
 		await _range_shots()
+	elif "--mall-shots" in OS.get_cmdline_user_args():
+		await _mall_shots()
 	elif "--crate-shots" in OS.get_cmdline_user_args():
 		await _crate_shots()
 	elif "--bake-map" in OS.get_cmdline_user_args():
@@ -5053,7 +5058,7 @@ func _build_hud() -> void:
 	menu_screen_button = _button("Screen: Clean",_menu_stay.bind(_toggle_clean_hud))
 	menu_fx_buttons = [_button("Wings: ON",_menu_stay.bind(_toggle_fx.bind(0))),_button("Star: ON",_menu_stay.bind(_toggle_fx.bind(1))),_button("Ground sigil: ON",_menu_stay.bind(_toggle_fx.bind(2)))]
 	var pages := [
-		["GO",Color("2f8fb8"),[["Map",_menu_go.bind(_open_map)],["Travel",_menu_go.bind(_open_travel)],["Directions",_menu_go.bind(_open_dir)],["Call car",_menu_go.bind(_menu_call_car)],["Quests",_menu_go.bind(_open_quests)],["World portal",_menu_go.bind(paris.go_portal)],["Raid Island",_menu_go.bind(_go_raid)],["My World",_menu_go.bind(_go_my_world)],["Cafe",_menu_go.bind(cafe_in.go)],["Shooting range",_menu_go.bind(range_in.go)],["Work",_menu_go.bind(_go_work)],["Explore mode",_menu_go.bind(explore.enter)],["Back to my car",_rescue]]],
+		["GO",Color("2f8fb8"),[["Map",_menu_go.bind(_open_map)],["Travel",_menu_go.bind(_open_travel)],["Directions",_menu_go.bind(_open_dir)],["Call car",_menu_go.bind(_menu_call_car)],["Quests",_menu_go.bind(_open_quests)],["World portal",_menu_go.bind(paris.go_portal)],["Raid Island",_menu_go.bind(_go_raid)],["My World",_menu_go.bind(_go_my_world)],["Cafe",_menu_go.bind(cafe_in.go)],["Shooting range",_menu_go.bind(range_in.go)],["Mall",_menu_go.bind(mall_in.go)],["Work",_menu_go.bind(_go_work)],["Explore mode",_menu_go.bind(explore.enter)],["Back to my car",_rescue]]],
 		["PLAY",Color("c9612f"),[["World Biosphere Passport",_menu_go.bind(_world_bio_passport)],["Chapters",_open_chapters],["Careers",_open_careers],[mode_button],["Journal",_open_journal],["Album & Pass",_menu_go.bind(_open_pass)],["Achievements",_open_ach],["Daily goals",_menu_go.bind(daily.open)],["Boss Night",_menu_go.bind(comeback.show_info)],["Invite friends",_menu_go.bind(comeback.open)]]],
 		["PROFILE",Color("d08a2f"),[["Wardrobe",_menu_go.bind(_open_wardrobe)],[nick_button],["My level",_show_profile],[menu_fx_buttons[0]],[menu_fx_buttons[1]],[menu_fx_buttons[2]]]],
 		["ME",Color("8a5ad0"),[["My Home",_open_homes],["Garage",_open_garage],["Leaderboard",_open_lb],["Cash log",_show_cash_log],["Group photo",_photo],["Streamer mode",_toggle_streamer]]],
@@ -8774,6 +8779,8 @@ func _save_progress() -> void:
 		cafe_in.save_state(file)
 	if range_in != null:
 		range_in.save_state(file)
+	if mall_in != null:
+		mall_in.save_state(file)
 	file.set_value("progress","bio_pass_day",bio_pass_day)
 	file.set_value("progress","pz_streak",pz_streak)
 	file.set_value("progress","pz_total",pz_total)
@@ -8857,6 +8864,8 @@ func _load_progress() -> void:
 			cafe_in.load_state(file)
 		if range_in != null:
 			range_in.load_state(file)
+		if mall_in != null:
+			mall_in.load_state(file)
 		ch_idx = clampi(int(file.get_value("chapters","idx",0)),0,CHAPTERS.size())
 		ch_step = maxi(0,int(file.get_value("chapters","step",0)))
 		# v0.56.2: Chapter 1 gained two intro steps (Dome gate, Ridge Pass); older saves skip past them.
@@ -14515,6 +14524,10 @@ func _guide_target() -> Variant:
 		var ct = cafe_in.guide()
 		if ct != null:
 			return ct
+	if mall_in != null:
+		var mt = mall_in.guide()
+		if mt != null:
+			return mt
 	if day_run != null and day_run.step >= 0 and not driving:
 		var dt = day_run.guide()
 		if dt != null:
@@ -21062,6 +21075,166 @@ func _build_quick_props() -> void:
 		quick_props.append(n)
 	_quick_props_refresh()
 
+func _mall_shots() -> void:
+	# Developer-only (v0.89): Civic Mall inside, its shops and a scripted run of all six quests. Restores the save afterwards.
+	await get_tree().create_timer(2.0).timeout
+	var save_existed := FileAccess.file_exists(SAVE_PATH)
+	var save_bytes := FileAccess.get_file_as_bytes(SAVE_PATH) if save_existed else PackedByteArray()
+	crate_open = false
+	if crate_root != null:
+		crate_root.hide()
+	paused = false
+	driving = false
+	player.show()
+	var ml = mall_in
+	ml.test_day = "2026-12-06"
+	ml.day = ""
+	ml.plush = 0
+	ml.home = 0
+	ml.set_paid = false
+	ml.build_door()
+	var da: Vector3 = ml.DOOR_AT
+	ml.armed = false
+	player.position = da+Vector3(2.0,0.9,-6.0)
+	for f in 30:
+		await get_tree().physics_frame
+	var hidden: Array = []
+	for ch in get_children():
+		if ch is CanvasLayer and (ch as CanvasLayer).visible:
+			hidden.append(ch)
+			(ch as CanvasLayer).hide()
+	cam_lock = true
+	camera.position = da+Vector3(4.5,2.6,-9.0)
+	camera.look_at(da+Vector3(0,1.9,0))
+	await _save_shot("ml-0-door")
+	camera.position = da+Vector3(-12.0,9.0,-20.0)
+	camera.look_at(da+Vector3(-4.0,4.0,2.0))
+	await _save_shot("ml-0b-door-wide")
+	cam_lock = false
+	ml.go()
+	for f in 40:
+		await get_tree().physics_frame
+	print("ML inside=",ml.inside()," floor=",player.is_on_floor()," y=",snappedf(player.position.y-ml.C.y,0.01)," ids=",ml.ids," q=",ml.q," deal=",ml.deal_text()," plush=",ml.plush_today())
+	cam_lock = true
+	var views := [["ml-1-atrium",Vector3(0.0,3.2,8.2),Vector3(0.0,1.6,-6.0)],["ml-2-gift",Vector3(-5.5,2.0,-2.6),Vector3(-8.4,1.5,-8.0)],["ml-3-bites",Vector3(2.6,2.0,-2.8),Vector3(0.0,1.5,-8.0)],["ml-4-paws",Vector3(6.0,2.2,-2.2),Vector3(8.6,1.0,-8.0)],["ml-5-nest",Vector3(-5.5,2.4,2.4),Vector3(-12.5,1.0,0.6)],["ml-6-info",Vector3(5.5,2.2,3.6),Vector3(12.5,1.6,0.6)],["ml-7-top",Vector3(-11.5,4.7,7.6),Vector3(4.0,0.5,-3.0)]]
+	for v in views:
+		camera.position = ml.C+(v[1] as Vector3)
+		camera.look_at(ml.C+(v[2] as Vector3))
+		await _save_shot(String(v[0]))
+	cam_lock = false
+	for ch in hidden:
+		(ch as CanvasLayer).show()
+	# play every quest in the pool, two days' worth
+	var c0 := cash
+	var played := 0
+	for dayk in 2:
+		ml.test_day = "2026-12-0%d" % (6+dayk)
+		ml.drop_quest()
+		ml.roll(ml.today())
+		ml.start_next()
+		var guard := 0
+		while not ml.left_today().is_empty() and guard < 4000:
+			guard += 1
+			if String(ml.q) == "":
+				ml.next_t = 0.0
+				ml.start_next()
+			var tg: Vector3 = ml.target()
+			if int(ml.phase) == 0 and tg != Vector3.INF:
+				player.position = tg+Vector3(0.3,0.9,0.9)
+				player.velocity = Vector3.ZERO
+			if int(ml.phase) == 1:
+				var S: Dictionary = ml.steps[ml.si]
+				if played == 0 and int(ml.si) == 0:
+					for f in 6:
+						await get_tree().physics_frame
+					_follow_camera(1.0)
+					await _save_shot("ml-8-quest-card")
+				ml.tap(0 if S.has("opts") else -1)
+			if int(ml.phase) == 2:
+				ml.act_t = 0.0
+			await get_tree().physics_frame
+		played += ml.done.size()
+		print("ML day ",ml.test_day," ids=",ml.ids," done=",ml.done," all_paid=",ml.all_paid," guard=",guard)
+	print("ML quests played=",played," gain=",cash-c0)
+	# the shops
+	cash = 2000000
+	var own0 := pet_own
+	var on0 := pet_on
+	var gd0 := String(range_in.gold_day)
+	range_in.gold_day = ""
+	ml.test_day = "2026-12-06"
+	player.position = ml.C+(ml.SPOTS["gift"] as Vector3)+Vector3(0,0.9,0.4)
+	for f in 20:
+		await get_tree().physics_frame
+	_follow_camera(1.0)
+	await _save_shot("ml-9-shop-gift")
+	ml.buy_plush()
+	ml.buy_plush()
+	player.position = ml.C+(ml.SPOTS["nest"] as Vector3)+Vector3(0.4,0.9,0)
+	for f in 20:
+		await get_tree().physics_frame
+	_follow_camera(1.0)
+	await _save_shot("ml-10-shop-nest")
+	for i in 4:
+		ml.buy_home(i)
+	player.position = ml.C+(ml.SPOTS["paws"] as Vector3)+Vector3(0,0.9,0.4)
+	for f in 20:
+		await get_tree().physics_frame
+	_follow_camera(1.0)
+	await _save_shot("ml-11-shop-paws")
+	ml.buy_pet(1)
+	var locked := (pet_own & 128) == 0
+	range_in.gold_day = "2026-12-01"
+	ml.buy_pet(1)
+	ml.buy_pet(0)
+	for i in 3:
+		ml.buy_snack(i)
+	print("ML shop: plush=",ml.plush," home=",ml.home," pets=",pet_own," fox_locked_without_gold=",locked," pet_on=",pet_on," spent=",2000000-cash," sig=",ml.home_sig())
+	for f in 30:
+		await get_tree().physics_frame
+	_follow_camera(1.0)
+	await _save_shot("ml-12-shadow-cat")
+	pet_on = 7
+	_market_apply()
+	for f in 30:
+		await get_tree().physics_frame
+	_follow_camera(1.0)
+	await _save_shot("ml-13-snow-fox")
+	ml.leave()
+	for f in 30:
+		await get_tree().physics_frame
+	print("ML left: inside=",ml.inside()," dist_door=",snappedf(player.position.distance_to(da),0.1)," floor=",player.is_on_floor())
+	# the furniture in My Home
+	ml.plush = 255
+	my_world.build()
+	my_world.go()
+	for f in 40:
+		await get_tree().physics_frame
+	my_world.close_panel()
+	for ch in get_children():
+		if ch is CanvasLayer and (ch as CanvasLayer).visible:
+			(ch as CanvasLayer).hide()
+	cam_lock = true
+	var hc: Vector3 = my_world.island.global_position
+	camera.position = hc+Vector3(0,11.0,13.0)
+	camera.look_at(hc+Vector3(0,0.5,0.5))
+	await _save_shot("ml-14-home")
+	camera.position = hc+Vector3(-2.0,3.2,3.0)
+	camera.look_at(hc+Vector3(-8.5,0.8,0.2))
+	await _save_shot("ml-15-home-shelf")
+	cam_lock = false
+	pet_own = own0
+	pet_on = on0
+	range_in.gold_day = gd0
+	if save_existed:
+		var restored := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
+		restored.store_buffer(save_bytes)
+		restored.close()
+	elif FileAccess.file_exists(SAVE_PATH):
+		DirAccess.remove_absolute(SAVE_PATH)
+	print("ML_DONE")
+	get_tree().quit()
+
 func _range_shots() -> void:
 	# Developer-only (v0.88): the Police Training Range and a scripted run. Restores the save afterwards.
 	await get_tree().create_timer(2.0).timeout
@@ -24638,6 +24811,8 @@ func _biosphere_tick(delta: float) -> void:
 		cafe_in.tick(delta)
 	if range_in != null:
 		range_in.tick(delta)
+	if mall_in != null:
+		mall_in.tick(delta)
 	if legend_aura != null:
 		legend_aura.tick(delta)
 	if gq != null:
@@ -27839,7 +28014,7 @@ func _lb_refresh_ui() -> void:
 # ---------- v0.34: Neon Market (gear for your avatar, pets from level 20) and the hoverboard ----------
 # [name, price, level needed]
 const GEAR := [["Nothing",0,1],["Neon Visor",1500,1],["Glow Headphones",2500,1],["Golden Halo",6000,10],["Jetpack",12000,12],["Angel Wings",20000,15],["Royal Crown",40000,18]]
-const PETS := [["No pet",0,20],["Robo Pup",50000,20],["Hover Cat",75000,20],["Mini Dragon",150000,20],["Star Fox",250000,20],["Sun Dragon",0,0,"streak"]]
+const PETS := [["No pet",0,20],["Robo Pup",50000,20],["Hover Cat",75000,20],["Mini Dragon",150000,20],["Star Fox",250000,20],["Sun Dragon",0,0,"streak"],["Shadow Cat",300000,0,"mall"],["Snow Fox",400000,0,"mall"]]
 const PET_LEVEL := 20
 const MARKET := [
 	{"name":"NEON OUTFITTERS","pos":Vector3(11.5,0,-9.6),"kind":0,"col":Color("4fe3ff"),"trim":Color("ff5fd2"),"menu":"VISORS · HALOS\nJETPACKS · WINGS"},
@@ -27927,7 +28102,7 @@ func _build_market() -> void:
 		_fc_part(bot,BoxMesh.new(),Vector3(0,1.8,0.2),_fc_glow(col),Vector3(0.36,0.09,0.1))
 		_collider(root,base+Vector3(0,0.8,0),Vector3(3.1,1.6,1.7))
 	# Pets on show beside the pet shop.
-	for k in range(1,PETS.size()):
+	for k in range(1,mini(PETS.size(),6)):
 		var spot := Vector3(23.4,0.12,-11.4+float(k-1)*1.25)
 		_fc_part(root,_fc_cone(0.4,0.45,0.3),spot+Vector3(0,0.15,0),_fc_pearl())
 		_fc_part(root,_fc_torus(0.38,0.44),spot+Vector3(0,0.3,0),_fc_glow(Color("ffd23f")))
@@ -28030,7 +28205,7 @@ func _build_pet(node: Node3D, idx: int) -> void:
 	if node.has_meta("anim"):
 		node.remove_meta("anim")
 	var anim := {}
-	var kind := 3 if idx == 5 else idx   # v0.86: the Sun Dragon is the Mini Dragon in gold
+	var kind: int = int({5:3,6:2,7:4}.get(idx,idx))   # v0.86: the Sun Dragon is the Mini Dragon in gold; v0.89: the mall pets recolour the cat and the fox
 	match kind:
 		1:
 			# Robo Pup: pearl body, visor face, wagging antenna tail, chrome legs with glowing joints.
@@ -28162,6 +28337,10 @@ func _build_pet(node: Node3D, idx: int) -> void:
 			anim["tail"] = tp
 	if idx == 5:
 		_pet_gild(node)
+	elif idx == 6:
+		_pet_tint(node,Color("2b2545"),Color("b06aff"))
+	elif idx == 7:
+		_pet_tint(node,Color("f3f7ff"),Color("8fd0ff"))
 	if not anim.is_empty():
 		node.set_meta("anim",anim)
 
@@ -28188,6 +28367,27 @@ func _pet_gild(node: Node3D) -> void:
 		mi.material_override = d
 	var halo := _fc_part(node,_fc_torus(0.22,0.27),Vector3(0,1.0,-0.28),_fc_glow(Color("ff9a2a")))
 	halo.rotation.x = 0.2
+
+func _pet_tint(node: Node3D, body: Color, accent: Color) -> void:
+	# v0.89: the pets sold only at Civic Mall. Coloured parts take the body colour, pale parts the accent; dark parts (eyes) stay.
+	for n in node.find_children("*","MeshInstance3D",true,false):
+		var mi: MeshInstance3D = n
+		var m = mi.material_override
+		if not (m is StandardMaterial3D):
+			continue
+		var sm: StandardMaterial3D = m
+		var c: Color = sm.albedo_color
+		if c.s < 0.18 and c.v < 0.3:
+			continue
+		var d: StandardMaterial3D = sm.duplicate()
+		var pale := sm.emission_enabled or (c.s < 0.18 and body.v > 0.5)
+		var tone := accent if pale else body
+		d.albedo_color = Color(tone.darkened(clampf(0.3-c.v*0.3,0.0,0.25)),c.a)
+		if sm.emission_enabled or pale:
+			d.emission_enabled = true
+			d.emission = accent
+			d.emission_energy_multiplier = 0.5 if sm.emission_enabled else 0.15
+		mi.material_override = d
 
 func _pet_nose() -> SphereMesh:
 	return _fc_sphere(0.035)
@@ -28247,7 +28447,7 @@ func _market_tick(delta: float) -> void:
 			pet_node.position = pet_node.position.lerp(want,minf(1.0,delta*(3.0+far*0.3)))
 		if far > 0.15:
 			pet_node.rotation.y = lerp_angle(pet_node.rotation.y,atan2(-d.x,-d.y),minf(1.0,delta*8.0))
-		pet_node.position.y = want.y+absf(sin(clock*9.0))*0.08*clampf(far,0.0,1.0)+(sin(clock*2.0)*0.05 if pet_on == 2 else 0.0)+(0.75+sin(clock*2.6)*0.08 if (pet_on == 3 or pet_on == 5) else 0.0)+(0.2 if pet_on == 2 else 0.0)
+		pet_node.position.y = want.y+absf(sin(clock*9.0))*0.08*clampf(far,0.0,1.0)+(sin(clock*2.0)*0.05 if (pet_on == 2 or pet_on == 6) else 0.0)+(0.75+sin(clock*2.6)*0.08 if (pet_on == 3 or pet_on == 5) else 0.0)+(0.2 if (pet_on == 2 or pet_on == 6) else 0.0)
 		pet_node.visible = not eye_view
 		if pet_node.has_meta("anim"):
 			_pet_anim(pet_node,far)
@@ -28315,7 +28515,9 @@ func _refresh_market() -> void:
 		market_list.add_child(row)
 		var price := "free" if int(e[1]) == 0 else _money(int(e[1]))
 		var prize := pets and e.size() > 3
-		if prize:
+		if prize and String(e[3]) == "mall":
+			price = "sold only at PAWS in Civic Mall (Menu > GO > Mall)"
+		elif prize:
 			price = "7-day streak prize: cannot be bought (your streak: day %d)" % int(daily.streak)
 		var lab := _label("%s\n%s%s" % [String(e[0]),price,"" if lv >= need or i == 0 else "  ·  needs level %d" % need],18,Color("ffd86a") if on else Color("fff5dc"))
 		lab.custom_minimum_size.x = 420
@@ -28352,6 +28554,9 @@ func _market_pick(i: int) -> void:
 	var list: Array = PETS if pets else GEAR
 	var e: Array = list[i]
 	var owned := ((pet_own if pets else gear_own) & (1 << i)) != 0
+	if not owned and pets and e.size() > 3 and String(e[3]) == "mall":
+		_show_toast("%s is sold only at PAWS in Civic Mall. Menu > GO > Mall." % String(e[0]))
+		return
 	if not owned and pets and e.size() > 3:
 		_show_toast("%s is the prize for a 7-day login streak. You are on day %d: come back every day!" % [String(e[0]),int(daily.streak)])
 		return

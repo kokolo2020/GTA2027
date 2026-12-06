@@ -295,7 +295,7 @@ static func cell(i: int) -> Vector2i:
 	return Vector2i(-ring,ring-1-off)
 
 func signature() -> String:
-	return "h%d,%s" % [level("home"),"r" if not routine.is_empty() else ""]
+	return "h%d,%s,m%d" % [level("home"),"r" if not routine.is_empty() else "",int(g.mall_in.home_sig()) if g.mall_in != null else 0]
 
 func build() -> void:
 	var sig := signature()
@@ -448,6 +448,8 @@ func house() -> void:
 	make_station("home:kitchen",Vector3(5.2,0,-4.0),0.0,"counter")
 	make_station("home:sofa",Vector3(5.6,0,4.3),0.0,"sofa")
 	make_station("home:bath",Vector3(0.9,0,-4.5),0.0,"shower")
+	if g.mall_in != null:
+		g.mall_in.home_items(h)   # v0.89: furniture and plushies bought at Civic Mall
 	# the way out: path to the ring road, and the driveway where your car waits
 	g._hm(h,Vector3(0,0.05,(hd+RING)*0.5),Vector3(2.4,0.08,RING-hd),Color("e9e2d2"))
 	g._hm(h,Vector3(HOME_PK.x,0.045,(HOME_PK.z+RING)*0.5-0.5),Vector3(3.4,0.08,RING-HOME_PK.z+5.0),Color("5b6068"))

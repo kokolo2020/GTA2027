@@ -839,6 +839,8 @@ func finish() -> void:
 	hide_ring()
 	if not done.has(id):
 		done.append(id)
+	if g.round_day != null:
+		g.round_day.mark("mall")
 	if live():
 		g.cash += PAY
 		if not g.legacy_rules:

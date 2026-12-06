@@ -577,6 +577,8 @@ func end_run(why: String) -> void:
 	on = false
 	var left := maxf(0.0,time_left)
 	var tier := medal(hits,left) if why != "left" else 0
+	if why != "left" and g.round_day != null:
+		g.round_day.mark("range")
 	var pay := 0
 	var xp := 0
 	if tier > tier_day:

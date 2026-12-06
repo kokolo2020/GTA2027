@@ -74,3 +74,4 @@ Note usage % (Claude: Settings > Usage) before and after each release. One line 
 | 0.87.0 | | | | Claude-built (walk-in Roastery interior, daily cafe quests) |
 | 0.88.0 | | | | Claude-built (Police Training Range: paid 2-minute target runs, medals) |
 | 0.89.0 | | | | Claude-built (Civic Mall interior: shops, daily plush, mall pets, home furniture, mall quests) |
+| 0.90.0 | | | | Claude-built (City Round: daily checklist across cafe, range and mall) |

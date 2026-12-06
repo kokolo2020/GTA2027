@@ -160,6 +160,9 @@ func summary() -> String:
 		lines.append("%s  %s   %d / %d   (+$%d)" % [mark,POOL[id]["text"],value(id),need,int(POOL[id]["pay"])])
 	lines.append("")
 	lines.append("Finish all three: +$%d and %d XP %s" % [ALL_PAY,ALL_XP,"(done!)" if all_paid else ""])
+	if g.round_day != null:
+		lines.append("")
+		lines.append(g.round_day.summary())
 	lines.append("")
 	lines.append(track())
 	return "\n".join(PackedStringArray(lines))

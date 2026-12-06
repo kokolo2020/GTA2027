@@ -24,6 +24,8 @@ const Comeback := preload("res://comeback.gd")
 const CafeInside := preload("res://cafe_inside.gd")
 const RangeInside := preload("res://range_inside.gd")
 const MallInside := preload("res://mall_inside.gd")
+const CityRound := preload("res://city_round.gd")
+var round_day   # v0.90: the City Round, one daily checklist across cafe, range and mall (city_round.gd)
 var mall_in   # v0.89: Civic Mall, inside (mall_inside.gd)
 var range_in   # v0.88: the Police Training Range (range_inside.gd)
 var cafe_in   # v0.87: the Roastery interior and its daily cafe quests (cafe_inside.gd)
@@ -371,6 +373,7 @@ func _ready() -> void:
 	cafe_in = CafeInside.new(self)
 	range_in = RangeInside.new(self)
 	mall_in = MallInside.new(self)
+	round_day = CityRound.new(self)
 	paris.build_hub()
 	if not OS.get_environment("HC_SKIP").contains("galleria"):
 		_build_galleria()
@@ -402,7 +405,7 @@ func _ready() -> void:
 	_refresh_checkpoints()
 	road_barrier.build()
 	var dev_mode := "--world-bio-check" in OS.get_cmdline_user_args() or "--world-bio-shots" in OS.get_cmdline_user_args() or "--dome-shots" in OS.get_cmdline_user_args() or "--africa-shots" in OS.get_cmdline_user_args()
-	for flag in ["--mall-shots","--range-shots","--cafein-shots","--comeback-shots","--barista-shots","--dayrun-shots","--jobs-shots","--myworld-shots","--raid-shots","--exotic-shots","--legend-shots","--boss-shots","--smoke-test","--nav-check","--home-check","--shots","--people-shots","--skyline-shots","--view-shots","--levelup-shots","--stadium-shots","--bake-map","--guide-shots","--hub-shots","--nick-shots","--civic-shots","--race-shots","--follow-shots","--v23-shots","--crate-shots","--daily-shots","--expand-shots","--city-shots","--sky-check","--road-check","--roads-dump","--barrier-shots","--style-shots","--outfit-shots","--car-shots","--shop-shots","--chat-shots","--dome-shots","--cafe-shots"]:
+	for flag in ["--round-shots","--mall-shots","--range-shots","--cafein-shots","--comeback-shots","--barista-shots","--dayrun-shots","--jobs-shots","--myworld-shots","--raid-shots","--exotic-shots","--legend-shots","--boss-shots","--smoke-test","--nav-check","--home-check","--shots","--people-shots","--skyline-shots","--view-shots","--levelup-shots","--stadium-shots","--bake-map","--guide-shots","--hub-shots","--nick-shots","--civic-shots","--race-shots","--follow-shots","--v23-shots","--crate-shots","--daily-shots","--expand-shots","--city-shots","--sky-check","--road-check","--roads-dump","--barrier-shots","--style-shots","--outfit-shots","--car-shots","--shop-shots","--chat-shots","--dome-shots","--cafe-shots"]:
 		if flag in OS.get_cmdline_user_args():
 			dev_mode = true
 	if not dev_mode:
@@ -417,7 +420,7 @@ func _ready() -> void:
 	_radio_refresh()
 	if radio_station > 0 and "--smoke-test" not in OS.get_cmdline_user_args() and "--shots" not in OS.get_cmdline_user_args():
 		_radio_set(radio_station)
-	_show_toast("BONKERS CITY: BOSS NIGHT! 0.89.0: CIVIC MALL IS OPEN. Walk in at Civic Mall (or Menu > GO > Mall): a new plush every day, two pets sold nowhere else, furniture for My Home, snacks, a deal of the day and three mall quests a day. Also: the Police Training Range and the Roastery cafe quests.")
+	_show_toast("BONKERS CITY: BOSS NIGHT! 0.90.0: THE CITY ROUND. Do a cafe quest, a range run and a mall quest on the same day for a bonus that grows with your streak. Watch the TODAY chip under QUESTS. Also new: Civic Mall (Menu > GO > Mall).")
 	booted = true
 	if OS.get_cmdline_user_args().is_empty():
 		get_tree().create_timer(5.0).timeout.connect(daily.check_in)
@@ -631,6 +634,8 @@ func _ready() -> void:
 		await _range_shots()
 	elif "--mall-shots" in OS.get_cmdline_user_args():
 		await _mall_shots()
+	elif "--round-shots" in OS.get_cmdline_user_args():
+		await _round_shots()
 	elif "--crate-shots" in OS.get_cmdline_user_args():
 		await _crate_shots()
 	elif "--bake-map" in OS.get_cmdline_user_args():
@@ -8781,6 +8786,8 @@ func _save_progress() -> void:
 		range_in.save_state(file)
 	if mall_in != null:
 		mall_in.save_state(file)
+	if round_day != null:
+		round_day.save_state(file)
 	file.set_value("progress","bio_pass_day",bio_pass_day)
 	file.set_value("progress","pz_streak",pz_streak)
 	file.set_value("progress","pz_total",pz_total)
@@ -8866,6 +8873,8 @@ func _load_progress() -> void:
 			range_in.load_state(file)
 		if mall_in != null:
 			mall_in.load_state(file)
+		if round_day != null:
+			round_day.load_state(file)
 		ch_idx = clampi(int(file.get_value("chapters","idx",0)),0,CHAPTERS.size())
 		ch_step = maxi(0,int(file.get_value("chapters","step",0)))
 		# v0.56.2: Chapter 1 gained two intro steps (Dome gate, Ridge Pass); older saves skip past them.
@@ -21075,6 +21084,68 @@ func _build_quick_props() -> void:
 		quick_props.append(n)
 	_quick_props_refresh()
 
+func _round_shots() -> void:
+	# Developer-only (v0.90): the City Round chip, its three marks and the bonus. Restores the save afterwards.
+	await get_tree().create_timer(2.0).timeout
+	var save_existed := FileAccess.file_exists(SAVE_PATH)
+	var save_bytes := FileAccess.get_file_as_bytes(SAVE_PATH) if save_existed else PackedByteArray()
+	crate_open = false
+	if crate_root != null:
+		crate_root.hide()
+	paused = false
+	driving = false
+	player.show()
+	var rd = round_day
+	rd.test_day = "2026-12-06"
+	rd.day = ""
+	rd.rounds = 0
+	daily.streak = 3
+	for f in 30:
+		await get_tree().physics_frame
+	_follow_camera(1.0)
+	await _save_shot("rd-0-chip-empty")
+	var c0 := cash
+	rd.mark("cafe")
+	rd.mark("cafe")
+	print("RD after cafe: n=",rd.count()," gain=",cash-c0," line=",rd.line())
+	for f in 20:
+		await get_tree().physics_frame
+	await _save_shot("rd-1-one")
+	# the real hooks: a mall quest and a range run
+	mall_in.test_day = "2026-12-06"
+	mall_in.q = "deal"
+	mall_in.done = []
+	mall_in.ids = ["deal","bag","pets"]
+	mall_in.finish()
+	print("RD after mall quest: n=",rd.count()," line=",rd.line())
+	range_in.test_day = "2026-12-06"
+	range_in.on = true
+	range_in.hits = 0
+	range_in.end_run("left")
+	print("RD after abandoned run: n=",rd.count())
+	range_in.on = true
+	range_in.end_run("time")
+	for f in 20:
+		await get_tree().physics_frame
+	print("RD after run: n=",rd.count()," paid=",rd.paid," rounds=",rd.rounds," bonus=",rd.bonus()," line=",rd.line())
+	await _save_shot("rd-2-done")
+	daily.open()
+	for f in 10:
+		await get_tree().physics_frame
+	await _save_shot("rd-3-daily-panel")
+	daily.close()
+	rd.test_day = "2026-12-07"
+	rd.fresh()
+	print("RD next day: n=",rd.count()," paid=",rd.paid," rounds=",rd.rounds)
+	if save_existed:
+		var restored := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
+		restored.store_buffer(save_bytes)
+		restored.close()
+	elif FileAccess.file_exists(SAVE_PATH):
+		DirAccess.remove_absolute(SAVE_PATH)
+	print("RD_DONE")
+	get_tree().quit()
+
 func _mall_shots() -> void:
 	# Developer-only (v0.89): Civic Mall inside, its shops and a scripted run of all six quests. Restores the save afterwards.
 	await get_tree().create_timer(2.0).timeout
@@ -24813,6 +24884,8 @@ func _biosphere_tick(delta: float) -> void:
 		range_in.tick(delta)
 	if mall_in != null:
 		mall_in.tick(delta)
+	if round_day != null:
+		round_day.tick(delta)
 	if legend_aura != null:
 		legend_aura.tick(delta)
 	if gq != null:
